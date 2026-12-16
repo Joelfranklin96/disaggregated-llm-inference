@@ -1,0 +1,8 @@
+{
+    "python.defaultInterpreterPath": "/mnt/d/36_portfolio/venvs/disaggregated_llm_inference_venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": ["tests"],
+    "files.eol": "\n"
+}

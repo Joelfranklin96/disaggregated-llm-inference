@@ -1,0 +1,20 @@
+# Local 1P1D with mock engines (no GPU). Same layout as a5000_1p1d.yaml.
+name: mock-1p1d
+engine: mock
+model: mock-llama
+nodes:
+  - name: local
+    host: 127.0.0.1
+mock:
+  prefill_ms_per_token: 0.05
+  decode_ms_per_token: 2.0
+  kv_bandwidth_gbps: 10.0
+instances:
+  - name: prefill-0
+    role: prefill
+    node: local
+    port: 8100
+  - name: decode-0
+    role: decode
+    node: local
+    port: 8200

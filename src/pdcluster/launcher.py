@@ -1,0 +1,177 @@
+"""Start, health-check and stop the engine instances of a topology on the local node.
+
+Usage (run on each node, inside the pinned vLLM container on GPU hosts):
+    pdcluster-launch render configs/topologies/a5000_1p1d.yaml
+    pdcluster-launch up     configs/topologies/a5000_1p1d.yaml --node gpu0 --run-dir runs/smoke
+    pdcluster-launch wait   configs/topologies/a5000_1p1d.yaml --timeout 900
+    pdcluster-launch down   --run-dir runs/smoke
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shlex
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import httpx
+
+from pdcluster.topology import Topology, build_command, load_topology
+
+PIDS_FILE = "pids.json"
+
+
+def _load(args: argparse.Namespace) -> Topology:
+    return load_topology(args.topology, model=args.model, kv_buffer_device=args.kv_buffer_device)
+
+
+def _local_instances(topo: Topology, node: str | None):
+    if node is None:
+        if len(topo.nodes) != 1:
+            raise SystemExit("--node is required for multi-node topologies")
+        node = next(iter(topo.nodes))
+    if node not in topo.nodes:
+        raise SystemExit(f"unknown node {node!r}; known: {sorted(topo.nodes)}")
+    return [i for i in topo.instances if i.node == node]
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def cmd_render(args: argparse.Namespace) -> int:
+    topo = _load(args)
+    instances = _local_instances(topo, args.node) if args.node else topo.instances
+    for inst in instances:
+        argv, env = build_command(topo, inst)
+        env_str = " ".join(f"{k}={shlex.quote(v)}" for k, v in sorted(env.items()))
+        print(f"# {inst.name} ({inst.role}) on {inst.node} -> {topo.base_url(inst)}")
+        print(f"{env_str} {shlex.join(argv)}".strip())
+        print()
+    return 0
+
+
+def cmd_up(args: argparse.Namespace) -> int:
+    topo = _load(args)
+    run_dir = Path(args.run_dir)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    pids_path = run_dir / PIDS_FILE
+    if pids_path.exists():
+        running = [n for n, p in json.loads(pids_path.read_text()).items() if _alive(p)]
+        if running:
+            raise SystemExit(f"instances already running from {pids_path}: {running}")
+
+    pids: dict[str, int] = {}
+    for inst in _local_instances(topo, args.node):
+        argv, env = build_command(topo, inst)
+        log = open(run_dir / f"{inst.name}.log", "ab")
+        (run_dir / f"{inst.name}.cmd").write_text(
+            " ".join(f"{k}={shlex.quote(v)}" for k, v in sorted(env.items()))
+            + " " + shlex.join(argv) + "\n"
+        )
+        proc = subprocess.Popen(
+            argv,
+            env={**os.environ, **env},
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,  # own process group so `down` stops engine workers too
+        )
+        pids[inst.name] = proc.pid
+        print(f"started {inst.name} ({inst.role}) pid={proc.pid} port={inst.port}")
+    pids_path.write_text(json.dumps(pids, indent=2))
+    return 0
+
+
+def cmd_wait(args: argparse.Namespace) -> int:
+    topo = _load(args)
+    pending = {i.name: f"{topo.base_url(i)}/health" for i in topo.instances}
+    start = time.monotonic()
+    deadline = start + args.timeout
+    with httpx.Client(timeout=5.0) as client:
+        while pending and time.monotonic() < deadline:
+            for name, url in list(pending.items()):
+                try:
+                    if client.get(url).status_code == 200:
+                        print(f"ready {name} after {time.monotonic() - start:.0f}s")
+                        del pending[name]
+                except httpx.HTTPError:
+                    pass
+            if pending:
+                time.sleep(args.interval)
+    if pending:
+        print(f"timed out waiting for: {sorted(pending)}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def cmd_down(args: argparse.Namespace) -> int:
+    pids_path = Path(args.run_dir) / PIDS_FILE
+    if not pids_path.exists():
+        print(f"nothing to stop ({pids_path} missing)")
+        return 0
+    pids: dict[str, int] = json.loads(pids_path.read_text())
+    for name, pid in pids.items():
+        if _alive(pid):
+            os.killpg(pid, signal.SIGTERM)
+            print(f"sent SIGTERM to {name} (pgid {pid})")
+    deadline = time.monotonic() + args.grace
+    while time.monotonic() < deadline and any(_alive(p) for p in pids.values()):
+        time.sleep(0.5)
+    for name, pid in pids.items():
+        if _alive(pid):
+            os.killpg(pid, signal.SIGKILL)
+            print(f"sent SIGKILL to {name} (pgid {pid})")
+    pids_path.unlink()
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="pdcluster-launch", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    def topo_args(p: argparse.ArgumentParser) -> None:
+        p.add_argument("topology")
+        p.add_argument("--model", help="override the topology's model")
+        p.add_argument("--kv-buffer-device", choices=["cuda", "cpu"],
+                       help="override kv_transfer.buffer_device")
+
+    p = sub.add_parser("render", help="print the commands without running them")
+    topo_args(p)
+    p.add_argument("--node")
+    p.set_defaults(func=cmd_render)
+
+    p = sub.add_parser("up", help="start this node's instances in the background")
+    topo_args(p)
+    p.add_argument("--node")
+    p.add_argument("--run-dir", required=True)
+    p.set_defaults(func=cmd_up)
+
+    p = sub.add_parser("wait", help="poll /health of every instance in the topology")
+    topo_args(p)
+    p.add_argument("--timeout", type=float, default=900)
+    p.add_argument("--interval", type=float, default=2)
+    p.set_defaults(func=cmd_wait)
+
+    p = sub.add_parser("down", help="stop instances started by `up`")
+    p.add_argument("--run-dir", required=True)
+    p.add_argument("--grace", type=float, default=30)
+    p.set_defaults(func=cmd_down)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

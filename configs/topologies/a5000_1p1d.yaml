@@ -1,0 +1,33 @@
+# Phase 1 smoke: 1 prefill + 1 decode on one 2x RTX A5000 pod, KV over NIXL/UCX TCP.
+name: a5000-1p1d
+engine: vllm
+model: meta-llama/Llama-3.2-1B-Instruct
+max_model_len: 8192
+args:
+  - --gpu-memory-utilization=0.85
+  - --seed=0
+  - --enforce-eager          # skip CUDA graph capture: faster startup for a functional smoke
+env:
+  # Force TCP (staging GPU memory through cuda_copy); excludes cuda_ipc/shared memory so
+  # same-host results reflect the network path used across nodes.
+  UCX_TLS: tcp,cuda_copy
+  UCX_NET_DEVICES: all
+kv_transfer:
+  buffer_device: cuda        # override with --kv-buffer-device cpu for the host-buffer variant
+  backends: [UCX]
+nodes:
+  - name: gpu0
+    host: 127.0.0.1
+instances:
+  - name: prefill-0
+    role: prefill
+    node: gpu0
+    gpus: "0"
+    port: 8100
+    side_channel_port: 5600
+  - name: decode-0
+    role: decode
+    node: gpu0
+    gpus: "1"
+    port: 8200
+    side_channel_port: 5601

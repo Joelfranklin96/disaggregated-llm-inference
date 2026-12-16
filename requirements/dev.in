@@ -1,0 +1,8 @@
+# Local development dependencies (CPU only). Compile the lock with:
+#   uv pip compile requirements/dev.in -o requirements/dev.txt
+# GPU dependencies (vLLM, NIXL, UCX, CUDA, torch) are NOT installed locally;
+# they come from the pinned container image in configs/versions.env.
+-e .
+pytest
+pytest-asyncio
+ruff

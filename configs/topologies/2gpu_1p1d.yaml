@@ -1,5 +1,6 @@
-# Phase 1 smoke: 1 prefill + 1 decode on one 2x RTX A5000 pod, KV over NIXL/UCX TCP.
-name: a5000-1p1d
+# 1 prefill + 1 decode on one 2-GPU pod (any GPU type), KV over NIXL/UCX TCP.
+# Phase 1 ran this unchanged on 2x RTX 4090 (results/phase1/).
+name: 2gpu-1p1d
 engine: vllm
 model: meta-llama/Llama-3.2-1B-Instruct
 max_model_len: 8192

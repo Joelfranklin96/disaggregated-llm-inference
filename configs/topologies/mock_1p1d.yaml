@@ -1,4 +1,4 @@
-# Local 1P1D with mock engines (no GPU). Same layout as a5000_1p1d.yaml.
+# Local 1P1D with mock engines (no GPU). Same layout as 2gpu_1p1d.yaml.
 name: mock-1p1d
 engine: mock
 model: mock-llama

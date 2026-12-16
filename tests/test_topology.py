@@ -6,7 +6,7 @@ import pytest
 from pdcluster.topology import TopologyError, build_command, load_topology
 
 ROOT = Path(__file__).resolve().parents[1]
-A5000 = ROOT / "configs" / "topologies" / "a5000_1p1d.yaml"
+TWO_GPU = ROOT / "configs" / "topologies" / "2gpu_1p1d.yaml"
 
 
 def _kv_config(argv: list[str]) -> dict:
@@ -14,7 +14,7 @@ def _kv_config(argv: list[str]) -> dict:
 
 
 def test_vllm_commands_follow_nixl_roles():
-    topo = load_topology(A5000)
+    topo = load_topology(TWO_GPU)
     p_argv, p_env = build_command(topo, topo.instance("prefill-0"))
     d_argv, d_env = build_command(topo, topo.instance("decode-0"))
 
@@ -29,14 +29,14 @@ def test_vllm_commands_follow_nixl_roles():
 
 
 def test_overrides_model_and_buffer_device():
-    topo = load_topology(A5000, model="meta-llama/Llama-3.1-8B-Instruct", kv_buffer_device="cpu")
+    topo = load_topology(TWO_GPU, model="meta-llama/Llama-3.1-8B-Instruct", kv_buffer_device="cpu")
     argv, _ = build_command(topo, topo.instance("decode-0"))
     assert argv[2] == "meta-llama/Llama-3.1-8B-Instruct"
     assert _kv_config(argv)["kv_buffer_device"] == "cpu"
 
 
 def test_non_ucx_backend_goes_to_extra_config(tmp_path):
-    text = A5000.read_text().replace("backends: [UCX]", "backends: [LIBFABRIC]")
+    text = TWO_GPU.read_text().replace("backends: [UCX]", "backends: [LIBFABRIC]")
     path = tmp_path / "t.yaml"
     path.write_text(text)
     topo = load_topology(path)
@@ -54,7 +54,7 @@ def test_non_ucx_backend_goes_to_extra_config(tmp_path):
     ],
 )
 def test_validation_errors(tmp_path, old, new, message):
-    text = A5000.read_text()
+    text = TWO_GPU.read_text()
     assert old in text
     path = tmp_path / "bad.yaml"
     path.write_text(text.replace(old, new, 1))

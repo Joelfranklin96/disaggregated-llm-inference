@@ -1,9 +1,9 @@
 """Start, health-check and stop the engine instances of a topology on the local node.
 
 Usage (run on each node, inside the pinned vLLM container on GPU hosts):
-    pdcluster-launch render configs/topologies/a5000_1p1d.yaml
-    pdcluster-launch up     configs/topologies/a5000_1p1d.yaml --node gpu0 --run-dir runs/smoke
-    pdcluster-launch wait   configs/topologies/a5000_1p1d.yaml --timeout 900
+    pdcluster-launch render configs/topologies/2gpu_1p1d.yaml
+    pdcluster-launch up     configs/topologies/2gpu_1p1d.yaml --node gpu0 --run-dir runs/smoke
+    pdcluster-launch wait   configs/topologies/2gpu_1p1d.yaml --timeout 900
     pdcluster-launch down   --run-dir runs/smoke
 """
 

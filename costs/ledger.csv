@@ -1,1 +1,2 @@
 date,phase,provider,resource,rate_usd_per_hr,hours,cost_usd,notes
+2026-12-16,1,runpod,2x NVIDIA GeForce RTX 4090,1.78,0.5578,0.9929,pod 3y1o0kvf7fglsz; reconcile with billing page

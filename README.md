@@ -8,8 +8,9 @@ schedules requests across prefill and decode pools and is evaluated against roun
 Project constraints: $100 total cloud budget, no local NVIDIA GPU. All logic is developed and
 tested locally against a mock engine; GPU time is rented only for short, scripted sessions.
 
-**Status:** Phase 1 (foundations), local part complete. No GPU hardware validation has been
-performed yet.
+**Status:** Phase 1 (foundations) complete. Validated on hardware on 2026-12-16 (2x RTX 4090):
+vLLM 1P1D with KV transfer over NIXL/UCX TCP, with decode outputs identical to
+non-disaggregated outputs. See [docs/phase1_results.md](docs/phase1_results.md).
 
 ## How the pieces fit
 
@@ -120,8 +121,8 @@ pdcluster-launch down --run-dir runs/mock
 Render the real GPU commands (no GPU needed) to review exactly what a session will run:
 
 ```bash
-pdcluster-launch render configs/topologies/a5000_1p1d.yaml
-pdcluster-launch render configs/topologies/a5000_1p1d.yaml --kv-buffer-device cpu
+pdcluster-launch render configs/topologies/2gpu_1p1d.yaml
+pdcluster-launch render configs/topologies/2gpu_1p1d.yaml --kv-buffer-device cpu
 ```
 
 ### Local NIXL transport check (Docker, CPU memory, no GPU)
@@ -156,4 +157,5 @@ Every rental goes through `pdcluster-runpod create` (which runs the same check) 
 
 Paid sessions follow written runbooks and need explicit approval first:
 
-- Phase 1: [docs/phase1_runbook.md](docs/phase1_runbook.md)
+- Phase 1: [docs/phase1_runbook.md](docs/phase1_runbook.md) (results:
+  [docs/phase1_results.md](docs/phase1_results.md), evidence in `results/phase1/`)

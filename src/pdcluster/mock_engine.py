@@ -49,7 +49,7 @@ class MockConfig:
     max_num_seqs: int = 64
     kv_capacity_tokens: int = 200_000
     kv_lease_s: float = 30.0
-    block_size: int = 16
+    block_size: int = 64  # observed for Llama-3.2-1B on vLLM 0.35 (Phase 1 session)
 
 
 def count_tokens(prompt: Any) -> int:
@@ -112,7 +112,7 @@ class MockEngine:
             "do_remote_prefill": True,
             "do_remote_decode": False,
             "remote_engine_id": self.cfg.engine_id,
-            "remote_block_ids": list(range(n_blocks)),
+            "remote_block_ids": [list(range(n_blocks))],  # one list per KV cache group
             "remote_host": self.cfg.advertise_host,
             "remote_port": self.cfg.port,
             "remote_request_id": lease_id,

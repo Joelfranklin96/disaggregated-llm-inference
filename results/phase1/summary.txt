@@ -1,0 +1,6 @@
+preflight    PASS
+nixl_cpu     PASS
+nixl_cuda    PASS
+download     PASS
+smoke_cuda   PASS
+smoke_cpu    PASS

@@ -14,7 +14,7 @@ export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 
 SESSION="${1:-phase1-$(date -u +%Y%m%dT%H%M%SZ)}"
 RUN="$ROOT/runs/$SESSION"
-TOPO=configs/topologies/a5000_1p1d.yaml
+TOPO=configs/topologies/2gpu_1p1d.yaml
 mkdir -p "$RUN"
 exec > >(tee -a "$RUN/session.log") 2>&1
 

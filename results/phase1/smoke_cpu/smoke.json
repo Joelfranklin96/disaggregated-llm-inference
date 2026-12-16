@@ -1,0 +1,64 @@
+{
+  "summary": {
+    "num_prompts": 4,
+    "num_ok": 4,
+    "num_match": 4,
+    "reference": "http://127.0.0.1:8100",
+    "mean_prefill_s": 0.027256913500423252,
+    "mean_decode_s": 0.5149836172486175
+  },
+  "results": [
+    {
+      "prompt_chars": 24,
+      "reference_s": 0.46337813300124253,
+      "reference_text": " Paris. The Eiffel Tower is located in Paris. The Eiffel Tower is one of the most famous landmarks in the world. It was built for",
+      "prefill_s": 0.02159841799948481,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 6,
+      "decode_s": 0.5334492849979142,
+      "pd_text": " Paris. The Eiffel Tower is located in Paris. The Eiffel Tower is one of the most famous landmarks in the world. It was built for",
+      "ok": true,
+      "match": true
+    },
+    {
+      "prompt_chars": 68,
+      "reference_s": 0.45660572099950514,
+      "reference_text": " \n\n## Step 1: Understand the context of transformer inference\nTransformer inference is a type of neural network architecture used for natural language processing tasks, such as machine",
+      "prefill_s": 0.0235799420006515,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 15,
+      "decode_s": 0.4811686909997661,
+      "pd_text": " \n\n## Step 1: Understand the context of transformer inference\nTransformer inference is a type of neural network architecture used for natural language processing tasks, such as machine",
+      "ok": true,
+      "match": true
+    },
+    {
+      "prompt_chars": 42,
+      "reference_s": 0.4482250360015314,
+      "reference_text": " 101, 103, and 107.\nList three prime numbers greater than 100: 101, 103, and 107.\n## Step ",
+      "prefill_s": 0.020115086001169402,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 10,
+      "decode_s": 0.4625237959990045,
+      "pd_text": " 101, 103, and 107.\nList three prime numbers greater than 100: 101, 103, and 107.\n## Step ",
+      "ok": true,
+      "match": true
+    },
+    {
+      "prompt_chars": 7719,
+      "reference_s": 0.46958162000009906,
+      "reference_text": " Sentence 120 describes disaggregated prefill and decode serving. Sentence 121 describes disaggregated prefill and decode serving. Sentence 122 describes disaggregated prefill",
+      "prefill_s": 0.0437342080003873,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 1448,
+      "decode_s": 0.5827926969977852,
+      "pd_text": " Sentence 120 describes disaggregated prefill and decode serving. Sentence 121 describes disaggregated prefill and decode serving. Sentence 122 describes disaggregated prefill",
+      "ok": true,
+      "match": true
+    }
+  ]
+}

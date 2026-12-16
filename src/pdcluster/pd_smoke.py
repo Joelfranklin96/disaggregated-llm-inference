@@ -32,6 +32,13 @@ DEFAULT_PROMPTS = [
 ]
 
 
+def count_block_ids(ids: Any) -> int:
+    """vLLM nests block ids per KV cache group ([[...]]), so count the leaves."""
+    if isinstance(ids, (list, tuple)):
+        return sum(count_block_ids(i) for i in ids)
+    return 0 if ids is None else 1
+
+
 def _post(client: httpx.Client, url: str, body: dict[str, Any]) -> tuple[dict[str, Any], float]:
     start = time.perf_counter()
     resp = client.post(url, json=body)
@@ -65,7 +72,7 @@ def run_smoke(
                     client, f"{prefill_url}/v1/completions", prefill_body(request))
                 kv = p_resp.get("kv_transfer_params")
                 row["kv_transfer_params_ok"] = bool(kv and kv.get("remote_block_ids") is not None)
-                row["num_kv_blocks"] = len(kv.get("remote_block_ids") or []) if kv else 0
+                row["num_kv_blocks"] = count_block_ids(kv.get("remote_block_ids")) if kv else 0
                 row["prompt_tokens"] = p_resp.get("usage", {}).get("prompt_tokens")
 
                 d_resp, row["decode_s"] = _post(

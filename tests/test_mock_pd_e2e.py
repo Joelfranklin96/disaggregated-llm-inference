@@ -9,7 +9,7 @@ import pytest
 import yaml
 
 from pdcluster import launcher
-from pdcluster.pd_smoke import DEFAULT_PROMPTS, run_smoke
+from pdcluster.pd_smoke import DEFAULT_PROMPTS, count_block_ids, run_smoke
 from pdcluster.protocol import prefill_body
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +51,13 @@ def test_pd_outputs_match_aggregated(cluster):
     assert s["num_ok"] == s["num_match"] == len(DEFAULT_PROMPTS)
     long_prompt = report["results"][-1]
     assert long_prompt["num_kv_blocks"] > 10
+
+
+def test_count_block_ids_handles_vllm_nesting():
+    assert count_block_ids([[3, 4, 5]]) == 3
+    assert count_block_ids([[0], [1, 2]]) == 3
+    assert count_block_ids([7, 8]) == 2
+    assert count_block_ids(None) == 0
 
 
 def test_decode_fails_on_unknown_lease(cluster):

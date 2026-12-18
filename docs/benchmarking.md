@@ -1,0 +1,132 @@
+# Benchmark harness
+
+How the project measures a deployment. Built in Phase 2 and verified locally against the mock
+engines; the GPU phases (3 to 6) run it unchanged on real vLLM.
+
+## What runs
+
+```mermaid
+flowchart LR
+    Bench["vllm bench serve"] -->|"streaming /v1/completions"| Target
+    subgraph Target["topology target"]
+        Router["router (vLLM toy proxy)"] --> P["prefill"]
+        Router --> D["decode"]
+    end
+    Runner["pdcluster-bench"] -->|"runs per point"| Bench
+    Runner -->|"/metrics before + after, gauges every 1 s"| P
+    Runner --> D
+    Runner -->|"POST /reset_prefix_cache"| P
+    Runner --> D
+```
+
+- **Load generator: `vllm bench serve`**, vLLM's own client. It sends streaming requests
+  with Poisson arrivals at a fixed request rate and measures time to first token (TTFT), time
+  per output token (TPOT), inter-token latency (ITL), end-to-end latency (E2EL) and
+  throughput on the client side. GPU hosts use the `vllm` in the pinned image. Locally,
+  `scripts/vllm_cpu.sh` runs it from vLLM's CPU image of the same release.
+- **Target:** the topology's router for disaggregated runs, or the single engine for
+  aggregated runs. The router is vLLM's reference proxy (`third_party/vllm/toy_proxy_server.py`,
+  unmodified, round-robin). It is the baseline the Phase 4 router is compared against.
+- **`pdcluster-bench run`** sweeps workloads × request rates. It does not measure latency
+  itself; it records what the engines saw during each benchmark point.
+
+## One benchmark point
+
+For each (workload, request rate):
+
+1. Reset every engine's prefix cache. Every rate reuses the same prompts (same seed), so
+   without the reset later points would skip prefill. vLLM serves this endpoint only with
+   `VLLM_SERVER_DEV_MODE=1`, which the GPU topologies set.
+2. Snapshot every engine's `/metrics` and start sampling its gauges (running and waiting
+   requests, KV-cache usage) once per second.
+3. Run `vllm bench serve` with `--save-result --save-detailed`.
+4. Snapshot again. Counters and histograms are cumulative, so `after - before` is this
+   point's share.
+
+Before a workload's first point, a short unmeasured warmup (8 requests, different seed) runs.
+Points that already have a `summary.json` are skipped, so a sweep interrupted on a GPU pod can
+be rerun with the same command.
+
+## Files per point
+
+`<out>/<workload>/rate=<r>/`:
+
+| File | Contents |
+| --- | --- |
+| `bench.json` | `vllm bench serve` result, including per-request TTFTs, ITLs, lengths and generated texts. |
+| `engine_metrics.json` | Per engine: counter and histogram deltas (with p50/p90/p99 interpolated from buckets), gauge time series, KV-transfer summary. |
+| `raw_metrics/*.prom` | The raw before/after `/metrics` text, for re-analysis. |
+| `summary.json` | One flat record: `bench.json` scalars, the point's parameters (topology, mode, workload, rate, revision) and server-side headline numbers (`kv_*`, `<role>_max_waiting`, `<role>_max_kv_usage`). |
+| `bench.log` | Console output of the run. |
+
+`<out>/summary.csv` has one row per point and `<out>/sweep.json` records the invocation.
+`summary.json` uses the layout that vLLM's plotting tool reads, so any sweep directory (or a
+parent of several) can be plotted directly:
+
+```bash
+scripts/vllm_cpu.sh bench sweep plot runs/bench/SWEEP \
+    --var-x request_throughput --var-y p99_ttft_ms --curve-by mode --col-by workload
+```
+
+## Which numbers come from where
+
+- **Client side (`vllm bench serve`):** TTFT, TPOT, ITL, E2EL percentiles and throughput.
+  These are the reported latencies, measured as a user sees them, through the router.
+- **Server side (engine `/metrics`):**
+  - KV transfers, from the decode engine's NIXL metrics (`vllm:nixl_xfer_time_seconds`,
+    `vllm:nixl_bytes_transferred`): count, bytes, total and mean time, effective MB/s,
+    failures and expiries.
+  - Queue depth and KV-cache usage over time, per role.
+  - Per-engine latency histograms (each engine's own TTFT, queue, prefill and decode time).
+    These split a disaggregated request into its prefill and decode parts. Their quantiles
+    are only as precise as vLLM's histogram buckets; means are exact.
+
+## Workloads
+
+`configs/workloads.yaml`:
+
+| Workload | Prompts | Output | Stresses |
+| --- | --- | --- | --- |
+| `sharegpt` | ShareGPT V3 conversations (pinned revision, checksum-verified, downloaded on first use) | as in the data, ends at EOS | realistic mix |
+| `prefill_heavy` | random, 4,096 tokens | 64 tokens (`--ignore-eos`) | prefill; largest KV transfers |
+| `decode_heavy` | random, 256 tokens | 1,024 tokens (`--ignore-eos`) | decode; small KV transfers |
+
+All use greedy sampling and seed 0. The request rates in the file are starting points: each GPU
+session first runs a short `--rates inf` probe to find capacity, then sets `--rates` and
+`--num-prompts` per model so a sweep fits the session.
+
+## Local use (mock engines)
+
+```bash
+pdcluster-launch up configs/topologies/mock_1p1d.yaml --run-dir runs/mock_pd
+pdcluster-launch wait configs/topologies/mock_1p1d.yaml --timeout 30
+pdcluster-bench run configs/topologies/mock_1p1d.yaml --out runs/bench/mock_pd \
+    -w prefill_heavy -w decode_heavy --rates 4,inf --num-prompts 40
+pdcluster-launch down --run-dir runs/mock_pd
+```
+
+The mock engine makes every measurement path produce data: vLLM-named latency histograms,
+NIXL transfer metrics with vLLM's block-granular byte accounting, and the streamed `usage`
+that `vllm bench serve` reads. Its latencies are linear knobs, and it counts prompt tokens as
+words, so **mock numbers say nothing about vLLM performance.**
+
+## Live dashboards
+
+`scripts/dashboards.sh up TOPOLOGY` starts Prometheus and Grafana in Docker. It uses vLLM's
+own dashboard, fetched at the pinned release, and a Prometheus config generated from the
+topology (`pdcluster-metrics prometheus-config`). Grafana is at <http://localhost:3000>, with
+no login. For engines on a GPU pod, forward their ports over SSH first. The dashboards are for
+watching a run; the per-point files above are the record.
+
+## On a GPU host (Phase 3 onwards)
+
+The harness runs inside the pinned vLLM container next to the engines:
+
+```bash
+python3 -m pdcluster.launcher up configs/topologies/2gpu_1p1d.yaml --run-dir runs/pd
+python3 -m pdcluster.launcher wait configs/topologies/2gpu_1p1d.yaml --timeout 900
+python3 -m pdcluster.bench run configs/topologies/2gpu_1p1d.yaml --out runs/bench/pd_1b
+```
+
+The aggregated baseline on the same GPUs is `configs/topologies/2gpu_agg_dp2.yaml`: one vLLM
+server with two data-parallel engines.

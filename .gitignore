@@ -11,6 +11,12 @@ venv/
 # Run artifacts (logs, pids, raw results); summarised results are committed elsewhere
 runs/
 
+# Downloaded benchmark datasets (fetched and checksum-verified by pdcluster-bench)
+data/
+
+# Written by scripts/remote.sh on GPU hosts
+REVISION
+
 # Secrets
 .env
 *.pem

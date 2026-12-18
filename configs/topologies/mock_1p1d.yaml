@@ -2,6 +2,9 @@
 name: mock-1p1d
 engine: mock
 model: mock-llama
+# Only `vllm bench serve` tokenizes (to build prompts); this is an ungated copy of the
+# Llama 3.2 tokenizer, so no Hugging Face token is needed locally.
+tokenizer: unsloth/Llama-3.2-1B-Instruct
 nodes:
   - name: local
     host: 127.0.0.1
@@ -18,3 +21,6 @@ instances:
     role: decode
     node: local
     port: 8200
+router:
+  node: local
+  port: 8000

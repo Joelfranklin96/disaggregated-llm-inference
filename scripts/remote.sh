@@ -14,10 +14,14 @@ ssh_cmd+=(-o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30)
 
 case $action in
     push)
-        tar czf - -C "$ROOT" --exclude=./runs --exclude=./.git --exclude='*.egg-info' \
-            --exclude='__pycache__' --exclude='.*_cache' . \
+        # Datasets are not pushed: pdcluster-bench downloads them on the host.
+        tar czf - -C "$ROOT" --exclude=./runs --exclude=./data --exclude=./.git \
+            --exclude='*.egg-info' --exclude='__pycache__' --exclude='.*_cache' . \
             | "${ssh_cmd[@]}" "mkdir -p $REMOTE_DIR && tar xzf - -C $REMOTE_DIR"
-        echo "pushed to $REMOTE_DIR" ;;
+        # No .git on the host; results record this revision instead.
+        rev=$(git -C "$ROOT" describe --always --dirty 2>/dev/null || echo unknown)
+        "${ssh_cmd[@]}" "echo $rev >$REMOTE_DIR/REVISION"
+        echo "pushed $rev to $REMOTE_DIR" ;;
     run)
         # nohup: the command survives a dropped connection (re-attach with
         # `tail -f $REMOTE_DIR/runs/remote_run.log`). Login shell loads the pod env.

@@ -8,15 +8,19 @@ schedules requests across prefill and decode pools and is evaluated against roun
 Project constraints: $100 total cloud budget, no local NVIDIA GPU. All logic is developed and
 tested locally against a mock engine; GPU time is rented only for short, scripted sessions.
 
-**Status:** Phase 1 (foundations) complete. Validated on hardware on 2026-12-16 (2x RTX 4090):
-vLLM 1P1D with KV transfer over NIXL/UCX TCP, with decode outputs identical to
-non-disaggregated outputs. See [docs/phase1_results.md](docs/phase1_results.md).
+**Status:**
+- Phase 1 (foundations) complete. Validated on hardware on 2026-12-16 (2x RTX 4090):
+  vLLM 1P1D with KV transfer over NIXL/UCX TCP, with decode outputs identical to
+  non-disaggregated outputs. See [docs/phase1_results.md](docs/phase1_results.md).
+- Phase 2 (benchmark harness) complete locally: `vllm bench serve` sweeps with per-point
+  engine and NIXL metrics, and vLLM's Grafana dashboard, verified against the mock engines.
+  First GPU use is in Phase 3. See [docs/benchmarking.md](docs/benchmarking.md).
 
 ## How the pieces fit
 
 ```mermaid
 flowchart LR
-    Client --> Router["Router (Phase 4)"]
+    Client --> Router["Router (vLLM's proxy now, custom router in Phase 4)"]
     Router -->|"1. prefill, max_tokens=1"| P["vLLM prefill (kv_producer)"]
     P -->|"kv_transfer_params"| Router
     Router -->|"2. decode + kv_transfer_params"| D["vLLM decode (kv_consumer)"]
@@ -27,11 +31,17 @@ flowchart LR
 | --- | --- |
 | `configs/versions.env` | Pinned GPU stack: vLLM image digest, expected vLLM/NIXL/UCX/CUDA versions, driver floor, models. |
 | `configs/topologies/*.yaml` | Declarative description of nodes and engine instances (role, GPUs, ports, NIXL side channel). |
-| `src/pdcluster/topology.py` | Validates a topology and turns each instance into its `vllm serve ... --kv-transfer-config` command. |
-| `src/pdcluster/launcher.py` | `render / up / wait / down` for a topology on one node; logs and PIDs go to a run directory. |
+| `src/pdcluster/topology.py` | Validates a topology and turns each instance into its `vllm serve ... --kv-transfer-config` command, and the router into its command. |
+| `src/pdcluster/launcher.py` | `render / up / wait / down` for a topology on one node (engines and router); logs and PIDs go to a run directory. |
+| `third_party/vllm/toy_proxy_server.py` | vLLM's reference P/D proxy (round-robin), vendored unmodified at v0.35.0. The router in front of P/D topologies until Phase 4, and the baseline after. |
 | `src/pdcluster/protocol.py` | The P/D request rewrite from vLLM's reference proxy (prefill body, decode body). Shared by the smoke client and the router. |
 | `src/pdcluster/mock_engine.py` | CPU-only stand-in for a vLLM OpenAI server: same P/D protocol, simulated KV pull between instances, vLLM-named Prometheus metrics. Lets the launcher, smoke client and router be tested without a GPU. |
 | `src/pdcluster/pd_smoke.py` | Sends prompts through prefill -> decode and compares with a non-disaggregated reference. |
+| `configs/workloads.yaml` | Benchmark workloads (ShareGPT, prefill-heavy, decode-heavy) as `vllm bench serve` arguments, with default request rates. |
+| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point. |
+| `src/pdcluster/metrics.py` | Prometheus snapshots, before/after deltas, gauge sampling, NIXL transfer summary; Prometheus config for dashboards. |
+| `scripts/vllm_cpu.sh` | Runs the `vllm` CLI (`bench serve`, `bench sweep plot`) from vLLM's CPU image when vLLM is not installed (locally). |
+| `scripts/dashboards.sh` | Prometheus + Grafana with vLLM's own dashboard for a running topology (`configs/observability/`). |
 | `src/pdcluster/costs.py` | Spend ledger (`costs/ledger.csv`) with a hard $100 guard and a $25 contingency warning. |
 | `src/pdcluster/runpod.py` | Budget-guarded RunPod pod lifecycle: dry run by default, server-side stop deadline, cost recorded on terminate. |
 | `scripts/preflight.sh` | On a GPU host: checks driver, GPUs, and that vLLM/NIXL versions inside the image match `versions.env`. |
@@ -40,9 +50,12 @@ flowchart LR
 | `scripts/phase1_session.sh` | The whole Phase 1 GPU session in one command; produces `runs/<session>.tar.gz`. |
 | `scripts/remote.sh` | Push the repo to a GPU host, run a command detached, pull `runs/` back (plain SSH). |
 
-What is deliberately not reimplemented: the inference engine and KV connector (vLLM
-`NixlConnector`), the transfer library (NIXL/UCX), the transport check (NIXL's own example),
-and later the load generator (`vllm bench serve`) and dashboards (vLLM's Grafana example).
+What is deliberately not reimplemented:
+- the inference engine and KV connector (vLLM `NixlConnector`) and the transfer library
+  (NIXL/UCX);
+- the transport check (NIXL's own example) and the baseline P/D proxy (vLLM's reference proxy);
+- the load generator and its latency statistics (`vllm bench serve`), plotting
+  (`vllm bench sweep plot`) and dashboards (vLLM's Grafana dashboard).
 
 ## Environments and dependencies
 
@@ -95,9 +108,17 @@ uv pip sync requirements/dev.txt
 
 ### Docker inside WSL
 
-Docker is only needed locally for the optional container NIXL check. Enable it in
-Docker Desktop: **Settings > Resources > WSL integration > enable for Ubuntu**, then
-`docker info` works from WSL. Without it, use `docker` from PowerShell.
+Locally, Docker runs `vllm bench serve` (vLLM's CPU image), the dashboards, and the optional
+container NIXL check. Enable it in Docker Desktop: **Settings > Resources > WSL integration >
+enable for Ubuntu**, then `docker info` works from WSL. If `docker` commands hang or return
+"Internal Server Error", restart Docker Desktop (`docker desktop restart` from PowerShell).
+
+Images used locally (pinned by digest in `configs/versions.env`, about 2.3 GB in total):
+
+```bash
+source configs/versions.env
+docker pull "$VLLM_CPU_IMAGE" && docker pull "$PROMETHEUS_IMAGE" && docker pull "$GRAFANA_IMAGE"
+```
 
 ## Everyday commands
 
@@ -118,11 +139,34 @@ curl -s http://127.0.0.1:8200/metrics | grep '^vllm:'
 pdcluster-launch down --run-dir runs/mock
 ```
 
+### Local benchmark walkthrough (mock engines)
+
+Same tools as on GPU hosts: `vllm bench serve` (from vLLM's CPU image) sends traffic through
+vLLM's proxy to the mock prefill/decode pair, and `pdcluster-bench` records each point.
+Methodology and output files: [docs/benchmarking.md](docs/benchmarking.md).
+
+```bash
+pdcluster-launch up configs/topologies/mock_1p1d.yaml --run-dir runs/mock_pd   # + router :8000
+pdcluster-launch wait configs/topologies/mock_1p1d.yaml --timeout 30
+scripts/dashboards.sh up configs/topologies/mock_1p1d.yaml   # optional: http://localhost:3000
+pdcluster-bench run configs/topologies/mock_1p1d.yaml --out runs/bench/mock_pd \
+    -w prefill_heavy -w decode_heavy --rates 4,inf --num-prompts 40
+pdcluster-bench summarize runs/bench/mock_pd
+scripts/vllm_cpu.sh bench sweep plot runs/bench/mock_pd --var-x request_throughput \
+    --var-y p99_ttft_ms --col-by workload
+scripts/dashboards.sh down
+pdcluster-launch down --run-dir runs/mock_pd
+```
+
+Mock latencies are linear knobs, so these numbers say nothing about vLLM; they show that every
+measurement path works. `configs/topologies/mock_agg.yaml` is the aggregated counterpart.
+
 Render the real GPU commands (no GPU needed) to review exactly what a session will run:
 
 ```bash
 pdcluster-launch render configs/topologies/2gpu_1p1d.yaml
 pdcluster-launch render configs/topologies/2gpu_1p1d.yaml --kv-buffer-device cpu
+pdcluster-bench run configs/topologies/2gpu_1p1d.yaml --out /tmp/x --dry-run   # bench commands
 ```
 
 ### Local NIXL transport check (Docker, CPU memory, no GPU)

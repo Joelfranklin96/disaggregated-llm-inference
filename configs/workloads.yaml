@@ -1,0 +1,36 @@
+# Benchmark workloads for `pdcluster-bench run`. Each workload is a set of `vllm bench serve`
+# arguments, swept over request rates. `common_args` apply to every workload (later arguments
+# win, so a workload can override them). Rates and prompt counts are starting points; GPU
+# sessions set them per model with --rates / --num-prompts after a short rate=inf capacity probe.
+
+common_args: [--seed, "0", --temperature, "0",
+              --percentile-metrics, "ttft,tpot,itl,e2el", --metric-percentiles, "50,90,99"]
+
+# Files fetched on first use (and verified) before any request is sent.
+datasets:
+  sharegpt:
+    path: data/ShareGPT_V3_unfiltered_cleaned_split.json
+    url: https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/192ab2185289094fc556ec8ce5ce1e8e587154ca/ShareGPT_V3_unfiltered_cleaned_split.json
+    sha256: 35f0e213ce091ed9b9af2a1f0755e9d39f9ccec34ab281cd4ca60d70f6479ba4
+
+workloads:
+  # Real chat traffic: mixed prompt and output lengths (outputs end at EOS).
+  sharegpt:
+    dataset: sharegpt
+    args: [--dataset-name, sharegpt]
+    num_prompts: 300
+    rates: [2, 4, 8, 16]
+
+  # Long prompts, short answers: prefill dominates; largest KV transfers per request.
+  prefill_heavy:
+    args: [--dataset-name, random, --random-input-len, "4096", --random-output-len, "64",
+           --ignore-eos]
+    num_prompts: 200
+    rates: [1, 2, 4, 8]
+
+  # Short prompts, long answers: decode dominates; small KV transfers.
+  decode_heavy:
+    args: [--dataset-name, random, --random-input-len, "256", --random-output-len, "1024",
+           --ignore-eos]
+    num_prompts: 200
+    rates: [1, 2, 4, 8]

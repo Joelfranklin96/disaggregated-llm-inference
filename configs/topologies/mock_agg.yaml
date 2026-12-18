@@ -1,0 +1,16 @@
+# Local aggregated baseline with one mock engine (no GPU); requests go straight to it.
+name: mock-agg
+engine: mock
+model: mock-llama
+tokenizer: unsloth/Llama-3.2-1B-Instruct  # see mock_1p1d.yaml
+nodes:
+  - name: local
+    host: 127.0.0.1
+mock:
+  prefill_ms_per_token: 0.05
+  decode_ms_per_token: 2.0
+instances:
+  - name: agg-0
+    role: aggregated
+    node: local
+    port: 8300

@@ -23,6 +23,8 @@ pdcluster-mock = "pdcluster.mock_engine:main"
 pdcluster-smoke = "pdcluster.pd_smoke:main"
 pdcluster-costs = "pdcluster.costs:main"
 pdcluster-runpod = "pdcluster.runpod:main"
+pdcluster-bench = "pdcluster.bench:main"
+pdcluster-metrics = "pdcluster.metrics:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -35,6 +37,7 @@ asyncio_default_fixture_loop_scope = "function"
 [tool.ruff]
 line-length = 100
 target-version = "py310"
+extend-exclude = ["third_party"]  # vendored upstream code, kept byte-identical
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

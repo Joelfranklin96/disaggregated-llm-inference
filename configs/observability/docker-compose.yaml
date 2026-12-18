@@ -1,0 +1,27 @@
+# Prometheus + Grafana for live dashboards. Adapted from vLLM's example
+# (examples/observability/prometheus_grafana at v0.35.0) with pinned images, a provisioned
+# datasource and dashboard, and no login. Run through scripts/dashboards.sh, which writes the
+# Prometheus config and the dashboard into $OBS_DIR first.
+services:
+  prometheus:
+    image: ${PROMETHEUS_IMAGE}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ${OBS_DIR}/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: ${GRAFANA_IMAGE}
+    depends_on:
+      - prometheus
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ${OBS_DIR}/dashboards:/var/lib/grafana/dashboards:ro

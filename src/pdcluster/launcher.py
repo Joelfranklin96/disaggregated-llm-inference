@@ -1,4 +1,4 @@
-"""Start, health-check and stop the engine instances of a topology on the local node.
+"""Start, health-check and stop the engine instances (and router) of a topology on this node.
 
 Usage (run on each node, inside the pinned vLLM container on GPU hosts):
     pdcluster-launch render configs/topologies/2gpu_1p1d.yaml
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import httpx
 
-from pdcluster.topology import Topology, build_command, load_topology
+from pdcluster.topology import Topology, build_command, build_router_command, load_topology
 
 PIDS_FILE = "pids.json"
 
@@ -30,17 +30,35 @@ def _load(args: argparse.Namespace) -> Topology:
     return load_topology(args.topology, model=args.model, kv_buffer_device=args.kv_buffer_device)
 
 
-def _local_instances(topo: Topology, node: str | None):
+def _local_node(topo: Topology, node: str | None) -> str:
     if node is None:
         if len(topo.nodes) != 1:
             raise SystemExit("--node is required for multi-node topologies")
         node = next(iter(topo.nodes))
     if node not in topo.nodes:
         raise SystemExit(f"unknown node {node!r}; known: {sorted(topo.nodes)}")
+    return node
+
+
+def _local_instances(topo: Topology, node: str | None):
+    node = _local_node(topo, node)
     return [i for i in topo.instances if i.node == node]
 
 
+def _local_router(topo: Topology, node: str | None) -> list[str] | None:
+    if topo.router is None or topo.router.node != _local_node(topo, node):
+        return None
+    return build_router_command(topo)
+
+
 def _alive(pid: int) -> bool:
+    try:
+        # A child of this process that exited stays a zombie (and passes kill(pid, 0)) until
+        # reaped; that happens when `up` and `down` run in one process, e.g. in tests.
+        if os.waitpid(pid, os.WNOHANG)[0] == pid:
+            return False
+    except ChildProcessError:
+        pass  # not our child: started by an earlier `pdcluster-launch up`
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -59,6 +77,12 @@ def cmd_render(args: argparse.Namespace) -> int:
         print(f"# {inst.name} ({inst.role}) on {inst.node} -> {topo.base_url(inst)}")
         print(f"{env_str} {shlex.join(argv)}".strip())
         print()
+    router = _local_router(topo, args.node) if args.node else (
+        build_router_command(topo) if topo.router else None)
+    if router:
+        print(f"# router ({topo.router.kind}) -> {topo.router_url()}")
+        print(shlex.join(router))
+        print()
     return 0
 
 
@@ -72,11 +96,9 @@ def cmd_up(args: argparse.Namespace) -> int:
         if running:
             raise SystemExit(f"instances already running from {pids_path}: {running}")
 
-    pids: dict[str, int] = {}
-    for inst in _local_instances(topo, args.node):
-        argv, env = build_command(topo, inst)
-        log = open(run_dir / f"{inst.name}.log", "ab")
-        (run_dir / f"{inst.name}.cmd").write_text(
+    def start(name: str, argv: list[str], env: dict[str, str]) -> int:
+        log = open(run_dir / f"{name}.log", "ab")
+        (run_dir / f"{name}.cmd").write_text(
             " ".join(f"{k}={shlex.quote(v)}" for k, v in sorted(env.items()))
             + " " + shlex.join(argv) + "\n"
         )
@@ -87,15 +109,23 @@ def cmd_up(args: argparse.Namespace) -> int:
             stderr=subprocess.STDOUT,
             start_new_session=True,  # own process group so `down` stops engine workers too
         )
-        pids[inst.name] = proc.pid
-        print(f"started {inst.name} ({inst.role}) pid={proc.pid} port={inst.port}")
+        return proc.pid
+
+    pids: dict[str, int] = {}
+    for inst in _local_instances(topo, args.node):
+        pids[inst.name] = start(inst.name, *build_command(topo, inst))
+        print(f"started {inst.name} ({inst.role}) pid={pids[inst.name]} port={inst.port}")
+    router = _local_router(topo, args.node)
+    if router:
+        pids["router"] = start("router", router, {})
+        print(f"started router ({topo.router.kind}) pid={pids['router']} port={topo.router.port}")
     pids_path.write_text(json.dumps(pids, indent=2))
     return 0
 
 
 def cmd_wait(args: argparse.Namespace) -> int:
     topo = _load(args)
-    pending = {i.name: f"{topo.base_url(i)}/health" for i in topo.instances}
+    pending = topo.health_urls()
     start = time.monotonic()
     deadline = start + args.timeout
     with httpx.Client(timeout=5.0) as client:

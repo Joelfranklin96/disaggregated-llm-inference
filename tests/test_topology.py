@@ -1,12 +1,21 @@
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
 
-from pdcluster.topology import TopologyError, build_command, load_topology
+from pdcluster import launcher
+from pdcluster.topology import (
+    TOY_PROXY,
+    TopologyError,
+    build_command,
+    build_router_command,
+    load_topology,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
-TWO_GPU = ROOT / "configs" / "topologies" / "2gpu_1p1d.yaml"
+TOPOLOGIES = ROOT / "configs" / "topologies"
+TWO_GPU = TOPOLOGIES / "2gpu_1p1d.yaml"
 
 
 def _kv_config(argv: list[str]) -> dict:
@@ -60,3 +69,48 @@ def test_validation_errors(tmp_path, old, new, message):
     path.write_text(text.replace(old, new, 1))
     with pytest.raises(TopologyError, match=message):
         load_topology(path)
+
+
+@pytest.mark.parametrize("path", sorted(TOPOLOGIES.glob("*.yaml")), ids=lambda p: p.name)
+def test_shipped_topologies_load_and_have_a_target(path):
+    assert load_topology(path).target_url().startswith("http://127.0.0.1:")
+
+
+def test_router_command_lists_pools():
+    topo = load_topology(TWO_GPU)
+    argv = build_router_command(topo)
+    assert argv[1] == str(TOY_PROXY)
+    assert argv[argv.index("--port") + 1] == "8000"
+    assert argv[argv.index("--prefiller-ports") + 1] == "8100"
+    assert argv[argv.index("--decoder-ports") + 1] == "8200"
+    assert topo.target_url() == "http://127.0.0.1:8000"
+    assert topo.health_urls()["router"] == "http://127.0.0.1:8000/healthcheck"
+
+
+def test_render_includes_router(capsys):
+    assert launcher.main(["render", str(TWO_GPU)]) == 0
+    assert "toy_proxy_server.py --host 0.0.0.0 --port 8000" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("router:\n  node: gpu0\n  port: 8000", "router:\n  node: gpu0\n  port: 8100",
+         "router: port 8100 already used"),
+        ("router:\n  node: gpu0", "router:\n  node: gpu0\n  kind: magic", "router.kind"),
+        ("router:\n  node: gpu0\n  port: 8000\n", "", "no router"),
+    ],
+)
+def test_router_validation(tmp_path, old, new, message):
+    text = TWO_GPU.read_text()
+    assert old in text
+    path = tmp_path / "bad.yaml"
+    path.write_text(text.replace(old, new, 1))
+    with pytest.raises(TopologyError, match=message):
+        load_topology(path).target_url()
+
+
+def test_vendored_proxy_matches_pinned_checksum():
+    pins = dict(line.split("=", 1) for line in (ROOT / "configs/versions.env").read_text()
+                .splitlines() if "=" in line and not line.startswith("#"))
+    assert hashlib.sha256(TOY_PROXY.read_bytes()).hexdigest() == pins["VLLM_TOY_PROXY_SHA256"]

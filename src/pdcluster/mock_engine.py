@@ -6,7 +6,10 @@ prompt, so aggregated and disaggregated paths must return identical text.
 
 KV "transfer" is emulated over HTTP: the decode instance calls the prefill instance's
 ``/mock/kv_read`` (advertised via ``remote_host``/``remote_port``) to consume the KV lease,
-then sleeps for prompt_tokens * kv_bytes_per_token / bandwidth.
+then sleeps for the transfer time of the prompt's whole KV blocks at ``kv_bandwidth_gbps``.
+
+Metrics use vLLM's names and labels so the benchmark harness and vLLM's Grafana dashboard work
+unchanged against the mock. Histogram buckets are illustrative, not vLLM's exact ones.
 """
 
 from __future__ import annotations
@@ -31,8 +34,16 @@ from prometheus_client import (
     CollectorRegistry,
     Counter,
     Gauge,
+    Histogram,
     generate_latest,
 )
+
+LATENCY_BUCKETS = (0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1.0,
+                   2.5, 5.0, 10.0, 20.0, 40.0, 80.0, 160.0)
+TOKEN_BUCKETS = (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000)
+# NIXL buckets as exported by vLLM 0.35 (results/phase1/smoke_*/decode_nixl_metrics.txt)
+NIXL_TIME_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 5.0)
+NIXL_BYTES_BUCKETS = tuple(2048 * 4**k for k in range(12))
 
 
 @dataclass
@@ -71,22 +82,46 @@ class MockEngine:
     def __init__(self, cfg: MockConfig):
         self.cfg = cfg
         self.registry = CollectorRegistry()
-        labels = ["model_name"]
+        self.labels = {"model_name": cfg.model, "engine": "0"}
+        names = list(self.labels)
+        reg = self.registry
 
         def gauge(name: str, doc: str) -> Gauge:
-            return Gauge(name, doc, labels, registry=self.registry)
+            return Gauge(name, doc, names, registry=reg).labels(**self.labels)
 
         def counter(name: str, doc: str) -> Counter:
-            return Counter(name, doc, labels, registry=self.registry)
+            return Counter(name, doc, names, registry=reg).labels(**self.labels)
+
+        def histogram(name: str, doc: str, buckets: tuple[float, ...]) -> Histogram:
+            return Histogram(name, doc, names, buckets=buckets, registry=reg).labels(**self.labels)
 
         self.g_running = gauge("vllm:num_requests_running", "Requests in model execution")
         self.g_waiting = gauge("vllm:num_requests_waiting", "Requests waiting to be processed")
         self.g_kv_usage = gauge("vllm:kv_cache_usage_perc", "KV-cache usage, 1 = 100%")
-        self.c_success = counter("vllm:request_success", "Finished requests")
+        self.c_success = Counter("vllm:request_success", "Finished requests",
+                                 [*names, "finished_reason"], registry=reg).labels(
+                                     **self.labels, finished_reason="length")
         self.c_prompt = counter("vllm:prompt_tokens", "Prefill tokens processed")
         self.c_generation = counter("vllm:generation_tokens", "Generation tokens processed")
         self.c_expired = counter("vllm:nixl_num_kv_expired_reqs", "KV leases expired unread")
         self.c_failed = counter("vllm:nixl_num_failed_transfers", "Failed KV transfers")
+
+        self.h_ttft = histogram("vllm:time_to_first_token_seconds", "TTFT", LATENCY_BUCKETS)
+        self.h_itl = histogram("vllm:inter_token_latency_seconds", "ITL", LATENCY_BUCKETS)
+        self.h_e2e = histogram("vllm:e2e_request_latency_seconds", "E2E latency", LATENCY_BUCKETS)
+        self.h_queue = histogram("vllm:request_queue_time_seconds", "Queue time", LATENCY_BUCKETS)
+        self.h_prefill = histogram("vllm:request_prefill_time_seconds", "Prefill phase",
+                                   LATENCY_BUCKETS)
+        self.h_decode = histogram("vllm:request_decode_time_seconds", "Decode phase",
+                                  LATENCY_BUCKETS)
+        self.h_prompt_len = histogram("vllm:request_prompt_tokens", "Prompt tokens per request",
+                                      TOKEN_BUCKETS)
+        self.h_gen_len = histogram("vllm:request_generation_tokens",
+                                   "Generation tokens per request", TOKEN_BUCKETS)
+        self.h_xfer_time = histogram("vllm:nixl_xfer_time_seconds", "KV transfer time",
+                                     NIXL_TIME_BUCKETS)
+        self.h_xfer_bytes = histogram("vllm:nixl_bytes_transferred", "KV bytes per transfer",
+                                      NIXL_BYTES_BUCKETS)
 
         self.slots = asyncio.Semaphore(cfg.max_num_seqs)
         self.running = 0
@@ -102,7 +137,7 @@ class MockEngine:
         for lease_id, (expiry, _) in list(self.leases.items()):
             if expiry < now:
                 del self.leases[lease_id]
-                self.c_expired.labels(self.cfg.model).inc()
+                self.c_expired.inc()
 
     def _grant_lease(self, prompt_tokens: int) -> dict[str, Any]:
         lease_id = uuid.uuid4().hex
@@ -130,14 +165,19 @@ class MockEngine:
         if not kv.get("remote_engine_id") or kv.get("remote_block_ids") is None:
             raise HTTPException(400, "kv_transfer_params missing remote engine/blocks")
         url = f"http://{kv['remote_host']}:{kv['remote_port']}/mock/kv_read"
+        start = time.perf_counter()
         try:
             resp = await self.client.post(url, json={"lease_id": kv.get("remote_request_id")})
             resp.raise_for_status()
         except httpx.HTTPError as exc:
-            self.c_failed.labels(self.cfg.model).inc()
+            self.c_failed.inc()
             raise HTTPException(500, f"KV load failed: {exc}") from exc
-        bytes_total = prompt_tokens * self.cfg.kv_bytes_per_token
+        # vLLM moves whole KV blocks (Phase 1: bytes = blocks x block_size x bytes/token)
+        n_blocks = math.ceil(prompt_tokens / self.cfg.block_size)
+        bytes_total = n_blocks * self.cfg.block_size * self.cfg.kv_bytes_per_token
         await asyncio.sleep(bytes_total * 8 / (self.cfg.kv_bandwidth_gbps * 1e9))
+        self.h_xfer_time.observe(time.perf_counter() - start)
+        self.h_xfer_bytes.observe(bytes_total)
 
     # --- Generation ---------------------------------------------------------------------
 
@@ -159,27 +199,41 @@ class MockEngine:
         n_prompt = count_tokens(prompt)
         max_tokens = 1 if remote_decode else int(body.get("max_tokens") or 16)
 
+        arrival = time.perf_counter()
         self.waiting += 1
         async with self.slots:
             self.waiting -= 1
             self.running += 1
             self.active_tokens += n_prompt + max_tokens
+            scheduled = time.perf_counter()
+            self.h_queue.observe(scheduled - arrival)
             try:
                 if kv.get("do_remote_prefill"):
                     await self._pull_kv(kv, n_prompt)
                 else:
                     await asyncio.sleep(self.cfg.prefill_ms_per_token * n_prompt / 1000)
+                last = first = time.perf_counter()
+                self.h_ttft.observe(first - arrival)
+                self.h_prefill.observe(first - scheduled)
                 for i, token in enumerate(deterministic_tokens(prompt, max_tokens)):
                     if i:
                         await asyncio.sleep(self.cfg.decode_ms_per_token / 1000)
+                        now = time.perf_counter()
+                        self.h_itl.observe(now - last)
+                        last = now
                     yield token
             finally:
                 self.running -= 1
                 self.active_tokens -= n_prompt + max_tokens
 
-        self.c_success.labels(self.cfg.model).inc()
-        self.c_prompt.labels(self.cfg.model).inc(n_prompt)
-        self.c_generation.labels(self.cfg.model).inc(max_tokens)
+        done = time.perf_counter()
+        self.h_decode.observe(done - first)
+        self.h_e2e.observe(done - arrival)
+        self.h_prompt_len.observe(n_prompt)
+        self.h_gen_len.observe(max_tokens)
+        self.c_success.inc()
+        self.c_prompt.inc(n_prompt)
+        self.c_generation.inc(max_tokens)
         out["usage"] = {
             "prompt_tokens": n_prompt,
             "completion_tokens": max_tokens,
@@ -190,10 +244,9 @@ class MockEngine:
 
     def metrics(self) -> bytes:
         self._reap_leases()
-        model = self.cfg.model
-        self.g_running.labels(model).set(self.running)
-        self.g_waiting.labels(model).set(self.waiting)
-        self.g_kv_usage.labels(model).set(self.kv_usage())
+        self.g_running.set(self.running)
+        self.g_waiting.set(self.waiting)
+        self.g_kv_usage.set(self.kv_usage())
         return generate_latest(self.registry)
 
 
@@ -222,13 +275,18 @@ def create_app(cfg: MockConfig) -> FastAPI:
 
         out: dict[str, Any] = {}
         if body.get("stream"):
+            include_usage = (body.get("stream_options") or {}).get("include_usage")
+
             async def sse() -> AsyncIterator[bytes]:
+                head = {"id": rid, "object": obj + ".chunk" if chat else obj,
+                        "created": created, "model": cfg.model}
                 async for token in engine.generate(body, prompt, out):
                     delta = ({"index": 0, "delta": {"content": token}, "finish_reason": None}
                              if chat else choice(token, None))
-                    chunk = {"id": rid, "object": obj + ".chunk" if chat else obj,
-                             "created": created, "model": cfg.model, "choices": [delta]}
-                    yield f"data: {json.dumps(chunk)}\n\n".encode()
+                    yield f"data: {json.dumps({**head, 'choices': [delta]})}\n\n".encode()
+                if include_usage:
+                    final = {**head, "choices": [], "usage": out["usage"]}
+                    yield f"data: {json.dumps(final)}\n\n".encode()
                 yield b"data: [DONE]\n\n"
 
             return StreamingResponse(sse(), media_type="text/event-stream")
@@ -257,6 +315,10 @@ def create_app(cfg: MockConfig) -> FastAPI:
     @app.get("/health")
     async def health() -> Response:
         return Response(status_code=200)
+
+    @app.post("/reset_prefix_cache")
+    async def reset_prefix_cache() -> Response:
+        return Response(status_code=200)  # the mock has no prefix cache
 
     @app.get("/v1/models")
     async def models() -> dict[str, Any]:

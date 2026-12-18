@@ -1,9 +1,10 @@
 """Declarative P/D topology: which instances run where, and the exact commands to start them.
 
-A topology YAML lists nodes (hosts) and engine instances (role, GPUs, ports). ``build_command``
-turns each instance into a ``vllm serve`` invocation plus environment, or into a mock-engine
-invocation for local testing. The launcher executes these; nothing else in the project
-constructs engine command lines.
+A topology YAML lists nodes (hosts), engine instances (role, GPUs, ports) and optionally a
+router in front of the prefill/decode pools. ``build_command`` turns each instance into a
+``vllm serve`` invocation plus environment, or into a mock-engine invocation for local testing;
+``build_router_command`` does the same for the router. The launcher executes these; nothing
+else in the project constructs engine command lines.
 """
 
 from __future__ import annotations
@@ -19,6 +20,10 @@ import yaml
 ROLES = ("prefill", "decode", "aggregated")
 ENGINES = ("vllm", "mock")
 KV_ROLE = {"prefill": "kv_producer", "decode": "kv_consumer"}
+
+# vLLM's reference P/D proxy (round-robin), vendored unmodified; see configs/versions.env.
+TOY_PROXY = Path(__file__).resolve().parents[2] / "third_party/vllm/toy_proxy_server.py"
+ROUTER_HEALTH_PATHS = {"toy_proxy": "/healthcheck"}
 
 
 class TopologyError(ValueError):
@@ -45,10 +50,18 @@ class Instance:
 
 
 @dataclass
+class Router:
+    node: str
+    port: int
+    kind: str = "toy_proxy"
+
+
+@dataclass
 class Topology:
     name: str
     engine: str
     model: str
+    tokenizer: str
     max_model_len: int
     kv_buffer_device: str
     kv_backends: list[str]
@@ -58,6 +71,7 @@ class Topology:
     mock: dict[str, Any]
     nodes: dict[str, Node]
     instances: list[Instance]
+    router: Router | None = None
 
     def instance(self, name: str) -> Instance:
         for inst in self.instances:
@@ -71,6 +85,26 @@ class Topology:
     def by_role(self, role: str) -> list[Instance]:
         return [i for i in self.instances if i.role == role]
 
+    def router_url(self) -> str | None:
+        if self.router is None:
+            return None
+        return f"http://{self.nodes[self.router.node].host}:{self.router.port}"
+
+    def target_url(self) -> str:
+        """Where clients send requests: the router, or the only aggregated instance."""
+        if self.router is not None:
+            return self.router_url()  # type: ignore[return-value]
+        aggregated = self.by_role("aggregated")
+        if len(aggregated) == 1 and len(self.instances) == 1:
+            return self.base_url(aggregated[0])
+        raise TopologyError(f"{self.name}: no router and not a single aggregated instance")
+
+    def health_urls(self) -> dict[str, str]:
+        urls = {i.name: f"{self.base_url(i)}/health" for i in self.instances}
+        if self.router is not None:
+            urls["router"] = f"{self.router_url()}{ROUTER_HEALTH_PATHS[self.router.kind]}"
+        return urls
+
 
 def load_topology(
     path: str | Path,
@@ -79,10 +113,13 @@ def load_topology(
 ) -> Topology:
     raw = yaml.safe_load(Path(path).read_text())
     kv = raw.get("kv_transfer", {})
+    router = raw.get("router")
+    model = model or raw["model"]
     topo = Topology(
         name=raw["name"],
         engine=raw.get("engine", "vllm"),
-        model=model or raw["model"],
+        model=model,
+        tokenizer=raw.get("tokenizer") or model,
         max_model_len=int(raw.get("max_model_len", 8192)),
         kv_buffer_device=kv_buffer_device or kv.get("buffer_device", "cuda"),
         kv_backends=list(kv.get("backends", ["UCX"])),
@@ -105,6 +142,8 @@ def load_topology(
             )
             for i in raw["instances"]
         ],
+        router=None if router is None else Router(
+            node=router["node"], port=int(router["port"]), kind=router.get("kind", "toy_proxy")),
     )
     _validate(topo)
     return topo
@@ -139,6 +178,16 @@ def _validate(topo: Topology) -> None:
         raise TopologyError("topology needs at least one prefill or aggregated instance")
     if bool(topo.by_role("prefill")) != bool(topo.by_role("decode")):
         raise TopologyError("prefill and decode instances must be defined together")
+    if topo.router is not None:
+        r = topo.router
+        if r.kind not in ROUTER_HEALTH_PATHS:
+            raise TopologyError(f"router.kind must be one of {tuple(ROUTER_HEALTH_PATHS)}")
+        if r.node not in topo.nodes:
+            raise TopologyError(f"router: unknown node {r.node!r}")
+        if (r.node, r.port) in ports or (r.node, r.port) in side_ports:
+            raise TopologyError(f"router: port {r.port} already used on {r.node}")
+        if not topo.by_role("prefill"):
+            raise TopologyError("router needs prefill and decode instances")
 
 
 def kv_transfer_config(topo: Topology, inst: Instance) -> dict[str, Any] | None:
@@ -194,3 +243,18 @@ def build_command(topo: Topology, inst: Instance) -> tuple[list[str], dict[str, 
         env["VLLM_NIXL_SIDE_CHANNEL_HOST"] = node.host
         env["VLLM_NIXL_SIDE_CHANNEL_PORT"] = str(inst.side_channel_port)
     return argv, env
+
+
+def build_router_command(topo: Topology) -> list[str]:
+    if topo.router is None:
+        raise TopologyError(f"{topo.name} has no router")
+    prefill, decode = topo.by_role("prefill"), topo.by_role("decode")
+    return [
+        sys.executable, str(TOY_PROXY),
+        "--host", "0.0.0.0",
+        "--port", str(topo.router.port),
+        "--prefiller-hosts", *(topo.nodes[i.node].host for i in prefill),
+        "--prefiller-ports", *(str(i.port) for i in prefill),
+        "--decoder-hosts", *(topo.nodes[i.node].host for i in decode),
+        "--decoder-ports", *(str(i.port) for i in decode),
+    ]

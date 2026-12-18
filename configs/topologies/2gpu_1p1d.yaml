@@ -1,5 +1,6 @@
-# 1 prefill + 1 decode on one 2-GPU pod (any GPU type), KV over NIXL/UCX TCP.
-# Phase 1 ran this unchanged on 2x RTX 4090 (results/phase1/).
+# 1 prefill + 1 decode on one 2-GPU pod (any GPU type), KV over NIXL/UCX TCP, behind vLLM's
+# reference proxy on port 8000. Phase 1 ran the engines on 2x RTX 4090 (results/phase1/);
+# the router and VLLM_SERVER_DEV_MODE were added in Phase 2 for benchmarking.
 name: 2gpu-1p1d
 engine: vllm
 model: meta-llama/Llama-3.2-1B-Instruct
@@ -13,6 +14,8 @@ env:
   # same-host results reflect the network path used across nodes.
   UCX_TLS: tcp,cuda_copy
   UCX_NET_DEVICES: all
+  # Enables POST /reset_prefix_cache, which pdcluster-bench calls between benchmark points.
+  VLLM_SERVER_DEV_MODE: "1"
 kv_transfer:
   buffer_device: cuda        # override with --kv-buffer-device cpu for the host-buffer variant
   backends: [UCX]
@@ -32,3 +35,6 @@ instances:
     gpus: "1"
     port: 8200
     side_channel_port: 5601
+router:
+  node: gpu0
+  port: 8000

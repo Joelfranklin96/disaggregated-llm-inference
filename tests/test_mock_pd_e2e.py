@@ -4,7 +4,8 @@ import json
 
 import httpx
 
-from pdcluster.pd_smoke import DEFAULT_PROMPTS, count_block_ids, run_smoke
+from pdcluster import pd_smoke
+from pdcluster.pd_smoke import DEFAULT_PROMPTS, count_block_ids, first_divergence, run_smoke
 from pdcluster.protocol import prefill_body
 
 
@@ -16,6 +17,35 @@ def test_pd_outputs_match_aggregated(mock_pd):
     assert s["num_ok"] == s["num_match"] == len(DEFAULT_PROMPTS)
     long_prompt = report["results"][-1]
     assert long_prompt["num_kv_blocks"] > 10
+
+
+def test_smoke_cli_with_sharegpt_prompts_and_cache_reset(mock_pd, tmp_path):
+    data = [
+        {"id": "a", "conversations": [{"from": "human", "value": "Write a haiku about caches."},
+                                      {"from": "gpt", "value": "..."}]},
+        {"id": "b", "conversations": [{"from": "gpt", "value": "assistant turn first: skipped"}]},
+        {"id": "c", "conversations": [{"from": "human", "value": "too short"}]},
+        {"id": "d", "conversations": [{"from": "human", "value": "Explain NIXL in two lines."}]},
+        {"id": "e", "conversations": [{"from": "human", "value": "Past --num-prompts: unused"}]},
+    ]
+    sharegpt = tmp_path / "sharegpt.json"
+    sharegpt.write_text(json.dumps(data))
+    assert pd_smoke.sharegpt_prompts(sharegpt, 2) == ["Write a haiku about caches.",
+                                                      "Explain NIXL in two lines."]
+    out = tmp_path / "equivalence.json"
+    assert pd_smoke.main(["--topology", str(mock_pd.topology), "--sharegpt", str(sharegpt),
+                          "--num-prompts", "2", "--reset-cache", "--require-match",
+                          "--out", str(out)]) == 0
+    report = json.loads(out.read_text())
+    assert report["summary"]["num_match"] == 2
+    assert report["summary"]["reset_cache"] is True
+    assert all(r["first_divergence"] is None for r in report["results"])
+
+
+def test_first_divergence():
+    assert first_divergence("abc", "abc") is None
+    assert first_divergence("abX", "abc") == 2
+    assert first_divergence("ab", "abc") == 2
 
 
 def test_count_block_ids_handles_vllm_nesting():

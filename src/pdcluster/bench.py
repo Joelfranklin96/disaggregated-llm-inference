@@ -9,8 +9,17 @@ For each (workload, rate) point, against the topology's target (router or aggreg
      numbers, in the format `vllm bench sweep plot` reads.
 Points that already have a summary.json are skipped, so an interrupted sweep can be rerun.
 
+Request rates come from the workloads file, from --rates, or from a plan. `plan` derives one
+from a capacity probe (a rate=inf run): fractions of the measured saturation throughput, with
+enough prompts per point for a fixed duration. With --limit, rates far above a second
+topology's capacity are replaced by points that topology can sustain, so a slower topology
+can be swept at the faster one's rates without hour-long points.
+
     pdcluster-bench run configs/topologies/mock_1p1d.yaml --out runs/bench/mock -w prefill_heavy
     pdcluster-bench summarize runs/bench/mock
+    pdcluster-bench run TOPO --out runs/x/probe --rates inf --num-prompts 64
+    pdcluster-bench plan runs/x/probe --out runs/x/plan.json
+    pdcluster-bench run TOPO --out runs/x/sweep --plan runs/x/plan.json
 """
 
 from __future__ import annotations
@@ -266,7 +275,12 @@ def run_point(client: httpx.Client, topo: Topology, argv: list[str], point_dir: 
 def cmd_run(args: argparse.Namespace) -> int:
     topo = load_topology(args.topology, model=args.model, kv_buffer_device=args.kv_buffer_device)
     common_args, workloads = load_workloads(args.workloads)
-    names = args.workload or list(workloads)
+    plan = None
+    if args.plan:
+        if args.rates or args.num_prompts:
+            raise SystemExit("--plan sets rates and prompt counts; drop --rates/--num-prompts")
+        plan = json.loads(Path(args.plan).read_text())["workloads"]
+    names = args.workload or (list(plan) if plan is not None else list(workloads))
     unknown = sorted(set(names) - set(workloads))
     if unknown:
         raise SystemExit(f"unknown workloads {unknown}; known: {sorted(workloads)}")
@@ -303,11 +317,17 @@ def cmd_run(args: argparse.Namespace) -> int:
     with httpx.Client(timeout=30) as client:
         for name in names:
             w = workloads[name]
-            rates = args.rates or w.rates
-            n = args.num_prompts or w.num_prompts
-            pending = [r for r in rates
+            if plan is not None:
+                if name not in plan:
+                    print(f"skip {name} (not in plan {args.plan})")
+                    continue
+                points = [(float(p["rate"]), int(p["num_prompts"])) for p in plan[name]]
+            else:
+                n = args.num_prompts or w.num_prompts
+                points = [(r, n) for r in args.rates or w.rates]
+            pending = [(r, n) for r, n in points
                        if not (out / name / f"rate={fmt_rate(r)}" / "summary.json").exists()]
-            for r in sorted(set(rates) - set(pending)):
+            for r, _ in sorted(set(points) - set(pending)):
                 print(f"skip {name} rate={fmt_rate(r)} (summary.json exists)")
             if not pending:
                 continue
@@ -325,7 +345,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                     print(f"warmup for {name} failed; see {out / name / 'warmup.log'}")
                     failures += len(pending)
                     continue
-            for rate in pending:
+            for rate, n in pending:
                 params = {**base, "workload": name, "request_rate": rate, "num_prompts": n,
                           "max_concurrency": args.max_concurrency}
                 meta = {k: base[k] for k in ("topology", "mode", "revision")} | {"workload": name}
@@ -407,6 +427,75 @@ def cmd_summarize(args: argparse.Namespace) -> int:
     return 0
 
 
+def probe_capacity(probe_dir: Path) -> dict[str, float]:
+    """Saturation throughput (req/s) per workload, from the rate=inf points of a probe run."""
+    return {r["workload"]: float(r["request_throughput"]) for r in collect(probe_dir)
+            if math.isinf(float(r["request_rate"])) and r.get("request_throughput")}
+
+
+def _round_rate(rate: float) -> float:
+    return float(f"{rate:.3g}")
+
+
+def plan_points(capacity: float, fractions: list[float], seconds: float, min_prompts: int,
+                max_prompts: int, limit: float | None = None,
+                limit_factor: float = 1.25) -> list[dict[str, Any]]:
+    """Rates at fractions of ``capacity``, each with about ``seconds`` worth of prompts.
+
+    With ``limit`` (another topology's capacity), rates above ``limit_factor * limit`` are
+    dropped and replaced by the limit itself, plus lower points if fewer than three remain.
+    """
+    rates = [_round_rate(f * capacity) for f in fractions]
+    if limit is not None:
+        kept = [r for r in rates if r <= limit_factor * limit]
+        if len(kept) < len(rates):
+            kept.append(_round_rate(limit))
+        for f in (0.5, 0.25):
+            if len(set(kept)) >= 3:
+                break
+            kept.append(_round_rate(f * limit))
+        rates = kept
+    return [{"rate": r, "num_prompts": min(max_prompts, max(min_prompts, round(r * seconds)))}
+            for r in sorted(set(rates))]
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    caps = probe_capacity(Path(args.probe))
+    limits = probe_capacity(Path(args.limit)) if args.limit else {}
+    if not caps and not limits:
+        raise SystemExit(f"no rate=inf points under {args.probe}")
+    kwargs = {"fractions": args.fractions, "seconds": args.seconds,
+              "min_prompts": args.min_prompts, "max_prompts": args.max_prompts}
+    planned: dict[str, list[dict[str, Any]]] = {}
+    for name in sorted(set(caps) | set(limits)):
+        if args.limit and name not in limits:
+            print(f"skip {name}: no capacity in {args.limit}")
+        elif name not in caps:
+            planned[name] = plan_points(limits[name], **kwargs)
+        else:
+            planned[name] = plan_points(caps[name], **kwargs, limit=limits.get(name),
+                                        limit_factor=args.limit_factor)
+    plan = {"probe": str(args.probe), "capacity": caps, "limit": args.limit,
+            "limit_capacity": limits, "seconds_per_point": args.seconds, "workloads": planned}
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(plan, indent=2))
+    for name, points in planned.items():
+        cap = f"capacity {caps[name]:.3g} req/s" if name in caps else "no own probe"
+        if name in limits:
+            cap += f", limit {limits[name]:.3g} req/s"
+        print(f"{name} ({cap}): " + ", ".join(
+            f"{fmt_rate(p['rate'])} req/s x {p['num_prompts']}" for p in points))
+    return 0
+
+
+def cmd_fetch(args: argparse.Namespace) -> int:
+    _, workloads = load_workloads(args.workloads)
+    for w in workloads.values():
+        if w.dataset:
+            print(ensure_dataset(w.dataset))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pdcluster-bench", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -420,6 +509,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="workload name, repeatable (default: all in the workloads file)")
     p.add_argument("--rates", type=parse_rates, help="comma-separated req/s, e.g. 1,2,4,inf")
     p.add_argument("--num-prompts", type=int)
+    p.add_argument("--plan", help="rates and prompt counts per workload, from `plan`")
     p.add_argument("--max-concurrency", type=int)
     p.add_argument("--warmup-prompts", type=int, default=8,
                    help="unmeasured requests per workload before its first point (0: none)")
@@ -436,6 +526,23 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("summarize", help="tabulate a sweep directory and write summary.csv")
     p.add_argument("dir")
     p.set_defaults(func=cmd_summarize)
+
+    p = sub.add_parser("plan", help="rates per workload from a rate=inf capacity probe")
+    p.add_argument("probe", help="sweep directory of the probe run")
+    p.add_argument("--out", required=True, help="plan file for `run --plan`")
+    p.add_argument("--fractions", type=parse_rates, default=[0.25, 0.5, 0.75, 1.0],
+                   help="rates as fractions of the probed capacity")
+    p.add_argument("--seconds", type=float, default=60, help="target arrival time per point")
+    p.add_argument("--min-prompts", type=int, default=40)
+    p.add_argument("--max-prompts", type=int, default=600)
+    p.add_argument("--limit", help="probe of a slower topology that will run this plan")
+    p.add_argument("--limit-factor", type=float, default=1.25,
+                   help="keep rates up to this multiple of the --limit capacity")
+    p.set_defaults(func=cmd_plan)
+
+    p = sub.add_parser("fetch", help="download and verify the workloads' datasets")
+    p.add_argument("--workloads", default=str(DEFAULT_WORKLOADS))
+    p.set_defaults(func=cmd_fetch)
 
     args = parser.parse_args(argv)
     return args.func(args)

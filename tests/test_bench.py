@@ -3,6 +3,8 @@ import math
 import sys
 from pathlib import Path
 
+import pytest
+
 from pdcluster import bench
 from pdcluster.topology import load_topology
 
@@ -110,6 +112,74 @@ def test_sweep_end_to_end(mock_pd, tmp_path, monkeypatch, capsys):
     assert bench.main(argv) == 0
     assert len(calls.read_text().splitlines()) == 3
     assert "skip tiny rate=2" in capsys.readouterr().out
+
+
+FRACTIONS = [0.25, 0.5, 0.75, 1.0]
+
+
+def test_plan_points_from_capacity():
+    assert bench.plan_points(8.0, FRACTIONS, seconds=60, min_prompts=40, max_prompts=300) == [
+        {"rate": 2.0, "num_prompts": 120}, {"rate": 4.0, "num_prompts": 240},
+        {"rate": 6.0, "num_prompts": 300}, {"rate": 8.0, "num_prompts": 300}]
+
+
+def test_plan_points_capped_by_slower_topology():
+    # P/D saturates at 5 req/s: agg rates up to 1.25 x 5 stay, plus the saturation point
+    pts = bench.plan_points(8.0, FRACTIONS, 60, 40, 600, limit=5.0)
+    assert [p["rate"] for p in pts] == [2.0, 4.0, 5.0, 6.0]
+    # far slower: none of the agg rates is sustainable, so plan around its own capacity
+    pts = bench.plan_points(8.0, FRACTIONS, 60, 40, 600, limit=1.5)
+    assert pts == [{"rate": 0.375, "num_prompts": 40}, {"rate": 0.75, "num_prompts": 45},
+                   {"rate": 1.5, "num_prompts": 90}]
+
+
+def _probe(root: Path, workload: str, throughput: float) -> None:
+    point = root / workload / "rate=inf"
+    point.mkdir(parents=True)
+    (point / "summary.json").write_text(json.dumps(
+        [{"workload": workload, "request_rate": math.inf, "request_throughput": throughput}]))
+
+
+def test_plan_cli_and_sweep_from_plan(mock_pd, tmp_path, monkeypatch, capsys):
+    _probe(tmp_path / "agg", "tiny", 8.0)
+    _probe(tmp_path / "agg", "other", 8.0)
+    _probe(tmp_path / "pd", "tiny", 1.5)  # no P/D probe for "other": not planned
+    plan = tmp_path / "plan.json"
+    assert bench.main(["plan", str(tmp_path / "agg"), "--limit", str(tmp_path / "pd"),
+                       "--out", str(plan), "--seconds", "4", "--min-prompts", "2"]) == 0
+    planned = json.loads(plan.read_text())
+    assert planned["capacity"] == {"tiny": 8.0, "other": 8.0}
+    assert planned["workloads"] == {"tiny": [{"rate": 0.375, "num_prompts": 2},
+                                             {"rate": 0.75, "num_prompts": 3},
+                                             {"rate": 1.5, "num_prompts": 6}]}
+    assert "skip other" in capsys.readouterr().out
+
+    fake = tmp_path / "fake_bench.py"
+    fake.write_text(FAKE_BENCH)
+    calls = tmp_path / "calls.jsonl"
+    monkeypatch.setenv("FAKE_BENCH_CALLS", str(calls))
+    workloads = tmp_path / "workloads.yaml"
+    workloads.write_text("workloads:\n  tiny: {args: [--dataset-name, random]}\n"
+                         "  other: {args: [--dataset-name, random]}\n")
+    assert bench.main(["run", str(mock_pd.topology), "--out", str(tmp_path / "sweep"),
+                       "--workloads", str(workloads), "--plan", str(plan),
+                       "--bench-cmd", f"{sys.executable} {fake}", "--warmup-prompts", "1",
+                       "--sample-interval", "0.05"]) == 0
+    runs = [json.loads(line) for line in calls.read_text().splitlines()]
+    assert runs == [{"rate": "inf", "n": 1, "saved": False},
+                    {"rate": "0.375", "n": 2, "saved": True},
+                    {"rate": "0.75", "n": 3, "saved": True},
+                    {"rate": "1.5", "n": 6, "saved": True}]
+    record = json.loads((tmp_path / "sweep/tiny/rate=1.5/summary.json").read_text())[0]
+    assert record["num_prompts"] == 6 and record["kv_transfers"] == 6
+
+
+def test_plan_conflicts_with_explicit_rates(tmp_path):
+    plan = tmp_path / "plan.json"
+    plan.write_text('{"workloads": {}}')
+    with pytest.raises(SystemExit, match="--plan sets rates"):
+        bench.main(["run", str(ROOT / "configs/topologies/mock_1p1d.yaml"), "--out",
+                    str(tmp_path / "x"), "--plan", str(plan), "--rates", "1", "--dry-run"])
 
 
 def test_dry_run_prints_commands(capsys):

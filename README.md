@@ -15,6 +15,9 @@ tested locally against a mock engine; GPU time is rented only for short, scripte
 - Phase 2 (benchmark harness) complete locally: `vllm bench serve` sweeps with per-point
   engine and NIXL metrics, and vLLM's Grafana dashboard, verified against the mock engines.
   First GPU use is in Phase 3. See [docs/benchmarking.md](docs/benchmarking.md).
+- Phase 3 (disaggregation and KV transfer cost) prepared and rehearsed locally against the
+  mock engines; the GPU session has not run yet. See
+  [docs/phase3_runbook.md](docs/phase3_runbook.md).
 
 ## How the pieces fit
 
@@ -36,9 +39,10 @@ flowchart LR
 | `third_party/vllm/toy_proxy_server.py` | vLLM's reference P/D proxy (round-robin), vendored unmodified at v0.35.0. The router in front of P/D topologies until Phase 4, and the baseline after. |
 | `src/pdcluster/protocol.py` | The P/D request rewrite from vLLM's reference proxy (prefill body, decode body). Shared by the smoke client and the router. |
 | `src/pdcluster/mock_engine.py` | CPU-only stand-in for a vLLM OpenAI server: same P/D protocol, simulated KV pull between instances, vLLM-named Prometheus metrics. Lets the launcher, smoke client and router be tested without a GPU. |
-| `src/pdcluster/pd_smoke.py` | Sends prompts through prefill -> decode and compares with a non-disaggregated reference. |
+| `src/pdcluster/pd_smoke.py` | Sends prompts (built-in or ShareGPT) through prefill -> decode and compares with a non-disaggregated reference. |
+| `src/pdcluster/kv_probe.py` | `pdcluster-kvprobe`: KV transfer time, prefill time and TTFT per prompt length, one request at a time; fits the transfer cost model and infers the KV block size. |
 | `configs/workloads.yaml` | Benchmark workloads (ShareGPT, prefill-heavy, decode-heavy) as `vllm bench serve` arguments, with default request rates. |
-| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point. |
+| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point; plans rates from a capacity probe. |
 | `src/pdcluster/metrics.py` | Prometheus snapshots, before/after deltas, gauge sampling, NIXL transfer summary; Prometheus config for dashboards. |
 | `scripts/vllm_cpu.sh` | Runs the `vllm` CLI (`bench serve`, `bench sweep plot`) from vLLM's CPU image when vLLM is not installed (locally). |
 | `scripts/dashboards.sh` | Prometheus + Grafana with vLLM's own dashboard for a running topology (`configs/observability/`). |
@@ -48,6 +52,7 @@ flowchart LR
 | `scripts/nixl_tcp_check.sh` | Runs NIXL's upstream `basic_two_peers.py` (unmodified) over UCX TCP, CPU or GPU memory, same host or cross-host. |
 | `scripts/auto_shutdown.sh` | In-machine watchdog that stops the pod/VM after N minutes. |
 | `scripts/phase1_session.sh` | The whole Phase 1 GPU session in one command; produces `runs/<session>.tar.gz`. |
+| `scripts/phase3_session.sh` | The whole Phase 3 GPU session: equivalence, KV probe and benchmark sweeps for 1P1D and the aggregated baseline, both models. |
 | `scripts/remote.sh` | Push the repo to a GPU host, run a command detached, pull `runs/` back (plain SSH). |
 
 What is deliberately not reimplemented:
@@ -136,6 +141,8 @@ pdcluster-launch wait configs/topologies/mock_1p1d.yaml --timeout 30
 pdcluster-smoke --prefill http://127.0.0.1:8100 --decode http://127.0.0.1:8200 \
     --model mock-llama --require-match
 curl -s http://127.0.0.1:8200/metrics | grep '^vllm:'
+pdcluster-kvprobe run configs/topologies/mock_1p1d.yaml --out runs/mock/kv_probe.json --repeats 2
+pdcluster-kvprobe analyze runs/mock     # transfer fit, block size, added TTFT per length
 pdcluster-launch down --run-dir runs/mock
 ```
 
@@ -203,3 +210,4 @@ Paid sessions follow written runbooks and need explicit approval first:
 
 - Phase 1: [docs/phase1_runbook.md](docs/phase1_runbook.md) (results:
   [docs/phase1_results.md](docs/phase1_results.md), evidence in `results/phase1/`)
+- Phase 3: [docs/phase3_runbook.md](docs/phase3_runbook.md) (not run yet)

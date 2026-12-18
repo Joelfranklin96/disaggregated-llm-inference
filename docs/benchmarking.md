@@ -91,9 +91,19 @@ scripts/vllm_cpu.sh bench sweep plot runs/bench/SWEEP \
 | `prefill_heavy` | random, 4,096 tokens | 64 tokens (`--ignore-eos`) | prefill; largest KV transfers |
 | `decode_heavy` | random, 256 tokens | 1,024 tokens (`--ignore-eos`) | decode; small KV transfers |
 
-All use greedy sampling and seed 0. The request rates in the file are starting points: each GPU
-session first runs a short `--rates inf` probe to find capacity, then sets `--rates` and
-`--num-prompts` per model so a sweep fits the session.
+All use greedy sampling and seed 0. The request rates in the file are starting points. GPU
+sessions derive rates from a capacity probe instead:
+
+```bash
+pdcluster-bench run TOPO --out runs/x/probe --rates inf --num-prompts 64   # saturation
+pdcluster-bench plan runs/x/probe --out runs/x/plan.json                   # 25-100% of it
+pdcluster-bench run TOPO --out runs/x/sweep --plan runs/x/plan.json
+```
+
+Each planned point gets about 60 s of arrivals (`--seconds`). To compare two topologies at
+the same offered load, plan the slower one from the faster one's probe with
+`--limit SLOWER_PROBE`: rates far above the slower topology's capacity are replaced by its
+capacity, so no point runs for many minutes.
 
 ## Local use (mock engines)
 
@@ -129,4 +139,5 @@ python3 -m pdcluster.bench run configs/topologies/2gpu_1p1d.yaml --out runs/benc
 ```
 
 The aggregated baseline on the same GPUs is `configs/topologies/2gpu_agg_dp2.yaml`: one vLLM
-server with two data-parallel engines.
+server with two data-parallel engines. `scripts/phase3_session.sh` runs probes, plans and
+sweeps for both, plus the KV probe; see [phase3_runbook.md](phase3_runbook.md).

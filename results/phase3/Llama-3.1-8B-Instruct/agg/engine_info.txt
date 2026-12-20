@@ -1,0 +1,29 @@
+## agg-0.log
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 14.96 GiB memory and 8.715290 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Model loading took 14.96 GiB memory and 8.873202 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/a9acb5bead/rank_0_1/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/a9acb5bead/rank_0_0/backbone for vLLM's torch.compile
+[backbone] torch.compile and initial profiling/warmup run together took 17.20 s in total
+[backbone] torch.compile and initial profiling/warmup run together took 17.57 s in total
+Available KV cache memory: 3.87 GiB
+Graph capturing finished in 6 secs, took 0.48 GiB
+Graph capturing finished in 6 secs, took 0.48 GiB
+GPU KV cache size: 27,136 tokens, Maximum concurrency for 8,192 tokens per request: 3.31x
+init engine (profile, create kv cache, warmup model) took 33.17 s (compilation: 17.20 s)
+GPU KV cache size: 27,136 tokens, Maximum concurrency for 8,192 tokens per request: 3.31x
+init engine (profile, create kv cache, warmup model) took 33.42 s (compilation: 17.57 s)

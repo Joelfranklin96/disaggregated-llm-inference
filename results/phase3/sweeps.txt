@@ -1,0 +1,63 @@
+## Llama-3.1-8B-Instruct/agg/sweep
+     workload   rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+ decode_heavy  0.508   40     0   0.42        425      69.1      82.6     17.3     18.5    17887         -      -        -
+ decode_heavy   1.02   61     0   0.78        799      69.7      84.2     17.9     20.7    18535         -      -        -
+ decode_heavy   1.52   91     0   1.16       1184      74.9      89.0     18.6     38.0    19584         -      -        -
+ decode_heavy   2.03  122     0   1.54       1580      77.8      93.1     20.2     40.7    21110         -      -        -
+prefill_heavy  0.796   48     0   0.77         49     426.5     720.9     17.3     22.3     1521         -      -        -
+prefill_heavy   1.59   95     0   1.55         99     470.4     984.7     18.1    213.1     1983         -      -        -
+prefill_heavy   2.39  143     0   2.33        149     626.7    2150.0     19.1    217.3     2862         -      -        -
+prefill_heavy   3.18  191     0   3.01        193    1795.9    4472.3     20.4    218.4     4616         -      -        -
+     sharegpt   1.11   67     0   0.97        198      52.4     115.4     16.9     18.2     2605         -      -        -
+     sharegpt   2.21  133     0   1.82        391      55.2     128.3     17.0     21.4     2687         -      -        -
+     sharegpt   3.32  199     0   2.89        629      56.2     129.5     17.2     25.9     2785         -      -        -
+     sharegpt   4.42  265     0   3.98        844      57.2     124.0     17.4     37.9     2845         -      -        -
+## Llama-3.1-8B-Instruct/pd_cpu/sweep
+     workload   rate  ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers    KV ms  KV MB/s
+prefill_heavy  0.469  40     0   0.45         29    1723.0    4290.7     17.3     19.8     2865        40  1032.33      520
+prefill_heavy  0.796  48     0   0.74         47    2460.8    6041.9     17.9    141.7     3788        48  1625.90      330
+prefill_heavy  0.938  56     0   0.85         55    3332.0    7767.1     18.1     24.8     4736        56  2194.91      245
+## Llama-3.1-8B-Instruct/pd_cuda/sweep
+     workload   rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers    KV ms  KV MB/s
+ decode_heavy  0.508   40     0   0.41        423     183.8     280.9     17.9     19.2    18475        40    97.98      342
+ decode_heavy   1.02   61     0   0.76        781     195.2     294.0     19.9     22.2    20383        61   104.46      321
+ decode_heavy   1.13   68     0   0.84        862     199.6     306.4     20.2     23.2    21120        68   107.83      311
+prefill_heavy  0.349   40     0   0.34         22    1898.8    6804.0     17.4     20.5     2996        40  2142.26      251
+prefill_heavy  0.697   42     0   0.63         40    5323.3   11837.8     17.9     20.7     6442        42  4679.16      115
+prefill_heavy  0.796   48     0   0.65         42    6039.6   13614.5     18.0     21.0     7172        48  5242.58      102
+     sharegpt   1.11   67     0   0.97        196     163.3     619.3     17.0     18.1     2811        67   126.60      283
+     sharegpt   2.21  133     0   1.81        389     191.9     631.6     17.4     18.9     2911       133   146.09      233
+     sharegpt   3.19  191     0   2.77        608     196.5     822.4     17.7     19.8     3018       191   159.72      202
+     sharegpt   3.32  199     0   2.88        627     203.3     809.1     17.8     19.9     2997       199   160.69      203
+## Llama-3.2-1B-Instruct/agg/sweep
+     workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+ decode_heavy  3.55  213     0   3.36       3437      17.8      24.1      3.5      4.9     3652         -      -        -
+ decode_heavy   7.1  426     0   6.69       6847      19.7      28.6      3.7      6.8     3911         -      -        -
+ decode_heavy  10.6  600     0   9.95      10184      22.3      38.3      4.0      7.7     4227         -      -        -
+ decode_heavy  14.2  600     0  12.99      13305      25.4      47.0      4.3      8.7     4555         -      -        -
+prefill_heavy   5.6  336     0   5.57        357      89.7     155.6      3.5     34.1      352         -      -        -
+prefill_heavy  11.2  600     0  11.14        713      99.3     251.7      3.9     35.8      462         -      -        -
+prefill_heavy  16.8  600     0  16.65       1066     141.3     406.6      4.5     40.3      702         -      -        -
+prefill_heavy  22.4  600     0  22.14       1417     296.7     743.6     35.8     44.6     2017         -      -        -
+     sharegpt  5.75  345     0   5.64       1120      14.4      25.7      3.3      4.4      529         -      -        -
+     sharegpt  11.5  600     0  10.98       2121      14.8      27.4      3.4      5.0      490         -      -        -
+     sharegpt  17.3  600     0  16.11       3098      15.6      28.7      3.4      6.8      493         -      -        -
+     sharegpt    23  600     0  21.18       4069      15.8      28.9      3.4      7.5      490         -      -        -
+## Llama-3.2-1B-Instruct/pd_cpu/sweep
+     workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers   KV ms  KV MB/s
+prefill_heavy  1.02   61     0   1.01         65     444.8    1033.3      3.3      4.8      648        61  280.61      478
+prefill_heavy  2.04  122     0   2.02        129     566.9    1887.9      3.3      9.7      801       122  433.87      309
+prefill_heavy  4.08  245     0   3.95        253    1139.9    2989.3      3.7     14.4     1403       245  998.74      134
+## Llama-3.2-1B-Instruct/pd_cuda/sweep
+     workload   rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers    KV ms  KV MB/s
+ decode_heavy   3.55  213     0   3.35       3428      63.2     104.8      3.7      5.2     3939       213    27.05      310
+ decode_heavy    7.1  426     0   6.65       6808      73.4     144.8      4.3      7.1     4483       426    31.19      268
+ decode_heavy   9.19  551     0   8.56       8767      90.3     227.2      4.7      9.1     4966       551    35.25      237
+ decode_heavy   10.6  600     0   9.86      10095     125.8     343.2      5.1     11.6     5387       600    38.84      215
+prefill_heavy  0.673   40     0   0.67         43     487.5    1538.0      3.3      4.4      692        40   487.76      275
+prefill_heavy   1.35   81     0   1.31         84     705.7    2750.6      3.4      5.3      909        81   824.86      163
+prefill_heavy   2.69  161     0   2.55        163    6063.0   14921.0      3.7      6.5     6261       161  6292.58       21
+     sharegpt   5.75  345     0   5.65       1116      50.2     148.5      3.3      4.6      577       345    26.97      291
+     sharegpt   11.5  600     0  10.96       2093      59.8     210.3      3.4      6.0      531       600    38.08      204
+     sharegpt   14.4  600     0  13.55       2605      66.9     257.8      3.5      6.3      539       600    45.36      172
+     sharegpt   17.3  600     0  16.09       3086      75.2     278.2      3.5      6.4      558       600    51.63      151

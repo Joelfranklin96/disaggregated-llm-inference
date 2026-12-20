@@ -9,7 +9,8 @@ with two GPUs and KV moving over NIXL/UCX TCP:
 - benchmark 1P1D against the aggregated baseline on the same two GPUs at the same request
   rates.
 
-Status: **not run yet.** Rehearsed locally against the mock engines (see below).
+Status: **run on 2026-12-18** on 2x RTX 4090 (session `phase3-20261218T232403Z`, 96 min,
+$3.19). Results: [phase3_results.md](phase3_results.md).
 
 Everything is scripted in `scripts/phase3_session.sh`; it runs unattended for about 2 hours
 after a 20-25 minute bring-up. **Renting the pod requires explicit approval before `--yes`.**
@@ -147,5 +148,8 @@ VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.kv_probe plot runs/
 pdcluster-bench summarize runs/<SESSION>/Llama-3.1-8B-Instruct  # every point, one table
 scripts/vllm_cpu.sh bench sweep plot runs/<SESSION>/Llama-3.1-8B-Instruct \
     --var-x request_rate --var-y p99_ttft_ms --curve-by topology,kv_buffer_device \
-    --col-by workload
+    --col-by workload --filter-by 'request_rate<1000' --fig-name p99_ttft_ms
 ```
+
+`--filter-by` leaves out the capacity probes (rate=inf). The plot drops rows whose curve key
+is null; aggregated runs record `kv_buffer_device` as `none` for this reason.

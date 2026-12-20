@@ -1,0 +1,29 @@
+{
+  "probe": "/root/pdcluster/runs/phase3-20261218T232403Z/Llama-3.2-1B-Instruct/agg/probe",
+  "capacity": {
+    "decode_heavy": 14.195301979729432,
+    "prefill_heavy": 22.411183219140312,
+    "sharegpt": 23.005545635794725
+  },
+  "limit": "/root/pdcluster/runs/phase3-20261218T232403Z/Llama-3.2-1B-Instruct/pd_cpu/probe",
+  "limit_capacity": {
+    "prefill_heavy": 4.080926252354591
+  },
+  "seconds_per_point": 60.0,
+  "workloads": {
+    "prefill_heavy": [
+      {
+        "rate": 1.02,
+        "num_prompts": 61
+      },
+      {
+        "rate": 2.04,
+        "num_prompts": 122
+      },
+      {
+        "rate": 4.08,
+        "num_prompts": 245
+      }
+    ]
+  }
+}

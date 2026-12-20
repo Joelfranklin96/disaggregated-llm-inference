@@ -1,0 +1,63 @@
+{
+  "probe": "/root/pdcluster/runs/phase3-20261218T232403Z/Llama-3.1-8B-Instruct/agg/probe",
+  "capacity": {
+    "decode_heavy": 2.0316010367434583,
+    "prefill_heavy": 3.1847054560802066,
+    "sharegpt": 4.42041491518347
+  },
+  "limit": "/root/pdcluster/runs/phase3-20261218T232403Z/Llama-3.1-8B-Instruct/pd_cuda/probe",
+  "limit_capacity": {
+    "decode_heavy": 1.1318831878506603,
+    "prefill_heavy": 0.6972560608866165,
+    "sharegpt": 3.1941190786715223
+  },
+  "seconds_per_point": 60.0,
+  "workloads": {
+    "decode_heavy": [
+      {
+        "rate": 0.508,
+        "num_prompts": 40
+      },
+      {
+        "rate": 1.02,
+        "num_prompts": 61
+      },
+      {
+        "rate": 1.13,
+        "num_prompts": 68
+      }
+    ],
+    "prefill_heavy": [
+      {
+        "rate": 0.349,
+        "num_prompts": 40
+      },
+      {
+        "rate": 0.697,
+        "num_prompts": 42
+      },
+      {
+        "rate": 0.796,
+        "num_prompts": 48
+      }
+    ],
+    "sharegpt": [
+      {
+        "rate": 1.11,
+        "num_prompts": 67
+      },
+      {
+        "rate": 2.21,
+        "num_prompts": 133
+      },
+      {
+        "rate": 3.19,
+        "num_prompts": 191
+      },
+      {
+        "rate": 3.32,
+        "num_prompts": 199
+      }
+    ]
+  }
+}

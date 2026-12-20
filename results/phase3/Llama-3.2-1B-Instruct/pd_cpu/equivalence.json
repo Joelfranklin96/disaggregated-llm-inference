@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "num_prompts": 4,
+    "num_ok": 4,
+    "num_match": 3,
+    "reference": "http://127.0.0.1:8100",
+    "max_tokens": 32,
+    "reset_cache": true,
+    "mean_prefill_s": 0.0212589354487136,
+    "mean_decode_s": 0.1513869088375941
+  },
+  "results": [
+    {
+      "prompt_chars": 24,
+      "reference_s": 0.11685903277248144,
+      "reference_text": " Paris. The Eiffel Tower is located in Paris. The Louvre Museum is also located in Paris. The famous French artist Claude Monet was born in",
+      "prefill_s": 0.012027620803564787,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 6,
+      "decode_s": 0.17038438189774752,
+      "pd_text": " Paris. The Eiffel Tower is located in Paris. The Louvre Museum is also located in Paris. The famous French artist Claude Monet was born in",
+      "ok": true,
+      "match": true,
+      "first_divergence": null
+    },
+    {
+      "prompt_chars": 68,
+      "reference_s": 0.11579312570393085,
+      "reference_text": " \n\n## Step 1: Understand the context of transformer inference\nTransformer inference is a type of neural network architecture used for natural language processing tasks, such as machine",
+      "prefill_s": 0.014171225018799305,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 15,
+      "decode_s": 0.11563601577654481,
+      "pd_text": " \n\n## Step 1: Understand the context of transformer inference\nTransformer inference is a type of neural network architecture used for natural language processing tasks, such as machine",
+      "ok": true,
+      "match": true,
+      "first_divergence": null
+    },
+    {
+      "prompt_chars": 42,
+      "reference_s": 0.10575181106105447,
+      "reference_text": " 101, 103, and 107.\nList three prime numbers greater than 100: 101, 103, and 107.\nList three prime",
+      "prefill_s": 0.011723121162503958,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 10,
+      "decode_s": 0.11314229341223836,
+      "pd_text": " 101, 103, and 107.\nList three prime numbers greater than 100: 101, 103, and 107.\n## Step ",
+      "ok": true,
+      "match": false,
+      "first_divergence": 82
+    },
+    {
+      "prompt_chars": 7719,
+      "reference_s": 0.12715299800038338,
+      "reference_text": " Sentence 120 describes disaggregated prefill and decode serving. Sentence 121 describes disaggregated prefill and decode serving. Sentence 122 describes disaggregated prefill",
+      "prefill_s": 0.04711377480998635,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 23,
+      "prompt_tokens": 1448,
+      "decode_s": 0.20638494426384568,
+      "pd_text": " Sentence 120 describes disaggregated prefill and decode serving. Sentence 121 describes disaggregated prefill and decode serving. Sentence 122 describes disaggregated prefill",
+      "ok": true,
+      "match": true,
+      "first_divergence": null
+    }
+  ]
+}

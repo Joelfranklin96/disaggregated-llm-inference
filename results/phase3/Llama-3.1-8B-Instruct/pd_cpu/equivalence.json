@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "num_prompts": 4,
+    "num_ok": 4,
+    "num_match": 3,
+    "reference": "http://127.0.0.1:8100",
+    "max_tokens": 32,
+    "reset_cache": true,
+    "mean_prefill_s": 0.0755867917323485,
+    "mean_decode_s": 0.6750874562421814
+  },
+  "results": [
+    {
+      "prompt_chars": 24,
+      "reference_s": 0.5464936620555818,
+      "reference_text": " a city of romance, art, fashion, and cuisine. Paris is a must-visit destination for anyone who loves history, architecture, and culture. From the",
+      "prefill_s": 0.028590829111635685,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 6,
+      "decode_s": 0.6239233328960836,
+      "pd_text": " a city of romance, art, fashion, and cuisine. Paris is a must-visit destination for anyone who loves history, architecture, and culture. From the",
+      "ok": true,
+      "match": true,
+      "first_divergence": null
+    },
+    {
+      "prompt_chars": 68,
+      "reference_s": 0.5411133142188191,
+      "reference_text": " KV cache is a data structure used in transformer inference to store the output of the self-attention mechanism for a given input, allowing for faster inference by reusing",
+      "prefill_s": 0.028808251954615116,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 15,
+      "decode_s": 0.5664767599664629,
+      "pd_text": " KV cache is a data structure used in transformer inference to store the output of the self-attention mechanism for a given input, allowing for faster inference by reusing",
+      "ok": true,
+      "match": true,
+      "first_divergence": null
+    },
+    {
+      "prompt_chars": 42,
+      "reference_s": 0.5399646549485624,
+      "reference_text": " 103, 107, 109.\n## Step 1: Understand what a prime number is.\nA prime number is a natural number greater than 1",
+      "prefill_s": 0.027376418933272362,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 1,
+      "prompt_tokens": 10,
+      "decode_s": 0.561303264927119,
+      "pd_text": " 103, 107, 113.\n## Step 1: Understand what a prime number is.\nA prime number is a natural number greater than 1",
+      "ok": true,
+      "match": false,
+      "first_divergence": 12
+    },
+    {
+      "prompt_chars": 7719,
+      "reference_s": 0.6711299461312592,
+      "reference_text": " Sentence 120 describes disaggregated prefill and decode serving. Sentence 121 describes disaggregated prefill and decode serving. Sentence 122 describes disaggregated prefill",
+      "prefill_s": 0.21757166692987084,
+      "kv_transfer_params_ok": true,
+      "num_kv_blocks": 23,
+      "prompt_tokens": 1448,
+      "decode_s": 0.94864646717906,
+      "pd_text": " Sentence 120 describes disaggregated prefill and decode serving. Sentence 121 describes disaggregated prefill and decode serving. Sentence 122 describes disaggregated prefill",
+      "ok": true,
+      "match": true,
+      "first_divergence": null
+    }
+  ]
+}

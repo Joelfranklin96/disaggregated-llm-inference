@@ -293,7 +293,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         "engine": topo.engine,
         "model": topo.model,
         "mode": "disaggregated" if pd else "aggregated",
-        "kv_buffer_device": topo.kv_buffer_device if pd and topo.engine == "vllm" else None,
+        # Non-null so `vllm bench sweep plot --curve-by ...,kv_buffer_device` keeps aggregated rows.
+        "kv_buffer_device": topo.kv_buffer_device if pd and topo.engine == "vllm" else "none",
         "num_prefill": len(topo.by_role("prefill")),
         "num_decode": len(topo.by_role("decode")),
         "num_aggregated": len(topo.by_role("aggregated")),

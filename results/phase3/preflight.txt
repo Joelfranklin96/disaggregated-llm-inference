@@ -1,0 +1,38 @@
+== host
+5a4d96cdb583
+2026-12-18T23:24:03Z
+32
+               total        used        free      shared  buff/cache   available
+Mem:             440          31          89           0         322         409
+addresses: 172.22.0.2 
+== gpus
+index, name, memory.total [MiB], driver_version, pci.bus_id
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.07, 00000000:43:00.0
+1, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.07, 00000000:61:00.0
+-- interconnect (PIX/PXB/PHB/SYS = PCIe path, NV# = NVLink)
+	[4mGPU0	GPU1	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NODE	0-31	0		N/A
+GPU1	NODE	 X 	0-31	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+== python stack
+vllm               0.35.0
+nixl               1.5.2
+nixl-cu13          1.5.2
+torch              2.14.0+cu132
+flashinfer-python  0.7.6.post1
+torch cuda runtime 13.2, cuda available: True
+  cuda:0 NVIDIA GeForce RTX 4090 sm_89
+  cuda:1 NVIDIA GeForce RTX 4090 sm_89
+== hugging face
+HF_TOKEN set
+== result
+PREFLIGHT OK

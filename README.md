@@ -15,9 +15,16 @@ tested locally against a mock engine; GPU time is rented only for short, scripte
 - Phase 2 (benchmark harness) complete locally: `vllm bench serve` sweeps with per-point
   engine and NIXL metrics, and vLLM's Grafana dashboard, verified against the mock engines.
   First GPU use is in Phase 3. See [docs/benchmarking.md](docs/benchmarking.md).
-- Phase 3 (disaggregation and KV transfer cost) prepared and rehearsed locally against the
-  mock engines; the GPU session has not run yet. See
-  [docs/phase3_runbook.md](docs/phase3_runbook.md).
+- Phase 3 (disaggregation and KV transfer cost) complete. Measured on hardware on 2026-12-18
+  (2x RTX 4090, Llama 3.2 1B and 3.1 8B). With KV forced over UCX TCP (about 400 MB/s),
+  1P1D loses to the aggregated baseline on TTFT and throughput, but removes the decode stalls
+  that long prefills cause. Greedy outputs match the aggregated reference for 44-50% of
+  prompts, which points to compiled-path numerics; a control run is still to come. See
+  [docs/phase3_results.md](docs/phase3_results.md).
+
+Remaining work (Phases 4-7: goodput under latency SLOs, faster intra-node KV transfer,
+1P3D vs aggregated on 4 GPUs, output equivalence, final report), decisions and budget:
+[docs/project_plan.md](docs/project_plan.md).
 
 ## How the pieces fit
 
@@ -210,4 +217,5 @@ Paid sessions follow written runbooks and need explicit approval first:
 
 - Phase 1: [docs/phase1_runbook.md](docs/phase1_runbook.md) (results:
   [docs/phase1_results.md](docs/phase1_results.md), evidence in `results/phase1/`)
-- Phase 3: [docs/phase3_runbook.md](docs/phase3_runbook.md) (not run yet)
+- Phase 3: [docs/phase3_runbook.md](docs/phase3_runbook.md) (results:
+  [docs/phase3_results.md](docs/phase3_results.md), evidence in `results/phase3/`)

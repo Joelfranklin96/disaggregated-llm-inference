@@ -174,6 +174,59 @@ def test_plan_cli_and_sweep_from_plan(mock_pd, tmp_path, monkeypatch, capsys):
     assert record["num_prompts"] == 6 and record["kv_transfers"] == 6
 
 
+def test_plan_from_recorded_plan_reproduces_phase3_rates(tmp_path):
+    # Phase 5 reuse: the 8B aggregated plan's capacities, limited by the P/D capacities that
+    # Phase 3 probed, give exactly the rates Phase 3 swept for P/D.
+    p3 = ROOT / "results/phase3/Llama-3.1-8B-Instruct"
+    pd_plan = json.loads((p3 / "pd_cuda/plan.json").read_text())
+    for workload, cap in pd_plan["limit_capacity"].items():
+        _probe(tmp_path / "pd_probe", workload, cap)
+    out = tmp_path / "plan.json"
+    assert bench.main(["plan", str(p3 / "agg/plan.json"), "--limit", str(tmp_path / "pd_probe"),
+                       "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["workloads"] == pd_plan["workloads"]
+
+    # a faster P/D (e.g. faster KV transport) keeps more of the aggregated rates
+    faster = tmp_path / "fast_probe"
+    _probe(faster, "prefill_heavy", 2.0)
+    assert bench.main(["plan", str(p3 / "agg/plan.json"), "--limit", str(faster),
+                       "--out", str(out)]) == 0
+    rates = [p["rate"] for p in json.loads(out.read_text())["workloads"]["prefill_heavy"]]
+    assert rates == [0.796, 1.59, 2.0, 2.39]
+
+
+def _repeat_point(root: Path, rate: float, throughput: float, ttft: float, gaps: list) -> None:
+    point = root / "sharegpt" / f"rate={rate:g}"
+    point.mkdir(parents=True)
+    (point / "summary.json").write_text(json.dumps([{
+        "model": "m", "topology": "t", "workload": "sharegpt", "request_rate": rate,
+        "request_throughput": throughput, "median_ttft_ms": ttft, "p99_ttft_ms": 2 * ttft,
+        "p99_itl_ms": 20.0, "failed": 0}]))
+    (point / "bench.json").write_text(json.dumps({"itls": gaps, "errors": [""] * len(gaps)}))
+
+
+def test_repeat_stats_and_cli(tmp_path, capsys):
+    stall, smooth = [0.02, 0.15], [0.02, 0.03]
+    for i, (tput, ttft) in enumerate([(2.0, 100.0), (2.2, 110.0), (1.8, 90.0)]):
+        gaps = [stall, smooth, smooth, smooth] if i == 0 else [smooth] * 4
+        _repeat_point(tmp_path / f"repeat_{i + 1}", 2.21, tput, ttft, gaps)
+    _repeat_point(tmp_path / "repeat_1", 0.796, 1.0, 50.0, [smooth])  # measured once: skipped
+    rows = bench.repeat_stats([tmp_path / f"repeat_{i}" for i in (1, 2, 3)])
+    assert len(rows) == 1
+    r = rows[0]
+    assert r["runs"] == 3 and r["rate"] == 2.21
+    assert r["request_throughput_mean"] == pytest.approx(2.0)
+    assert r["request_throughput_cv"] == pytest.approx(0.1)
+    assert r["median_ttft_ms_cv"] == pytest.approx(0.1)
+    assert r["p99_itl_ms_cv"] == 0
+    assert r["stall_share_mean"] == pytest.approx(0.25 / 3)
+    out = tmp_path / "out/repeats.csv"
+    assert bench.main(["repeats", *(str(tmp_path / f"repeat_{i}") for i in (1, 2, 3)),
+                       "--out", str(out)]) == 0
+    assert out.exists() and "10.0%" in capsys.readouterr().out
+    assert bench.stall_share({"itls": [[0.2], [0.01]], "errors": ["boom", ""]}) == 0
+
+
 def test_plan_conflicts_with_explicit_rates(tmp_path):
     plan = tmp_path / "plan.json"
     plan.write_text('{"workloads": {}}')

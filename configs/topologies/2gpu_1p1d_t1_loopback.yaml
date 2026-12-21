@@ -1,0 +1,36 @@
+# Phase 5 transport variant T1: 2gpu_1p1d.yaml (T0) with UCX's TCP transport on the loopback
+# interface instead of the container's eth0. Question: is the container network interface the
+# limit of Phase 3's ~400 MB/s? Expected UCX path for the KV READ: tcp/lo.
+name: 2gpu-1p1d-t1-loopback
+engine: vllm
+model: meta-llama/Llama-3.2-1B-Instruct
+max_model_len: 8192
+args:
+  - --gpu-memory-utilization=0.85
+  - --seed=0
+env:
+  UCX_TLS: tcp,cuda_copy
+  UCX_NET_DEVICES: lo
+  VLLM_SERVER_DEV_MODE: "1"
+kv_transfer:
+  buffer_device: cuda
+  backends: [UCX]
+nodes:
+  - name: gpu0
+    host: 127.0.0.1
+instances:
+  - name: prefill-0
+    role: prefill
+    node: gpu0
+    gpus: "0"
+    port: 8100
+    side_channel_port: 5600
+  - name: decode-0
+    role: decode
+    node: gpu0
+    gpus: "1"
+    port: 8200
+    side_channel_port: 5601
+router:
+  node: gpu0
+  port: 8000

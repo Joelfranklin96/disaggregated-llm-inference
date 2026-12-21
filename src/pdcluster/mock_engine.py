@@ -2,7 +2,10 @@
 
 Latencies are linear knobs, not a performance model of vLLM; they exist so routing, launcher
 and harness logic can be exercised locally. Completions are a deterministic function of the
-prompt, so aggregated and disaggregated paths must return identical text.
+prompt, so aggregated and disaggregated paths must return identical text. Non-streamed
+completions return vLLM-style logprobs (``logprobs``, ``return_tokens_as_token_ids``): each
+position has a deterministic runner-up token and margin. ``flip_from`` makes an instance emit
+the runner-up from that output position on, imitating a near-tie flip between two engines.
 
 KV "transfer" is emulated over HTTP: the decode instance calls the prefill instance's
 ``/mock/kv_read`` (advertised via ``remote_host``/``remote_port``) to consume the KV lease,
@@ -61,6 +64,7 @@ class MockConfig:
     kv_capacity_tokens: int = 200_000
     kv_lease_s: float = 30.0
     block_size: int = 64  # observed for Llama-3.2-1B on vLLM 0.35 (Phase 1 session)
+    flip_from: int = -1  # output position from which the runner-up token is emitted; -1: never
 
 
 def count_tokens(prompt: Any) -> int:
@@ -76,6 +80,44 @@ def deterministic_tokens(prompt: Any, n: int) -> list[str]:
     return [
         " w" + hashlib.sha256(f"{seed}|{i}".encode()).hexdigest()[:6] for i in range(n)
     ]
+
+
+def runner_up(prompt: Any, i: int) -> tuple[str, float, float]:
+    """(runner-up token, top-1 logprob, top-1 minus top-2 margin) at output position ``i``."""
+    seed = json.dumps(prompt, sort_keys=True)
+    h = int(hashlib.sha256(f"{seed}|alt|{i}".encode()).hexdigest()[:12], 16)
+    return f" a{h & 0xFFFFFF:06x}", -(h % 100) / 1000, (h >> 24) % 1000 / 100
+
+
+def output_tokens(prompt: Any, n: int, flip_from: int = -1) -> list[str]:
+    tokens = deterministic_tokens(prompt, n)
+    if flip_from >= 0:
+        tokens[flip_from:] = [runner_up(prompt, i)[0] for i in range(flip_from, n)]
+    return tokens
+
+
+def completion_logprobs(prompt: Any, tokens: list[str], top_n: int,
+                        as_token_ids: bool) -> dict[str, Any]:
+    """vLLM's completion logprobs layout: the chosen token first, then the other candidate."""
+    def key(token: str) -> str:
+        if as_token_ids:
+            return f"token_id:{int(hashlib.sha256(token.encode()).hexdigest()[:6], 16)}"
+        return token
+
+    out: dict[str, Any] = {"text_offset": [], "token_logprobs": [], "tokens": [],
+                           "top_logprobs": []}
+    offset = 0
+    for i, (chosen, top) in enumerate(zip(tokens, deterministic_tokens(prompt, len(tokens)),
+                                          strict=True)):
+        alt, lp, margin = runner_up(prompt, i)
+        other = alt if chosen == top else top
+        out["text_offset"].append(offset)
+        out["token_logprobs"].append(lp)
+        out["tokens"].append(key(chosen))
+        out["top_logprobs"].append(
+            dict(list({key(chosen): lp, key(other): lp - margin}.items())[:top_n]) or None)
+        offset += len(chosen)
+    return out
 
 
 class MockEngine:
@@ -215,7 +257,7 @@ class MockEngine:
                 last = first = time.perf_counter()
                 self.h_ttft.observe(first - arrival)
                 self.h_prefill.observe(first - scheduled)
-                for i, token in enumerate(deterministic_tokens(prompt, max_tokens)):
+                for i, token in enumerate(output_tokens(prompt, max_tokens, self.cfg.flip_from)):
                     if i:
                         await asyncio.sleep(self.cfg.decode_ms_per_token / 1000)
                         now = time.perf_counter()
@@ -292,8 +334,12 @@ def create_app(cfg: MockConfig) -> FastAPI:
             return StreamingResponse(sse(), media_type="text/event-stream")
 
         tokens = [t async for t in engine.generate(body, prompt, out)]
+        first = choice("".join(tokens), "length")
+        if not chat and body.get("logprobs") is not None:
+            first["logprobs"] = completion_logprobs(
+                prompt, tokens, int(body["logprobs"]), bool(body.get("return_tokens_as_token_ids")))
         payload = {"id": rid, "object": obj, "created": created, "model": cfg.model,
-                   "choices": [choice("".join(tokens), "length")], **out}
+                   "choices": [first], **out}
         return Response(json.dumps(payload), media_type="application/json")
 
     @app.post("/v1/completions")

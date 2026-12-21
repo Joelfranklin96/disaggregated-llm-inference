@@ -13,7 +13,9 @@ Request rates come from the workloads file, from --rates, or from a plan. `plan`
 from a capacity probe (a rate=inf run): fractions of the measured saturation throughput, with
 enough prompts per point for a fixed duration. With --limit, rates far above a second
 topology's capacity are replaced by points that topology can sustain, so a slower topology
-can be swept at the faster one's rates without hour-long points.
+can be swept at the faster one's rates without hour-long points. `plan` also accepts an earlier
+plan.json in place of a probe, to reuse the capacities (and so the rates) it recorded.
+`repeats` gives the spread of points measured more than once (separate --out directories).
 
     pdcluster-bench run configs/topologies/mock_1p1d.yaml --out runs/bench/mock -w prefill_heavy
     pdcluster-bench summarize runs/bench/mock
@@ -437,7 +439,13 @@ def cmd_summarize(args: argparse.Namespace) -> int:
 
 
 def probe_capacity(probe_dir: Path) -> dict[str, float]:
-    """Saturation throughput (req/s) per workload, from the rate=inf points of a probe run."""
+    """Saturation throughput (req/s) per workload, from the rate=inf points of a probe run.
+
+    A plan.json instead of a probe directory gives the capacities that plan recorded, so a
+    later session can reuse an earlier session's rates without probing again.
+    """
+    if probe_dir.is_file():
+        return {k: float(v) for k, v in json.loads(probe_dir.read_text())["capacity"].items()}
     return {r["workload"]: float(r["request_throughput"]) for r in collect(probe_dir)
             if math.isinf(float(r["request_rate"])) and r.get("request_throughput")}
 
@@ -494,6 +502,76 @@ def cmd_plan(args: argparse.Namespace) -> int:
             cap += f", limit {limits[name]:.3g} req/s"
         print(f"{name} ({cap}): " + ", ".join(
             f"{fmt_rate(p['rate'])} req/s x {p['num_prompts']}" for p in points))
+    return 0
+
+
+# --- repeatability ----------------------------------------------------------------------
+
+STALL_MS = 100.0  # Phase 3's stall criterion: a request with an inter-token gap above this
+REPEAT_METRICS = [("req/s", "request_throughput"), ("TTFT p50", "median_ttft_ms"),
+                  ("TTFT p99", "p99_ttft_ms"), ("ITL p99", "p99_itl_ms"),
+                  ("stall share", "stall_share")]
+
+
+def stall_share(bench: dict[str, Any], threshold_ms: float = STALL_MS) -> float | None:
+    """Share of successful requests with at least one inter-token gap above the threshold."""
+    errors = bench.get("errors") or [""] * len(bench["itls"])
+    gaps = [g for g, err in zip(bench["itls"], errors, strict=True) if not err]
+    if not gaps:
+        return None
+    return sum(1 for g in gaps if g and 1000 * max(g) > threshold_ms) / len(gaps)
+
+
+def repeat_stats(dirs: list[Path]) -> list[dict[str, Any]]:
+    """Mean, standard deviation and coefficient of variation per point measured 2+ times."""
+    groups: dict[tuple[str, str, str, float], list[dict[str, Any]]] = defaultdict(list)
+    for d in dirs:
+        for path in d.rglob("summary.json"):
+            rec = json.loads(path.read_text())[0]
+            bench_file = path.parent / "bench.json"
+            if bench_file.exists():
+                rec["stall_share"] = stall_share(json.loads(bench_file.read_text()))
+            key = (str(rec.get("model")), str(rec.get("topology")), str(rec["workload"]),
+                   float(rec["request_rate"]))
+            groups[key].append(rec)
+    rows = []
+    for (model, topo, workload, rate), recs in sorted(groups.items()):
+        if len(recs) < 2:
+            continue
+        row: dict[str, Any] = {"model": model, "topology": topo, "workload": workload,
+                               "rate": rate, "runs": len(recs),
+                               "failed": sum(int(r.get("failed") or 0) for r in recs)}
+        for _, key in REPEAT_METRICS:
+            vals = [float(r[key]) for r in recs if r.get(key) is not None]
+            mean = statistics.fmean(vals) if vals else None
+            sd = statistics.stdev(vals) if len(vals) >= 2 else None
+            row[f"{key}_mean"], row[f"{key}_sd"] = mean, sd
+            row[f"{key}_cv"] = sd / mean if mean and sd is not None else None
+        rows.append(row)
+    return rows
+
+
+def cmd_repeats(args: argparse.Namespace) -> int:
+    rows = repeat_stats([Path(d) for d in args.dirs])
+    if not rows:
+        print(f"no point measured more than once under {args.dirs}")
+        return 1
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        write_csv(Path(args.out), rows)
+        print(f"wrote {args.out}")
+    head = ["model", "topology", "workload", "rate", "runs", "failed",
+            *(f"CV {label}" for label, _ in REPEAT_METRICS)]
+    def pct(value: float | None) -> str:
+        return "-" if value is None else f"{100 * value:.1f}%"
+
+    table = [head] + [
+        [r["model"].split("/")[-1], r["topology"], r["workload"], f"{r['rate']:g}",
+         str(r["runs"]), str(r["failed"]), *(pct(r[f"{k}_cv"]) for _, k in REPEAT_METRICS)]
+        for r in rows]
+    widths = [max(len(row[i]) for row in table) for i in range(len(head))]
+    for row in table:
+        print("  ".join(c.rjust(w) for c, w in zip(row, widths, strict=True)))
     return 0
 
 
@@ -892,7 +970,8 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=cmd_summarize)
 
     p = sub.add_parser("plan", help="rates per workload from a rate=inf capacity probe")
-    p.add_argument("probe", help="sweep directory of the probe run")
+    p.add_argument("probe", help="sweep directory of the probe run, or an earlier plan.json "
+                   "(reuses the capacities it recorded)")
     p.add_argument("--out", required=True, help="plan file for `run --plan`")
     p.add_argument("--fractions", type=parse_rates, default=[0.25, 0.5, 0.75, 1.0],
                    help="rates as fractions of the probed capacity")
@@ -903,6 +982,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit-factor", type=float, default=1.25,
                    help="keep rates up to this multiple of the --limit capacity")
     p.set_defaults(func=cmd_plan)
+
+    p = sub.add_parser("repeats", help="variance of points measured more than once")
+    p.add_argument("dirs", nargs="+", help="sweep directories (e.g. sweep, repeat_1..3)")
+    p.add_argument("--out", help="CSV file")
+    p.set_defaults(func=cmd_repeats)
 
     p = sub.add_parser("goodput", help="score sweeps against TTFT and inter-token SLOs")
     p.add_argument("dirs", nargs="+",

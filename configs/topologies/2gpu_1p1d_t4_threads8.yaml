@@ -1,0 +1,39 @@
+# Phase 5 optional transport variant T4: T0 (TCP over eth0, KV in GPU memory) with 8 NIXL UCX
+# worker threads instead of vLLM 0.35's default of 4 for the pull connector
+# (kv_connector_extra_config "num_threads", read in nixl/base_worker.py). Question: does
+# splitting each READ over more threads raise TCP throughput? Expected path: as T0.
+name: 2gpu-1p1d-t4-threads8
+engine: vllm
+model: meta-llama/Llama-3.2-1B-Instruct
+max_model_len: 8192
+args:
+  - --gpu-memory-utilization=0.85
+  - --seed=0
+env:
+  UCX_TLS: tcp,cuda_copy
+  UCX_NET_DEVICES: all
+  VLLM_SERVER_DEV_MODE: "1"
+kv_transfer:
+  buffer_device: cuda
+  backends: [UCX]
+  extra_config:
+    num_threads: 8
+nodes:
+  - name: gpu0
+    host: 127.0.0.1
+instances:
+  - name: prefill-0
+    role: prefill
+    node: gpu0
+    gpus: "0"
+    port: 8100
+    side_channel_port: 5600
+  - name: decode-0
+    role: decode
+    node: gpu0
+    gpus: "1"
+    port: 8200
+    side_channel_port: 5601
+router:
+  node: gpu0
+  port: 8000

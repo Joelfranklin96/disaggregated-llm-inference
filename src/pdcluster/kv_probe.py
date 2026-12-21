@@ -289,7 +289,8 @@ def _cell(fmt: str, value: Any) -> str:
 
 
 def print_model(m: dict[str, Any]) -> None:
-    print(f"\n## {m['model']}  (KV buffer: {m['kv_buffer_device']}, {m['rows_ok']}/"
+    topo = f"{m['topology']}, " if m.get("topology") else ""
+    print(f"\n## {m['model']}  ({topo}KV buffer: {m['kv_buffer_device']}, {m['rows_ok']}/"
           f"{m['rows_total']} requests ok)")
     rows = [[h for h, _, _ in COLUMNS]]
     rows += [[_cell(fmt, t[key]) for _, key, fmt in COLUMNS] for t in m["per_length"]]
@@ -334,12 +335,12 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         out.mkdir(parents=True, exist_ok=True)
         (out / "kv_model.json").write_text(json.dumps(models, indent=2))
         with (out / "kv_probe.csv").open("w", newline="") as fh:
-            keys = ["model", "kv_buffer_device", *models[0]["per_length"][0]]
+            keys = ["model", "topology", "kv_buffer_device", *models[0]["per_length"][0]]
             writer = csv.DictWriter(fh, fieldnames=keys)
             writer.writeheader()
             for m in models:
                 for t in m["per_length"]:
-                    writer.writerow({"model": m["model"],
+                    writer.writerow({"model": m["model"], "topology": m.get("topology"),
                                      "kv_buffer_device": m["kv_buffer_device"], **t})
         print(f"\nwrote {out / 'kv_model.json'} and {out / 'kv_probe.csv'}")
     return 0
@@ -356,6 +357,8 @@ def cmd_plot(args: argparse.Namespace) -> int:
     for m in models:
         t = m["per_length"]
         label = f"{m['model'].split('/')[-1]}, {m['kv_buffer_device']} buffer"
+        if args.by_topology:
+            label += f", {m['topology']}"
         n = [r["prompt_tokens"] for r in t]
         axes[0].plot(n, [r["xfer_ms"] for r in t], "o-", label=f"transfer, {label}")
         axes[0].plot(n, [r["prefill_ms"] for r in t], "x--", label=f"prefill, {label}")
@@ -404,6 +407,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("plot", help="transfer/prefill/added-TTFT plots (needs matplotlib)")
     p.add_argument("paths", nargs="+")
     p.add_argument("--out", required=True, help="PNG file")
+    p.add_argument("--by-topology", action="store_true",
+                   help="label curves with the topology too (e.g. transport variants)")
     p.set_defaults(func=cmd_plot)
 
     args = parser.parse_args(argv)

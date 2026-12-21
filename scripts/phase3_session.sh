@@ -34,96 +34,9 @@ BUDGET_S=$(( ${SESSION_BUDGET_MIN:-150} * 60 ))
 SHAREGPT="${SHAREGPT:-data/ShareGPT_V3_unfiltered_cleaned_split.json}"
 mkdir -p "$RUN"
 exec > >(tee -a "$RUN/session.log") 2>&1
-
-declare -A RESULT
-ORDER=()
-ACTIVE=""
-step() { echo; echo "=== [$(date -u +%T) +$((SECONDS / 60))m] $1"; }
-record() { RESULT["$1"]=$2; ORDER+=("$1"); echo "--- $1: $2"; }
-in_budget() {  # in_budget KEY: false (and recorded) once the session's time budget is spent
-    (( SECONDS < BUDGET_S )) && return 0
-    record "$1" "SKIPPED (time budget of $((BUDGET_S / 60)) min used)"
-    return 1
-}
-run_step() {  # run_step KEY CMD...: record PASS/FAIL with the step's duration
-    local key=$1 t0=$SECONDS rc
-    shift
-    in_budget "$key" || return 1
-    "$@"
-    rc=$?
-    if (( rc == 0 )); then record "$key" "PASS ($((SECONDS - t0))s)"
-    else record "$key" "FAIL (exit $rc, $((SECONDS - t0))s)"; fi
-    return "$rc"
-}
-
-stop_engines() {
-    [[ -n $ACTIVE ]] && python3 -m pdcluster.launcher down --run-dir "$ACTIVE"
-    ACTIVE=""
-}
-cleanup() {
-    stop_engines
-    [[ -n ${GPU_MON:-} ]] && kill "$GPU_MON" 2>/dev/null
-}
-trap cleanup EXIT
-
-start_engines() {  # start_engines DIR TOPOLOGY MODEL [launcher args]
-    local dir=$1 topo=$2 model=$3
-    shift 3
-    mkdir -p "$dir"
-    python3 -m pdcluster.launcher render "$topo" --model "$model" "$@" | tee "$dir/commands.txt"
-    python3 -m pdcluster.launcher up "$topo" --model "$model" "$@" --run-dir "$dir/engines" \
-        || return 1
-    ACTIVE="$dir/engines"
-    if ! python3 -m pdcluster.launcher wait "$topo" --model "$model" "$@" --timeout 1200; then
-        tail -n 40 "$dir"/engines/*.log
-        return 1
-    fi
-    engine_info "$dir/engines" >"$dir/engine_info.txt"
-    cat "$dir/engine_info.txt"
-}
-
-engine_info() {  # what vLLM chose at startup: modeling/attention backend, KV cache, compile
-    local f
-    for f in "$1"/*.log; do
-        echo "## $(basename "$f")"
-        grep -F -e "Resolved architecture" -e "modeling backend" -e "Backends selected" \
-            -e "  attention |" -e "  linear " -e "Detected attention backend" \
-            -e "KV cache layout" -e "Available KV cache memory" -e "GPU KV cache size" \
-            -e "NIXL compatibility" -e "Model loading took" -e "torch.compile" \
-            -e "Graph capturing" -e "init engine" "$f" \
-            | sed -E 's/^.*\[[a-z_]+\.py:[0-9]+\] //' | head -n 40
-    done
-}
-
-bench() { python3 -m pdcluster.bench "$@"; }
-workload_args() { local w; for w in "$@"; do printf -- '-w\n%s\n' "$w"; done; }
-
-measure() {  # measure KEY DIR TOPOLOGY MODEL PLAN_ARGS... -- WORKLOADS... [-- launcher args]
-    local key=$1 dir=$2 topo=$3 model=$4
-    shift 4
-    local plan_args=() wl=() launch=()
-    while [[ $# -gt 0 && $1 != -- ]]; do plan_args+=("$1"); shift; done
-    shift
-    while [[ $# -gt 0 && $1 != -- ]]; do wl+=("$1"); shift; done
-    [[ $# -gt 0 ]] && shift && launch=("$@")
-    local -a w_args
-    mapfile -t w_args < <(workload_args "${wl[@]}")
-    run_step "$key/probe" bench run "$topo" --model "$model" "${launch[@]}" --out "$dir/probe" \
-        --rates inf --num-prompts "$PROBE_PROMPTS" "${w_args[@]}"
-    if [[ ${#plan_args[@]} -gt 0 && ! -d ${plan_args[0]} ]]; then
-        plan_args=("$dir/probe")  # no aggregated probe to align with: plan from our own
-    fi
-    run_step "$key/plan" bench plan "${plan_args[@]}" --out "$dir/plan.json" \
-        --seconds "$POINT_SECONDS" || return 1
-    run_step "$key/sweep" bench run "$topo" --model "$model" "${launch[@]}" --out "$dir/sweep" \
-        --plan "$dir/plan.json"
-}
-
-if command -v nvidia-smi >/dev/null; then
-    nvidia-smi --query-gpu=timestamp,index,utilization.gpu,memory.used,power.draw \
-        --format=csv -l 5 >"$RUN/gpu.csv" &
-    GPU_MON=$!
-fi
+# shellcheck source=lib/session.sh
+source scripts/lib/session.sh
+start_gpu_monitor
 
 if [[ -z ${SKIP_PREFLIGHT:-} ]]; then
     step "preflight"
@@ -140,13 +53,7 @@ for model in "${MODEL_LIST[@]}"; do
     base="$RUN/$m"
     if [[ -z ${SKIP_DOWNLOAD:-} ]]; then
         step "$m: download"
-        run_step "$m/download" python3 - "$model" <<'EOF'
-import sys
-
-from huggingface_hub import snapshot_download
-
-print(snapshot_download(sys.argv[1], allow_patterns=["*.json", "*.safetensors", "tokenizer*"]))
-EOF
+        run_step "$m/download" download_model "$model"
     fi
 
     step "$m: aggregated baseline, 2 data-parallel engines"
@@ -205,10 +112,4 @@ for sweep in "$RUN"/*/*/sweep; do
     bench summarize "$sweep"
 done | tee "$RUN/sweeps.txt"
 
-step "summary"
-for k in "${ORDER[@]}"; do
-    printf '%-44s %s\n' "$k" "${RESULT[$k]}"
-done | tee "$RUN/summary.txt"
-echo "elapsed: $((SECONDS / 60)) min" | tee -a "$RUN/summary.txt"
-tar czf "$RUN.tar.gz" -C "$ROOT/runs" "$SESSION"
-echo "artifacts: $RUN.tar.gz"
+finish_session "$SESSION"

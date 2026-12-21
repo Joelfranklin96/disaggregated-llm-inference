@@ -26,6 +26,9 @@ tested locally against a mock engine; GPU time is rented only for short, scripte
   decode-heavy ≤ 25 ms at low load); aggregated wins or ties on every per-token-mean (TPOT)
   SLO. Predictions for Phases 5 and 6 are written down. See
   [docs/phase4_goodput.md](docs/phase4_goodput.md).
+- Phase 5 (intra-node transport, equivalence controls, repeatability) prepared and rehearsed
+  locally against the mock engines; the GPU session has not run yet. See
+  [docs/phase5_runbook.md](docs/phase5_runbook.md).
 
 Remaining work (Phases 5-7: faster intra-node KV transfer, 1P3D vs aggregated on 4 GPUs,
 output equivalence, final report), decisions and budget:
@@ -51,10 +54,11 @@ flowchart LR
 | `third_party/vllm/toy_proxy_server.py` | vLLM's reference P/D proxy (round-robin), vendored unmodified at v0.35.0. The router in front of P/D topologies until Phase 4, and the baseline after. |
 | `src/pdcluster/protocol.py` | The P/D request rewrite from vLLM's reference proxy (prefill body, decode body). Shared by the smoke client and the router. |
 | `src/pdcluster/mock_engine.py` | CPU-only stand-in for a vLLM OpenAI server: same P/D protocol, simulated KV pull between instances, vLLM-named Prometheus metrics. Lets the launcher, smoke client and router be tested without a GPU. |
-| `src/pdcluster/pd_smoke.py` | Sends prompts (built-in or ShareGPT) through prefill -> decode and compares with a non-disaggregated reference. |
+| `src/pdcluster/pd_smoke.py` | Sends prompts (built-in or ShareGPT) through prefill -> decode and compares with a non-disaggregated reference; or compares any two servers (or a saved run) prompt by prompt. Optionally records top-2 logprobs, to report the first differing token and how close the two candidates were. |
 | `src/pdcluster/kv_probe.py` | `pdcluster-kvprobe`: KV transfer time, prefill time and TTFT per prompt length, one request at a time; fits the transfer cost model and infers the KV block size. |
+| `src/pdcluster/transport.py` | `pdcluster-transport`: reads UCX's protocol tables (`UCX_PROTO_INFO=y`) from engine logs to show which transport carried the KV, and checks it against the expected one, the bytes per token and the fitted bandwidth. |
 | `configs/workloads.yaml` | Benchmark workloads (ShareGPT, prefill-heavy, decode-heavy) as `vllm bench serve` arguments, with default request rates. |
-| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point; plans rates from a capacity probe; scores finished sweeps against TTFT and inter-token SLOs (`goodput`, `goodput-plot`). |
+| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point; plans rates from a capacity probe or a recorded plan; scores finished sweeps against TTFT and inter-token SLOs (`goodput`, `goodput-plot`); summarises the variance of repeated points (`repeats`). |
 | `src/pdcluster/metrics.py` | Prometheus snapshots, before/after deltas, gauge sampling, NIXL transfer summary; Prometheus config for dashboards. |
 | `scripts/vllm_cpu.sh` | Runs the `vllm` CLI (`bench serve`, `bench sweep plot`) from vLLM's CPU image when vLLM is not installed (locally). |
 | `scripts/dashboards.sh` | Prometheus + Grafana with vLLM's own dashboard for a running topology (`configs/observability/`). |
@@ -65,6 +69,9 @@ flowchart LR
 | `scripts/auto_shutdown.sh` | In-machine watchdog that stops the pod/VM after N minutes. |
 | `scripts/phase1_session.sh` | The whole Phase 1 GPU session in one command; produces `runs/<session>.tar.gz`. |
 | `scripts/phase3_session.sh` | The whole Phase 3 GPU session: equivalence, KV probe and benchmark sweeps for 1P1D and the aggregated baseline, both models. |
+| `scripts/phase5_session.sh` | The whole Phase 5 GPU session: hardware ceilings, transport variants, sweeps on the fastest verified transport, repeats, equivalence controls. |
+| `scripts/lib/session.sh` | Helpers shared by the session scripts: step records, time budget, engine start/stop, benchmark steps, archive. |
+| `scripts/hw_bandwidth.py` | On a GPU host: peer-access flags and copy bandwidth between the GPUs and between host and each GPU (torch from the vLLM image). |
 | `scripts/remote.sh` | Push the repo to a GPU host, run a command detached, pull `runs/` back (plain SSH). |
 
 What is deliberately not reimplemented:
@@ -224,3 +231,4 @@ Paid sessions follow written runbooks and need explicit approval first:
   [docs/phase1_results.md](docs/phase1_results.md), evidence in `results/phase1/`)
 - Phase 3: [docs/phase3_runbook.md](docs/phase3_runbook.md) (results:
   [docs/phase3_results.md](docs/phase3_results.md), evidence in `results/phase3/`)
+- Phase 5: [docs/phase5_runbook.md](docs/phase5_runbook.md) (not run yet)

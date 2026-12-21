@@ -10,6 +10,7 @@ from pdcluster.topology import (
     TopologyError,
     build_command,
     build_router_command,
+    kv_transfer_config,
     load_topology,
 )
 
@@ -73,7 +74,26 @@ def test_validation_errors(tmp_path, old, new, message):
 
 @pytest.mark.parametrize("path", sorted(TOPOLOGIES.glob("*.yaml")), ids=lambda p: p.name)
 def test_shipped_topologies_load_and_have_a_target(path):
-    assert load_topology(path).target_url().startswith("http://127.0.0.1:")
+    topo = load_topology(path)
+    if "_x2" in path.name:  # independent engines for equivalence controls: no single target
+        assert [i.role for i in topo.instances] == ["aggregated", "aggregated"]
+        with pytest.raises(TopologyError):
+            topo.target_url()
+        return
+    assert topo.target_url().startswith("http://127.0.0.1:")
+
+
+def test_transport_variants_differ_from_t0_only_in_transport_settings():
+    base = load_topology(TOPOLOGIES / "2gpu_1p1d.yaml")
+    for name in ("t1_loopback", "t2_ucx_all", "t3_shm", "t4_threads8"):
+        topo = load_topology(TOPOLOGIES / f"2gpu_1p1d_{name}.yaml")
+        assert (topo.args, topo.instances, topo.router) == (base.args, base.instances, base.router)
+        assert topo.env["VLLM_SERVER_DEV_MODE"] == "1"
+    t3 = load_topology(TOPOLOGIES / "2gpu_1p1d_t3_shm.yaml")
+    assert t3.kv_buffer_device == "cpu" and t3.env["UCX_TLS"] == "sm,cuda_copy"
+    t4 = load_topology(TOPOLOGIES / "2gpu_1p1d_t4_threads8.yaml")
+    assert kv_transfer_config(t4, t4.instances[0])["kv_connector_extra_config"] == {
+        "num_threads": 8}
 
 
 def test_router_command_lists_pools():

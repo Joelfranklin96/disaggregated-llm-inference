@@ -1,0 +1,23 @@
+# Local stand-in for 2gpu_agg_x2.yaml: two independent aggregated mock engines, no router.
+# agg-gpu1 emits runner-up tokens from output position 40 on, imitating a near-tie flip, so
+# rehearsals exercise the divergence and logprob-margin report.
+name: mock-agg-x2
+engine: mock
+model: mock-llama
+tokenizer: unsloth/Llama-3.2-1B-Instruct  # see mock_1p1d.yaml
+nodes:
+  - name: local
+    host: 127.0.0.1
+mock:
+  prefill_ms_per_token: 0.05
+  decode_ms_per_token: 2.0
+instances:
+  - name: agg-gpu0
+    role: aggregated
+    node: local
+    port: 8300
+  - name: agg-gpu1
+    role: aggregated
+    node: local
+    port: 8301
+    args: [--flip-from=40]

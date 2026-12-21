@@ -105,6 +105,20 @@ the same offered load, plan the slower one from the faster one's probe with
 `--limit SLOWER_PROBE`: rates far above the slower topology's capacity are replaced by its
 capacity, so no point runs for many minutes.
 
+`plan` and `--limit` also accept a recorded `plan.json` instead of a probe directory; its
+`capacity` entry is used. Phase 5 replans from Phase 3's aggregated plan this way, so a rerun
+uses the same rates as the earlier session unless capacity changed.
+
+## Repeated points
+
+`bench run` skips points that already have results, so a repeat of a point goes into its own
+`--out` directory. `pdcluster-bench repeats DIRS... --out repeats.csv` groups the points of
+all `DIRS` by model, topology, workload and rate, and for every group measured at least twice
+reports the mean, standard deviation and coefficient of variation of request throughput,
+median and p99 TTFT, p99 inter-token latency and the share of requests with a gap above
+100 ms. The coefficient of variation is the smallest difference between configurations that a
+result may call real. Give `goodput` only the sweep directories, not the repeats.
+
 ## Goodput under latency SLOs
 
 `pdcluster-bench goodput DIRS... --out OUT` scores finished sweeps offline. It reads every
@@ -160,3 +174,5 @@ python3 -m pdcluster.bench run configs/topologies/2gpu_1p1d.yaml --out runs/benc
 The aggregated baseline on the same GPUs is `configs/topologies/2gpu_agg_dp2.yaml`: one vLLM
 server with two data-parallel engines. `scripts/phase3_session.sh` runs probes, plans and
 sweeps for both, plus the KV probe; see [phase3_runbook.md](phase3_runbook.md).
+`scripts/phase5_session.sh` adds transport variants, repeats and equivalence controls; see
+[phase5_runbook.md](phase5_runbook.md).

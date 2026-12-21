@@ -5,9 +5,10 @@ agent) should be able to continue from here without any earlier conversation. It
 goal, the rules, what has been done and measured, what was decided and why, and exactly what
 each remaining phase does.
 
-**Last updated:** 2026-12-19. The revised seven-phase plan was approved by the project owner on
-2026-12-19. Phase 4 is complete locally (`docs/phase4_goodput.md`). **Next action: the owner
-reviews and commits Phase 4; Phase 5 starts only when the owner says so.**
+**Last updated:** 2026-12-21. The revised seven-phase plan was approved by the project owner on
+2026-12-19. Phase 4 is complete and committed (`docs/phase4_goodput.md`). Phase 5 is prepared
+and rehearsed locally (`docs/phase5_runbook.md`). **Next action: the owner reviews and commits
+the Phase 5 preparation, then approves (or not) the paid session after its dry run.**
 
 ## 1. Goal
 
@@ -103,16 +104,15 @@ the 8B leaves only 3.5-4.4 GiB of KV cache per 24 GB GPU (27-31k tokens).
 | 1. Foundations and first hardware validation | complete (2026-12-16) | $0.99 | `docs/phase1_results.md`, `results/phase1/` |
 | 2. Benchmark harness (local) | complete | $0 | `docs/benchmarking.md` |
 | 3. Disaggregation and KV transfer cost | complete (2026-12-18) | $3.19 | `docs/phase3_results.md`, `results/phase3/`, `docs/phase3_runbook.md` |
-| 4. Goodput under SLOs (local) | complete locally (2026-12-19), awaiting owner review and commit | $0 | `docs/phase4_goodput.md`, `results/phase4/` |
-| 5. Intra-node transport, equivalence, repeatability | planned | ~$5.30 | - |
+| 4. Goodput under SLOs (local) | complete (2026-12-19) | $0 | `docs/phase4_goodput.md`, `results/phase4/` |
+| 5. Intra-node transport, equivalence, repeatability | prepared and rehearsed locally; paid session awaiting approval | ~$5.30 | `docs/phase5_runbook.md`, `scripts/phase5_session.sh` |
 | 6. 1P3D vs aggregated DP4, decode-heavy | planned | ~$6-7.50 | - |
 | 7. Final report | planned | $0 | - |
 
-**Repository state at the time of writing:** the Phase 3 write-up and evidence
-(`docs/phase3_results.md`, `results/phase3/`, README/runbook updates, the ledger row and the
-`bench.py` plotting fix) are **not yet committed**; the last commit is `f45f5f6 Prepare the
-Phase 3 GPU session`. The owner has been given the commit commands. Check `git status` before
-starting new work.
+**Repository state at the time of writing:** Phases 1-4 are committed (last commit `16b1358`,
+Phase 4). The Phase 5 preparation (tools, topologies, session script, runbook) is not yet
+committed; the owner has been given the commit commands. Check `git status` before starting
+new work.
 
 **Owner actions outstanding:** reconcile the Phase 3 ledger row ($3.19, pod `hmf6giwn7m5aqn`)
 with the RunPod billing page. The AWS GPU quota request from the old plan is no longer needed.
@@ -321,6 +321,14 @@ extensions with tests; `scripts/phase5_session.sh` (reuse the Phase 3 helpers: m
 `step/record/run_step/start_engines/measure/engine_info` from `scripts/phase3_session.sh` into
 a shared `scripts/lib/session.sh`, or parameterise the Phase 3 script); a mock rehearsal;
 `docs/phase5_runbook.md`; after the session `docs/phase5_results.md` and `results/phase5/`.
+
+**Preparation status (2026-12-21, local, $0):** all deliverables before the session are done
+(details in `docs/phase5_runbook.md`). Local checks in the vLLM 0.35 CPU image: the optional
+thread tuning is exposed (`kv_connector_extra_config.num_threads`, default 4), so it runs as
+optional variant T4 (8 threads, 8B only); `VLLM_BATCH_INVARIANT` is supported on sm_8x with
+`FLASH_ATTN` according to the source, so C5 runs (unverified on hardware until the session).
+The internal time budget defaults to 165 min rather than 180, because it is checked when a
+step starts and the last step (a 1B sweep, about 14 min) can overrun it.
 
 **Pass criteria:** every variant's transport path verified from UCX logs; all sweep points
 complete with 0 failed requests; equivalence controls C1-C4 produce reports; repeat points

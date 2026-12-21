@@ -1,0 +1,36 @@
+# Phase 5 transport variant T3: KV staged in host memory and moved between the two engine
+# processes by UCX's shared-memory transports (UCX_TLS=sm: posix, sysv, cma, ...) instead of
+# TCP. Question: how fast is the host-staged path without the network stack? Expected UCX
+# path for the KV READ: a shared-memory transport (posix/, sysv/, cma/, knem/ or xpmem/).
+name: 2gpu-1p1d-t3-shm
+engine: vllm
+model: meta-llama/Llama-3.2-1B-Instruct
+max_model_len: 8192
+args:
+  - --gpu-memory-utilization=0.85
+  - --seed=0
+env:
+  UCX_TLS: sm,cuda_copy
+  VLLM_SERVER_DEV_MODE: "1"
+kv_transfer:
+  buffer_device: cpu
+  backends: [UCX]
+nodes:
+  - name: gpu0
+    host: 127.0.0.1
+instances:
+  - name: prefill-0
+    role: prefill
+    node: gpu0
+    gpus: "0"
+    port: 8100
+    side_channel_port: 5600
+  - name: decode-0
+    role: decode
+    node: gpu0
+    gpus: "1"
+    port: 8200
+    side_channel_port: 5601
+router:
+  node: gpu0
+  port: 8000

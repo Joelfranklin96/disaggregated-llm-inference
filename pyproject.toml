@@ -26,6 +26,7 @@ pdcluster-runpod = "pdcluster.runpod:main"
 pdcluster-bench = "pdcluster.bench:main"
 pdcluster-metrics = "pdcluster.metrics:main"
 pdcluster-kvprobe = "pdcluster.kv_probe:main"
+pdcluster-transport = "pdcluster.transport:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

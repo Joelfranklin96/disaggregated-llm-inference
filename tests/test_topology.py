@@ -1,5 +1,8 @@
 import hashlib
 import json
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -110,6 +113,18 @@ def test_router_command_lists_pools():
 def test_render_includes_router(capsys):
     assert launcher.main(["render", str(TWO_GPU)]) == 0
     assert "toy_proxy_server.py --host 0.0.0.0 --port 8000" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="launcher uses POSIX process checks")
+def test_wait_fails_fast_when_an_instance_exits(tmp_path, capsys):
+    proc = subprocess.Popen([sys.executable, "-c", "pass"])
+    proc.wait()
+    (tmp_path / launcher.PIDS_FILE).write_text(json.dumps({"prefill-0": proc.pid}))
+    t0 = time.monotonic()
+    assert launcher.main(["wait", str(TWO_GPU), "--timeout", "60", "--interval", "0.1",
+                          "--run-dir", str(tmp_path)]) == 1
+    assert time.monotonic() - t0 < 10
+    assert "exited before ready" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(

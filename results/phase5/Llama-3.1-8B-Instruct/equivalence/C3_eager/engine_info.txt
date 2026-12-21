@@ -1,0 +1,31 @@
+## decode-0.log
+Resolved architecture: LlamaForCausalLM
+Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 14.96 GiB memory and 6.445083 seconds
+NixlConnector setting KV cache layout to LBHNC for better xfer performance.
+Using LBHNC KV cache layout.
+Available KV cache memory: 4.43 GiB
+GPU KV cache size: 36,288 tokens, Maximum concurrency for 8,192 tokens per request: 4.43x
+Detected attention backend(s) ['FLASH_ATTN']
+init engine (profile, create kv cache, warmup model) took 3.66 s
+Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+## prefill-0.log
+Resolved architecture: LlamaForCausalLM
+Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 14.96 GiB memory and 6.453566 seconds
+NixlConnector setting KV cache layout to LBHNC for better xfer performance.
+Using LBHNC KV cache layout.
+Available KV cache memory: 4.43 GiB
+GPU KV cache size: 36,288 tokens, Maximum concurrency for 8,192 tokens per request: 4.43x
+Detected attention backend(s) ['FLASH_ATTN']
+init engine (profile, create kv cache, warmup model) took 3.61 s
+Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+## router.log

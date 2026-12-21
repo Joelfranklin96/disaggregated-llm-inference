@@ -1,0 +1,37 @@
+## decode-0.log
+Resolved architecture: LlamaForCausalLM
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 14.96 GiB memory and 6.819373 seconds
+NixlConnector setting KV cache layout to LBHNC for better xfer performance.
+Using LBHNC KV cache layout.
+[backbone] Starting torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/4c7ad9fb0b/rank_0_0/backbone for vLLM's torch.compile
+[backbone] torch.compile and initial profiling/warmup run together took 9.70 s in total
+Graph capturing finished in 3 secs, took 0.34 GiB
+Available KV cache memory: 3.46 GiB
+GPU KV cache size: 28,352 tokens, Maximum concurrency for 8,192 tokens per request: 3.46x
+Detected attention backend(s) ['FLASH_ATTN']
+Graph capturing finished in 4 secs, took 0.22 GiB
+init engine (profile, create kv cache, warmup model) took 22.02 s (compilation: 9.70 s)
+## prefill-0.log
+Resolved architecture: LlamaForCausalLM
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 14.96 GiB memory and 6.918189 seconds
+NixlConnector setting KV cache layout to LBHNC for better xfer performance.
+Using LBHNC KV cache layout.
+[backbone] Starting torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/1e62707c60/rank_0_0/backbone for vLLM's torch.compile
+[backbone] torch.compile and initial profiling/warmup run together took 9.88 s in total
+Graph capturing finished in 3 secs, took 0.34 GiB
+Available KV cache memory: 3.46 GiB
+GPU KV cache size: 28,352 tokens, Maximum concurrency for 8,192 tokens per request: 3.46x
+Detected attention backend(s) ['FLASH_ATTN']
+Graph capturing finished in 4 secs, took 0.22 GiB
+init engine (profile, create kv cache, warmup model) took 22.06 s (compilation: 9.88 s)
+## router.log

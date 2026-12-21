@@ -1,0 +1,6 @@
+# agg-gpu0 (aggregated) on gpu0 -> http://127.0.0.1:8300
+CUDA_VISIBLE_DEVICES=0 VLLM_BATCH_INVARIANT=1 VLLM_SERVER_DEV_MODE=1 vllm serve meta-llama/Llama-3.1-8B-Instruct --host 0.0.0.0 --port 8300 --max-model-len 8192 --tensor-parallel-size 1 --gpu-memory-utilization=0.85 --seed=0
+
+# agg-gpu1 (aggregated) on gpu0 -> http://127.0.0.1:8301
+CUDA_VISIBLE_DEVICES=1 VLLM_BATCH_INVARIANT=1 VLLM_SERVER_DEV_MODE=1 vllm serve meta-llama/Llama-3.1-8B-Instruct --host 0.0.0.0 --port 8301 --max-model-len 8192 --tensor-parallel-size 1 --gpu-memory-utilization=0.85 --seed=0
+

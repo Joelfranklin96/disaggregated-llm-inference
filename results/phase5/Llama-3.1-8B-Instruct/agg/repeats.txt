@@ -1,0 +1,4 @@
+wrote /root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.1-8B-Instruct/agg/repeats.csv
+                model      topology       workload   rate  runs  failed  CV req/s  CV TTFT p50  CV TTFT p99  CV ITL p99  CV stall share
+Llama-3.1-8B-Instruct  2gpu-agg-dp2  prefill_heavy  0.796     4       0      0.2%         0.1%        11.2%        4.9%            8.2%
+Llama-3.1-8B-Instruct  2gpu-agg-dp2       sharegpt   2.21     4       0      0.1%         1.7%         3.4%        0.6%               -

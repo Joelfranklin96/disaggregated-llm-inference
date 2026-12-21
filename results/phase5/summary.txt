@@ -1,0 +1,68 @@
+preflight                                        PASS (2s)
+datasets                                         PASS (3s)
+hw/bandwidth                                     PASS (4s)
+Llama-3.1-8B-Instruct/download                   PASS (13s)
+Llama-3.2-1B-Instruct/download                   PASS (4s)
+Llama-3.1-8B-Instruct/transport/T0/up            PASS
+Llama-3.1-8B-Instruct/transport/T0/kv_probe      PASS (80s)
+Llama-3.1-8B-Instruct/transport/T0/path          VERIFIED
+Llama-3.1-8B-Instruct/transport/T1/up            PASS
+Llama-3.1-8B-Instruct/transport/T1/kv_probe      PASS (80s)
+Llama-3.1-8B-Instruct/transport/T1/path          VERIFIED
+Llama-3.1-8B-Instruct/transport/T2/up            PASS
+Llama-3.1-8B-Instruct/transport/T2/kv_probe      PASS (81s)
+Llama-3.1-8B-Instruct/transport/T2/path          NOT VERIFIED (see transport.txt)
+Llama-3.1-8B-Instruct/transport/T3/up            FAIL
+Llama-3.1-8B-Instruct/transport/T3/path          NOT VERIFIED (see transport.txt)
+Llama-3.1-8B-Instruct/transport/T4/up            PASS
+Llama-3.1-8B-Instruct/transport/T4/kv_probe      PASS (80s)
+Llama-3.1-8B-Instruct/transport/T4/path          VERIFIED
+transport/selected                               T0 (fastest verified for Llama-3.1-8B-Instruct)
+Llama-3.2-1B-Instruct/transport/T0/up            PASS
+Llama-3.2-1B-Instruct/transport/T0/kv_probe      PASS (18s)
+Llama-3.2-1B-Instruct/transport/T0/path          NOT VERIFIED (see transport.txt)
+Llama-3.2-1B-Instruct/transport/T1/up            PASS
+Llama-3.2-1B-Instruct/transport/T1/kv_probe      PASS (18s)
+Llama-3.2-1B-Instruct/transport/T1/path          NOT VERIFIED (see transport.txt)
+Llama-3.2-1B-Instruct/transport/T2/up            PASS
+Llama-3.2-1B-Instruct/transport/T2/kv_probe      PASS (18s)
+Llama-3.2-1B-Instruct/transport/T2/path          NOT VERIFIED (see transport.txt)
+Llama-3.2-1B-Instruct/transport/T3/up            FAIL
+Llama-3.2-1B-Instruct/transport/T3/path          NOT VERIFIED (see transport.txt)
+Llama-3.1-8B-Instruct/agg/up                     PASS
+Llama-3.1-8B-Instruct/agg/sweep                  PASS (1000s)
+Llama-3.1-8B-Instruct/agg/repeat_1/sharegpt      PASS (101s)
+Llama-3.1-8B-Instruct/agg/repeat_1/prefill_heavy PASS (78s)
+Llama-3.1-8B-Instruct/agg/repeat_2/sharegpt      PASS (100s)
+Llama-3.1-8B-Instruct/agg/repeat_2/prefill_heavy PASS (78s)
+Llama-3.1-8B-Instruct/agg/repeat_3/sharegpt      PASS (101s)
+Llama-3.1-8B-Instruct/agg/repeat_3/prefill_heavy PASS (78s)
+Llama-3.1-8B-Instruct/pd_T0/up                   PASS
+Llama-3.1-8B-Instruct/pd_T0/probe                PASS (204s)
+Llama-3.1-8B-Instruct/pd_T0/plan                 PASS (0s)
+Llama-3.1-8B-Instruct/pd_T0/sweep                PASS (967s)
+Llama-3.1-8B-Instruct/pd_T0/repeat_1/sharegpt    PASS (100s)
+Llama-3.1-8B-Instruct/pd_T0/repeat_1/prefill_heavy PASS (86s)
+Llama-3.1-8B-Instruct/pd_T0/repeat_2/sharegpt    PASS (100s)
+Llama-3.1-8B-Instruct/pd_T0/repeat_2/prefill_heavy PASS (86s)
+Llama-3.1-8B-Instruct/pd_T0/repeat_3/sharegpt    PASS (101s)
+Llama-3.1-8B-Instruct/pd_T0/repeat_3/prefill_heavy PASS (85s)
+Llama-3.1-8B-Instruct/equivalence/C0_compiled    MISMATCH (requests ok; see report)
+Llama-3.1-8B-Instruct/equivalence/C3_eager       MISMATCH (requests ok; see report)
+Llama-3.1-8B-Instruct/equivalence/C1             MISMATCH (requests ok; see report)
+Llama-3.1-8B-Instruct/equivalence/C2             MISMATCH (requests ok; see report)
+Llama-3.1-8B-Instruct/equivalence/C5/C1          MATCH (all prompts)
+Llama-3.1-8B-Instruct/equivalence/C5/C2          MATCH (all prompts)
+Llama-3.2-1B-Instruct/equivalence/C0_compiled    MISMATCH (requests ok; see report)
+Llama-3.2-1B-Instruct/equivalence/C3_eager       MISMATCH (requests ok; see report)
+Llama-3.2-1B-Instruct/equivalence/C1             MATCH (all prompts)
+Llama-3.2-1B-Instruct/equivalence/C2             MISMATCH (requests ok; see report)
+Llama-3.2-1B-Instruct/equivalence/C5/C1          MATCH (all prompts)
+Llama-3.2-1B-Instruct/equivalence/C5/C2          MATCH (all prompts)
+Llama-3.2-1B-Instruct/agg/up                     PASS
+Llama-3.2-1B-Instruct/agg/sweep                  PASS (732s)
+Llama-3.2-1B-Instruct/pd_T0/up                   PASS
+Llama-3.2-1B-Instruct/pd_T0/probe                PASS (74s)
+Llama-3.2-1B-Instruct/pd_T0/plan                 PASS (1s)
+Llama-3.2-1B-Instruct/pd_T0/sweep                PASS (756s)
+elapsed: 161 min

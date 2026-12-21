@@ -1,0 +1,30 @@
+## agg-gpu0.log
+Resolved architecture: LlamaForCausalLM
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.2-1B-Instruct):
+  attention |    16 | FLASH_ATTN               | model.layers.[0-15].self_attn.attn
+  linear    |    66 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-15].self_attn.{o_proj,qkv_proj}, model.layers.[0-15].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 2.3 GiB memory and 2.656498 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/b5b8aca1cf/rank_0_0/backbone for vLLM's torch.compile
+[backbone] torch.compile and initial profiling/warmup run together took 6.70 s in total
+Available KV cache memory: 17.03 GiB
+Graph capturing finished in 2 secs, took 0.29 GiB
+GPU KV cache size: 545,792 tokens, Maximum concurrency for 8,192 tokens per request: 66.62x
+init engine (profile, create kv cache, warmup model) took 13.36 s (compilation: 6.70 s)
+## agg-gpu1.log
+Resolved architecture: LlamaForCausalLM
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.2-1B-Instruct):
+  attention |    16 | FLASH_ATTN               | model.layers.[0-15].self_attn.attn
+  linear    |    66 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-15].self_attn.{o_proj,qkv_proj}, model.layers.[0-15].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 2.3 GiB memory and 2.699518 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/b5b8aca1cf/rank_0_0/backbone for vLLM's torch.compile
+[backbone] torch.compile and initial profiling/warmup run together took 6.69 s in total
+Available KV cache memory: 17.03 GiB
+Graph capturing finished in 2 secs, took 0.29 GiB
+GPU KV cache size: 545,792 tokens, Maximum concurrency for 8,192 tokens per request: 66.62x
+init engine (profile, create kv cache, warmup model) took 13.36 s (compilation: 6.69 s)

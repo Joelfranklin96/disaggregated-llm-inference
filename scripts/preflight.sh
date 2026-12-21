@@ -16,6 +16,8 @@ bad() { echo "FAIL: $*"; fail=1; }
 echo "== host"
 hostname; date -u +%FT%TZ; nproc; free -g | head -2
 echo "addresses: $(hostname -I 2>/dev/null || echo unknown)"
+# UCX emulates the KV reads over TCP on the CPU, so KV bandwidth may depend on the CPU model
+lscpu 2>/dev/null | grep -E "^(Model name|Socket|Core|Thread|CPU max MHz|NUMA node\(s\))" || true
 
 echo "== gpus"
 if ! nvidia-smi --query-gpu=index,name,memory.total,driver_version,pci.bus_id --format=csv; then

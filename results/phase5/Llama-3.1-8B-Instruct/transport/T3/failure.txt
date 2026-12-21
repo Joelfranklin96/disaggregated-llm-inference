@@ -1,0 +1,14 @@
+[1797839517.153108] [b47372402277:3116 :0]          select.c:722  UCX  ERROR   no active messages transport to <no debug data>: sysv/memory - no peer failure handler, posix/memory - no peer failure handler, cma/memory - no am bcopy, cuda_copy/cuda - no am bcopy
+W1221 07:51:57.153126    3116 ucx_enums.cpp:58] Unexpected UCX error: Destination is unreachable
+E1221 07:51:57.153174    3116 ucx_utils.cpp:635] nixlUcxWorker bba5b307-1d9a-4350-98e5-f3761f9f2eee:0: UCX endpoint create failed: failed to create ep
+E1221 07:51:57.153183    3116 nixl_agent.cpp:371] createBackend: backend 'UCX' encountered error during intra-agent transfer setup with status NIXL_ERR_BACKEND
+(EngineCore pid=3116) ERROR 12-21 07:51:57 [core.py:1808] EngineCore failed to start.
+(EngineCore pid=3116) ERROR 12-21 07:51:57 [core.py:1808]     self.backends[backend] = self.agent.createBackend(backend, initParams)
+    self.backends[backend] = self.agent.createBackend(backend, initParams)
+[1797839517.311199] [b47372402277:3109 :0]          select.c:722  UCX  ERROR   no active messages transport to <no debug data>: sysv/memory - no peer failure handler, posix/memory - no peer failure handler, cma/memory - no am bcopy, cuda_copy/cuda - no am bcopy
+W1221 07:51:57.311218    3109 ucx_enums.cpp:58] Unexpected UCX error: Destination is unreachable
+E1221 07:51:57.311267    3109 ucx_utils.cpp:635] nixlUcxWorker 0d697847-3bcb-4d1c-b67b-a4437b8e30aa:0: UCX endpoint create failed: failed to create ep
+E1221 07:51:57.311277    3109 nixl_agent.cpp:371] createBackend: backend 'UCX' encountered error during intra-agent transfer setup with status NIXL_ERR_BACKEND
+(EngineCore pid=3109) ERROR 12-21 07:51:57 [core.py:1808] EngineCore failed to start.
+(EngineCore pid=3109) ERROR 12-21 07:51:57 [core.py:1808]     self.backends[backend] = self.agent.createBackend(backend, initParams)
+    self.backends[backend] = self.agent.createBackend(backend, initParams)

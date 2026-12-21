@@ -1,0 +1,35 @@
+{
+  "name": "T0",
+  "expect": "^tcp/(?!lo$)",
+  "logs": [
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.1-8B-Instruct/transport/T0/engines/decode-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.1-8B-Instruct/transport/T0/engines/prefill-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.1-8B-Instruct/transport/T0/engines/router.log"
+  ],
+  "read_paths": [
+    {
+      "op": "remote memory read by ucp_get*(multi) into cuda/GPU0 from cuda",
+      "range": "0..inf",
+      "desc": "software emulation",
+      "config": "tcp/eth0",
+      "tables": 3
+    }
+  ],
+  "transports": [
+    "tcp/eth0"
+  ],
+  "path_ok": true,
+  "software_emulation": true,
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "topology": "2gpu-1p1d",
+  "kv_buffer_device": "cuda",
+  "rows_ok": 40,
+  "rows_total": 40,
+  "kv_bytes_per_token": 131072.0,
+  "expected_bytes_per_token": 131072.0,
+  "bytes_ok": true,
+  "bandwidth_mb_per_s": 689.3549250615112,
+  "latency_ms": -0.19084542600039667,
+  "r2": 0.9998358132351998,
+  "verified": true
+}

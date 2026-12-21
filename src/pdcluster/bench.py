@@ -28,6 +28,12 @@ per-request lists in each bench.json, and `goodput-plot` draws the result (needs
 
     pdcluster-bench goodput runs/phase3-SESSION --out results/phase4
     VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.bench goodput-plot results/phase4
+
+`sweep-plot` draws latency vs offered rate per workload and configuration with
+`vllm bench sweep plot`, from staged copies of the sweep points' summary.json:
+
+    VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.bench sweep-plot \
+        runs/SESSION/Llama-3.1-8B-Instruct --out results/phaseN/Llama-3.1-8B-Instruct
 """
 
 from __future__ import annotations
@@ -37,6 +43,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 import shlex
 import shutil
 import statistics
@@ -810,10 +817,26 @@ def cmd_goodput(args: argparse.Namespace) -> int:
     return 0
 
 
-CONFIG_COLORS = ["#4c72b0", "#dd8452", "#55a868", "#c44e52", "#8172b3", "#937860"]
+# Fixed per configuration so a configuration keeps its colour in every plot and phase.
+CONFIG_COLORS = {"agg": "#4c72b0", "pd_cuda": "#dd8452", "pd_T0": "#dd8452", "pd_cpu": "#55a868"}
+EXTRA_COLORS = ["#c44e52", "#8172b3", "#937860", "#da8bc3"]
+CONFIG_LABELS = {
+    "agg": "agg: aggregated (no KV transfer)",
+    "pd_cuda": "pd_cuda: P/D, KV via GPU memory",
+    "pd_T0": "pd_T0: P/D, KV via GPU memory (TCP, T0)",
+    "pd_cpu": "pd_cpu: P/D, KV via host memory",
+}
 VERDICT_COLORS = {"undetermined": "#d9d9d9", "none": "#ffffff", "n/a": "#ffffff"}
-CURVE_STYLES = ["-", "--", ":", "-."]
+VERDICT_LABELS = {"undetermined": "undetermined (rate ranges overlap)",
+                  "none": "none (no configuration meets it at its lowest rate)"}
+CRITERION_LABELS = {"tpot": "TPOT", "worst_gap": "worst gap"}
+CURVE_STYLES = [("-", "o"), ("--", "s"), (":", "^"), ("-.", "D")]
 DEFAULT_CURVE_SLOS = [(0.5, 25.0), (1.0, 50.0), (5.0, 200.0)]
+
+
+def config_colors(configs: list[str]) -> dict[str, str]:
+    extra = iter(EXTRA_COLORS * len(configs))
+    return {c: CONFIG_COLORS.get(c) or next(extra) for c in configs}
 
 
 def _slo(text: str) -> tuple[float, float]:
@@ -827,8 +850,9 @@ def cmd_goodput_plot(args: argparse.Namespace) -> int:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.colors import to_rgb
+    from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
-    from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+    from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter, PercentFormatter
 
     src = Path(args.dir)
     out = Path(args.out or src)
@@ -838,10 +862,15 @@ def cmd_goodput_plot(args: argparse.Namespace) -> int:
     with (src / "goodput.csv").open() as f:
         points = list(csv.DictReader(f))
     configs = list(dict.fromkeys(r["config"] for r in rates))
-    color = {c: CONFIG_COLORS[i % len(CONFIG_COLORS)] for i, c in enumerate(configs)}
-    color |= VERDICT_COLORS
-    legend = [Patch(facecolor=color[k], edgecolor="grey", label=k)
-              for k in [*configs, "undetermined", "none"]]
+    color = config_colors(configs) | VERDICT_COLORS
+    legend = [Patch(facecolor=color[k], edgecolor="grey", label=CONFIG_LABELS.get(k, k))
+              for k in configs]
+    legend += [Patch(facecolor=color[k], edgecolor="grey", label=VERDICT_LABELS[k])
+               for k in ("undetermined", "none")]
+    cell_note = ("Colour: the configuration whose highest rate is certainly the largest.\n"
+                 "Cell text: each configuration's highest rate in req/s;  "
+                 "\u2265x = meets the SLO even at its highest measured rate x;  "
+                 "<x = misses it already at its lowest measured rate x.")
     written = []
 
     for model in dict.fromkeys(r["model"] for r in rates):
@@ -853,7 +882,8 @@ def cmd_goodput_plot(args: argparse.Namespace) -> int:
                 continue
             workloads = list(dict.fromkeys(r["workload"] for r in sel))
             fig, axes = plt.subplots(len(CRITERIA), len(workloads), squeeze=False,
-                                     figsize=(5.4 * len(workloads), 4.4 * len(CRITERIA)))
+                                     figsize=(5.6 * len(workloads), 4.6 * len(CRITERIA) + 1.2),
+                                     layout="constrained")
             for j, workload in enumerate(workloads):
                 cells = [r for r in sel if r["workload"] == workload]
                 xs = sorted({float(r[xkey]) for r in cells})
@@ -864,8 +894,8 @@ def cmd_goodput_plot(args: argparse.Namespace) -> int:
                     r0 = cells[0]
                     base_t = float(r0["ttft_slo_ms"]) / float(r0["ttft_x"])
                     base_g = float(r0["gap_slo_ms"]) / float(r0["gap_x"])
-                    xlabel = f"TTFT SLO (x {base_t:.0f} ms unloaded)"
-                    ylabel = "{} SLO" + f" (x {base_g:.1f} ms unloaded ITL)"
+                    xlabel = f"TTFT SLO (\u00d7 unloaded TTFT of {base_t:.0f} ms)"
+                    ylabel = "{} SLO" + f" (\u00d7 unloaded ITL of {base_g:.1f} ms)"
                 for i, c in enumerate(CRITERIA):
                     ax = axes[i][j]
                     image = [[to_rgb("white")] * len(xs) for _ in ys]
@@ -874,18 +904,21 @@ def cmd_goodput_plot(args: argparse.Namespace) -> int:
                         x, y = xs.index(float(r[xkey])), ys.index(float(r[ykey]))
                         image[y][x] = to_rgb(color[r[f"winner_{c}"]])
                         label = rate_label(float(r[f"max_rate_{c}"]), r[f"status_{c}"])
+                        label = label.replace(">=", "\u2265")
                         text[(x, y)].append(f"{r['config']} {label}")
                     ax.imshow(image, origin="lower", aspect="auto")
                     for (x, y), lines in text.items():
-                        ax.text(x, y, "\n".join(lines), ha="center", va="center", fontsize=6)
+                        ax.text(x, y, "\n".join(lines), ha="center", va="center", fontsize=6.5)
                     ax.set_xticks(range(len(xs)), [f"{v:g}" for v in xs])
                     ax.set_yticks(range(len(ys)), [f"{v:g}" for v in ys])
-                    ax.set(xlabel=xlabel, ylabel=ylabel.format(c.replace("_", " ")),
-                           title=f"{workload}, {c.replace('_', ' ')}")
-            fig.legend(handles=legend, loc="lower center", ncol=len(legend), fontsize=8)
-            fig.suptitle(f"{short}: highest request rate (req/s) with >= {TARGET:.0%} of "
-                         f"requests meeting the SLO; colour = certainly highest ({grid} SLOs)")
-            fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+                    ax.set(xlabel=xlabel, ylabel=ylabel.format(CRITERION_LABELS[c]),
+                           title=f"{workload}: TTFT + {CRITERION_LABELS[c]}")
+            fig.legend(handles=legend, loc="outside lower center", ncol=3, fontsize=8.5,
+                       title=cell_note, title_fontsize=8.5)
+            scope = ("absolute SLOs" if grid == "absolute"
+                     else "SLOs as multiples of the aggregated engine's unloaded latency")
+            fig.suptitle(f"{short}, {scope}: highest request rate (req/s) at which "
+                         f"\u2265 {TARGET:.0%} of requests meet both limits")
             path = out / f"slo_map_{short}_{grid}.png"
             fig.savefig(path, dpi=110)
             plt.close(fig)
@@ -893,40 +926,112 @@ def cmd_goodput_plot(args: argparse.Namespace) -> int:
 
         sel = [p for p in points if p["model"] == model and p["grid"] == "absolute"]
         workloads = list(dict.fromkeys(p["workload"] for p in sel))
+        slos = list(zip(args.curve_slo or DEFAULT_CURVE_SLOS, CURVE_STYLES, strict=False))
+        sel_configs = list(dict.fromkeys(p["config"] for p in sel))
         fig, axes = plt.subplots(len(workloads), len(CRITERIA), squeeze=False,
-                                 figsize=(6 * len(CRITERIA), 3.6 * len(workloads)))
+                                 figsize=(6.4 * len(CRITERIA), 3.4 * len(workloads) + 2.2),
+                                 layout="constrained")
         for i, workload in enumerate(workloads):
             for j, c in enumerate(CRITERIA):
                 ax = axes[i][j]
-                for config in configs:
-                    for (ttft_s, gap_ms), style in zip(args.curve_slo or DEFAULT_CURVE_SLOS,
-                                                       CURVE_STYLES, strict=False):
+                for config in sel_configs:
+                    for (ttft_s, gap_ms), (ls, marker) in slos:
                         curve = sorted(
                             (float(p["request_rate"]), float(p[f"attainment_{c}"])) for p in sel
                             if p["workload"] == workload and p["config"] == config
                             and math.isclose(float(p["ttft_slo_ms"]), 1000 * ttft_s)
                             and math.isclose(float(p["gap_slo_ms"]), gap_ms))
                         if curve:
-                            ax.plot(*zip(*curve, strict=True), style, marker="o", ms=3,
-                                    color=color[config],
-                                    label=f"{config}, TTFT <= {ttft_s:g} s, <= {gap_ms:g} ms")
-                ax.axhline(TARGET, color="grey", lw=0.8)
+                            ax.plot(*zip(*curve, strict=True), linestyle=ls, marker=marker,
+                                    ms=4.5, lw=1.4, color=color[config], alpha=0.9)
+                ax.axhline(TARGET, color="black", lw=0.8, ls=(0, (1, 2)))
                 ax.set_xscale("log")
                 ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
                 ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
                 ax.xaxis.set_minor_formatter(NullFormatter())
-                ax.set(xlabel="offered request rate (req/s)", ylabel="attainment",
-                       ylim=(-0.03, 1.03), title=f"{workload}, {c.replace('_', ' ')}")
+                ax.yaxis.set_major_formatter(PercentFormatter(1.0))
+                ax.set(xlabel="offered request rate (req/s, log scale)",
+                       ylabel="requests meeting the SLO", ylim=(-0.03, 1.03),
+                       title=f"{workload}: TTFT + {CRITERION_LABELS[c]}")
                 ax.grid(alpha=0.3)
-                ax.legend(fontsize=6)
-        fig.suptitle(f"{short}: share of requests meeting the SLO")
-        fig.tight_layout()
+        def header(text: str) -> Line2D:
+            return Line2D([], [], color="none", label=text)
+
+        columns = [[header("Colour: configuration"),
+                    *(Line2D([], [], color=color[k], lw=3, label=CONFIG_LABELS.get(k, k))
+                      for k in sel_configs),
+                    Line2D([], [], color="black", lw=0.8, ls=(0, (1, 2)),
+                           label=f"{TARGET:.0%} attainment target")]]
+        columns += [[header(f"Line style and marker: SLO ({CRITERION_LABELS[c]} column)"),
+                     *(Line2D([], [], color="dimgrey", linestyle=ls, marker=marker, ms=5,
+                              lw=1.4, label=f"TTFT \u2264 {ttft_s:g} s and "
+                                            f"{CRITERION_LABELS[c]} \u2264 {gap_ms:g} ms")
+                       for (ttft_s, gap_ms), (ls, marker) in slos)] for c in CRITERIA]
+        rows = max(len(col) for col in columns)
+        handles = [h for col in columns for h in col + [header("")] * (rows - len(col))]
+        fig.legend(handles=handles, loc="outside lower center", ncol=len(columns), fontsize=9)
+        fig.suptitle(f"{short}: share of requests meeting each SLO vs offered request rate")
         path = out / f"attainment_{short}.png"
         fig.savefig(path, dpi=110)
         plt.close(fig)
         written.append(path)
     for path in written:
         print(f"wrote {path}")
+    return 0
+
+
+SWEEP_METRICS = {"p99_ttft_ms": "TTFT p99 in ms (log scale)",
+                 "p99_itl_ms": "ITL p99 in ms (log scale)",
+                 "median_e2el_ms": "end-to-end latency p50 in ms (log scale)"}
+SWEEP_X = "offered request rate (req/s)"
+
+
+def stage_sweeps(model_dir: Path, stage: Path) -> dict[str, str]:
+    """Copy every <config>/sweep/<workload>/rate=<r>/summary.json under ``model_dir`` into
+    ``stage`` for `vllm bench sweep plot`, adding a configuration label and the plotted
+    metrics under readable column names (which become its axis labels). Values are unchanged.
+    Returns the colour of each configuration label."""
+    labels = {}
+    for f in sorted(model_dir.glob("*/sweep/*/rate=*/summary.json")):
+        if f.parent.name == "rate=inf":
+            continue
+        config = f.parents[3].name
+        labels[config] = CONFIG_LABELS.get(config, config)
+        rows = json.loads(f.read_text())
+        for r in rows:
+            r |= {"configuration": labels[config], "model_name": r["model_id"].split("/")[-1],
+                  SWEEP_X: r["request_rate"]}
+            r |= {name: r[key] for key, name in SWEEP_METRICS.items()}
+        dest = stage / config / f.parents[1].name / f.parent.name / "summary.json"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(rows))
+    colors = config_colors(list(labels))
+    return {label: colors[config] for config, label in labels.items()}
+
+
+def cmd_sweep_plot(args: argparse.Namespace) -> int:
+    import tempfile
+
+    if not shutil.which("vllm"):
+        raise SystemExit("needs vLLM: VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh "
+                         "-m pdcluster.bench sweep-plot ...")
+    out = Path(args.out).resolve()
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp)
+        colors = stage_sweeps(Path(args.model_dir), stage / "data")
+        if not colors:
+            raise SystemExit(f"no <config>/sweep/*/rate=*/summary.json under {args.model_dir}")
+        # seaborn takes the curve colours from matplotlib's cycle, in sorted label order
+        cycle = ", ".join(f"'{colors[k].lstrip('#')}'" for k in sorted(colors))
+        (stage / "matplotlibrc").write_text(f"axes.prop_cycle: cycler('color', [{cycle}])\n")
+        for key, name in SWEEP_METRICS.items():
+            subprocess.run(
+                ["vllm", "bench", "sweep", "plot", str(stage / "data"), "--fig-dir", str(out),
+                 "--fig-name", key, "--var-x", SWEEP_X, "--var-y", name,
+                 "--curve-by", "configuration,configuration", "--col-by", "model_name,workload",
+                 "--scale-y", "log", "--no-error-bars", "--fig-height", "4", "--fig-dpi", "120"],
+                check=True, env={**os.environ, "MATPLOTLIBRC": str(stage / "matplotlibrc")})
+            print(f"wrote {out / key}.png")
     return 0
 
 
@@ -1001,6 +1106,12 @@ def main(argv: list[str] | None = None) -> int:
                    help="TTFT seconds,gap ms from the absolute grid, repeatable "
                         "(default: 0.5,25 1,50 5,200)")
     p.set_defaults(func=cmd_goodput_plot)
+
+    p = sub.add_parser("sweep-plot", help="latency vs request rate per workload and "
+                       "configuration, via `vllm bench sweep plot` (needs vLLM)")
+    p.add_argument("model_dir", help="directory with <config>/sweep/<workload>/rate=<r>/")
+    p.add_argument("--out", required=True, help="directory for the PNGs")
+    p.set_defaults(func=cmd_sweep_plot)
 
     p = sub.add_parser("fetch", help="download and verify the workloads' datasets")
     p.add_argument("--workloads", default=str(DEFAULT_WORKLOADS))

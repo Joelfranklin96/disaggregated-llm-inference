@@ -34,7 +34,7 @@ def mock_pd(tmp_path):
     assert launcher.main(["up", str(topo_path), "--run-dir", str(run_dir)]) == 0
     try:
         assert launcher.main(["wait", str(topo_path), "--timeout", "30",
-                              "--interval", "0.2"]) == 0
+                              "--interval", "0.2", "--run-dir", str(run_dir)]) == 0
         urls = {i["role"]: f"http://127.0.0.1:{i['port']}" for i in raw["instances"]}
         urls["router"] = f"http://127.0.0.1:{raw['router']['port']}"
         yield SimpleNamespace(topology=topo_path, urls=urls, run_dir=run_dir)

@@ -146,10 +146,11 @@ pdcluster-kvprobe analyze runs/<SESSION>                      # cost model table
 VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.kv_probe plot runs/<SESSION> \
     --out runs/<SESSION>/kv_probe.png
 pdcluster-bench summarize runs/<SESSION>/Llama-3.1-8B-Instruct  # every point, one table
-scripts/vllm_cpu.sh bench sweep plot runs/<SESSION>/Llama-3.1-8B-Instruct \
-    --var-x request_rate --var-y p99_ttft_ms --curve-by topology,kv_buffer_device \
-    --col-by workload --filter-by 'request_rate<1000' --fig-name p99_ttft_ms
+VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.bench sweep-plot \
+    runs/<SESSION>/Llama-3.1-8B-Instruct --out results/phase3/Llama-3.1-8B-Instruct
 ```
 
-`--filter-by` leaves out the capacity probes (rate=inf). The plot drops rows whose curve key
-is null; aggregated runs record `kv_buffer_device` as `none` for this reason.
+`sweep-plot` runs `vllm bench sweep plot` three times, for p99 TTFT, p99 ITL and median
+end-to-end latency against the offered rate. It reads only the `sweep` points, so the
+capacity probes (rate=inf) are left out. It labels each configuration and gives it a fixed
+colour, so the plots match the goodput plots.

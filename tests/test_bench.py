@@ -243,3 +243,25 @@ def test_dry_run_prints_commands(capsys):
     assert len(lines) == 3  # warmup + 2 points
     assert "--base-url http://127.0.0.1:8000" in lines[1]
     assert "--random-input-len 4096" in lines[1]
+
+
+def test_stage_sweeps_labels_points_and_skips_probes(tmp_path):
+    model_dir = tmp_path / "Llama-3.1-8B-Instruct"
+    row = {"model_id": "meta-llama/Llama-3.1-8B-Instruct", "request_rate": 1.5,
+           "p99_ttft_ms": 120.0, "p99_itl_ms": 9.0, "median_e2el_ms": 900.0}
+    for rel in ("agg/sweep/sharegpt/rate=1.5", "pd_new/sweep/sharegpt/rate=1.5",
+                "agg/sweep/sharegpt/rate=inf", "agg/repeat_1/sharegpt/rate=1.5",
+                "agg/probe/sharegpt/rate=1.5"):
+        (model_dir / rel).mkdir(parents=True)
+        (model_dir / rel / "summary.json").write_text(json.dumps([row]))
+    colors = bench.stage_sweeps(model_dir, tmp_path / "stage")
+    assert colors == {bench.CONFIG_LABELS["agg"]: bench.CONFIG_COLORS["agg"],
+                      "pd_new": bench.EXTRA_COLORS[0]}
+    staged = sorted((tmp_path / "stage").rglob("summary.json"))
+    assert len(staged) == 2
+    (agg,) = json.loads((tmp_path / "stage/agg/sharegpt/rate=1.5/summary.json").read_text())
+    assert agg["configuration"] == bench.CONFIG_LABELS["agg"]
+    assert agg["model_name"] == "Llama-3.1-8B-Instruct"
+    assert agg[bench.SWEEP_X] == 1.5
+    assert {agg[name] for name in bench.SWEEP_METRICS.values()} == {120.0, 9.0, 900.0}
+    assert agg["p99_ttft_ms"] == 120.0

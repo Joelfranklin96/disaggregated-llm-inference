@@ -1,0 +1,25 @@
+{
+  "name": "T2",
+  "expect": "^cuda_ipc/",
+  "logs": [
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/transport/T2/engines/decode-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/transport/T2/engines/prefill-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/transport/T2/engines/router.log"
+  ],
+  "read_paths": [],
+  "transports": [],
+  "path_ok": false,
+  "software_emulation": false,
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "topology": "2gpu-1p1d-t2-ucx-all",
+  "kv_buffer_device": "cuda",
+  "rows_ok": 40,
+  "rows_total": 40,
+  "kv_bytes_per_token": 32768.0,
+  "expected_bytes_per_token": 32768.0,
+  "bytes_ok": true,
+  "bandwidth_mb_per_s": 685.3352473039262,
+  "latency_ms": 0.4328388435764774,
+  "r2": 0.9986031059896157,
+  "verified": false
+}

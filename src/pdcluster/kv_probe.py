@@ -58,6 +58,11 @@ HISTOGRAM_FIELDS = {
 }
 FINISHED = "vllm:e2e_request_latency_seconds"
 TRANSFERRED = "vllm:nixl_xfer_time_seconds"
+BUFFER_LABELS = {"cuda": "KV via GPU memory", "cpu": "KV via host memory"}
+# One hue per KV path, as in the goodput plots (orange: GPU memory, green: host memory),
+# darker for the first model plotted
+BUFFER_COLORS = {"cuda": ("#c05a1c", "#f0a868"), "cpu": ("#2f7d3a", "#8cc68f")}
+SERIES_MARKERS = ["o", "s", "^", "D", "v", "P"]
 
 
 def _hist(delta: metrics.Snapshot, name: str, field: str) -> float | None:
@@ -351,24 +356,45 @@ def cmd_plot(args: argparse.Namespace) -> int:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
 
     models = [analyze(json.loads(f.read_text())) for f in find_reports(args.paths)]
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
-    for m in models:
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.2), layout="constrained")
+    shades: dict[str, list[str]] = {k: list(v) for k, v in BUFFER_COLORS.items()}
+    tab10 = iter(plt.get_cmap("tab10").colors * len(models))
+    series = []
+    for k, m in enumerate(models):
         t = m["per_length"]
-        label = f"{m['model'].split('/')[-1]}, {m['kv_buffer_device']} buffer"
-        if args.by_topology:
-            label += f", {m['topology']}"
+        buffer = m["kv_buffer_device"]
+        label = m["model"].split("/")[-1]
+        if args.by_topology or not shades.get(buffer):
+            color = next(tab10)
+        else:
+            color = shades[buffer].pop(0)
+        label += (f", {m['topology']}" if args.by_topology
+                  else f", {BUFFER_LABELS.get(buffer, buffer)}")
+        marker = SERIES_MARKERS[k % len(SERIES_MARKERS)]
+        style = {"color": color, "marker": marker, "ms": 5, "alpha": 0.85}
         n = [r["prompt_tokens"] for r in t]
-        axes[0].plot(n, [r["xfer_ms"] for r in t], "o-", label=f"transfer, {label}")
-        axes[0].plot(n, [r["prefill_ms"] for r in t], "x--", label=f"prefill, {label}")
-        axes[1].plot(n, [r["added_ttft_ms"] for r in t], "o-", label=label)
-    axes[0].set(xlabel="prompt tokens", ylabel="ms", title="KV transfer vs prefill time")
-    axes[1].set(xlabel="prompt tokens", ylabel="ms", title="TTFT added by disaggregation")
+        axes[0].plot(n, [r["xfer_ms"] for r in t], "-", **style)
+        axes[0].plot(n, [r["prefill_ms"] for r in t], "--", **style)
+        axes[1].plot(n, [r["added_ttft_ms"] for r in t], "-", **style)
+        series.append(Line2D([], [], lw=2, label=label, **style))
+    axes[0].set(xlabel="prompt length (tokens)", ylabel="time (ms, median per length)",
+                title="KV transfer time vs prefill time (one request at a time)")
+    axes[1].set(xlabel="prompt length (tokens)", ylabel="added TTFT (ms, median per length)",
+                title="TTFT added by disaggregation (P/D TTFT − aggregated TTFT)")
+    axes[1].axhline(0, color="grey", lw=0.8)
     for ax in axes:
         ax.grid(alpha=0.3)
-        ax.legend(fontsize=7)
-    fig.tight_layout()
+    axes[0].legend(handles=[
+        Line2D([], [], color="black", ls="-", label="solid: KV transfer, prefill → decode"),
+        Line2D([], [], color="black", ls="--", label="dashed: prefill, the compute it saves"),
+    ], loc="upper left", fontsize=8)
+    fig.legend(handles=series, loc="outside lower center", ncol=min(len(series), 3), fontsize=8,
+               title="colour and marker: model and " + (
+                   "transport variant (topology file)" if args.by_topology
+                   else "where the KV cache is staged for transfer"))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=120)

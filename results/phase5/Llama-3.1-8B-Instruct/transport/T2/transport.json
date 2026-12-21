@@ -1,0 +1,35 @@
+{
+  "name": "T2",
+  "expect": "^cuda_ipc/",
+  "logs": [
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.1-8B-Instruct/transport/T2/engines/decode-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.1-8B-Instruct/transport/T2/engines/prefill-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.1-8B-Instruct/transport/T2/engines/router.log"
+  ],
+  "read_paths": [
+    {
+      "op": "remote memory read by ucp_get*(multi) into cuda/GPU0 from cuda",
+      "range": "0..inf",
+      "desc": "software emulation",
+      "config": "tcp/eth0",
+      "tables": 2
+    }
+  ],
+  "transports": [
+    "tcp/eth0"
+  ],
+  "path_ok": false,
+  "software_emulation": true,
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "topology": "2gpu-1p1d-t2-ucx-all",
+  "kv_buffer_device": "cuda",
+  "rows_ok": 40,
+  "rows_total": 40,
+  "kv_bytes_per_token": 131072.0,
+  "expected_bytes_per_token": 131072.0,
+  "bytes_ok": true,
+  "bandwidth_mb_per_s": 690.5830695124996,
+  "latency_ms": 1.6117364120237787,
+  "r2": 0.9994566026695539,
+  "verified": false
+}

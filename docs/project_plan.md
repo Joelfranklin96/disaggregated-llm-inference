@@ -6,9 +6,10 @@ goal, the rules, what has been done and measured, what was decided and why, and 
 each remaining phase does.
 
 **Last updated:** 2026-12-21. The revised seven-phase plan was approved by the project owner on
-2026-12-19. Phase 4 is complete and committed (`docs/phase4_goodput.md`). Phase 5 is prepared
-and rehearsed locally (`docs/phase5_runbook.md`). **Next action: the owner reviews and commits
-the Phase 5 preparation, then approves (or not) the paid session after its dry run.**
+2026-12-19. Phases 1-5 are complete. The Phase 5 GPU session ran on 2026-12-21 ($5.09), and
+its results, analysed locally, are in `docs/phase5_results.md`. **Next action: the owner
+reviews and commits the Phase 5 results and the fixes from its lessons, then decides whether
+to start the Phase 6 preparation (local, $0).**
 
 ## 1. Goal
 
@@ -27,7 +28,7 @@ trade-off under latency SLOs, and close the open output-equivalence question.
 
 **Budget and paid resources**
 - **Strict total budget: $100** for everything (GPU rental, storage, networking). Spent so far:
-  **$4.18**. `pdcluster-costs` enforces the $100 limit and warns at the $25 contingency.
+  **$9.27**. `pdcluster-costs` enforces the $100 limit and warns at the $25 contingency.
 - **Never provision any paid resource without the owner's explicit approval.** Always show a
   dry run first (`pdcluster-runpod create ...` without `--yes`) and wait for approval before
   `--yes`. Flag any spend above the estimates below before renting.
@@ -105,17 +106,19 @@ the 8B leaves only 3.5-4.4 GiB of KV cache per 24 GB GPU (27-31k tokens).
 | 2. Benchmark harness (local) | complete | $0 | `docs/benchmarking.md` |
 | 3. Disaggregation and KV transfer cost | complete (2026-12-18) | $3.19 | `docs/phase3_results.md`, `results/phase3/`, `docs/phase3_runbook.md` |
 | 4. Goodput under SLOs (local) | complete (2026-12-19) | $0 | `docs/phase4_goodput.md`, `results/phase4/` |
-| 5. Intra-node transport, equivalence, repeatability | prepared and rehearsed locally; paid session awaiting approval | ~$5.30 | `docs/phase5_runbook.md`, `scripts/phase5_session.sh` |
+| 5. Intra-node transport, equivalence, repeatability | complete (2026-12-21) | $5.09 | `docs/phase5_results.md`, `results/phase5/`, `docs/phase5_runbook.md` |
 | 6. 1P3D vs aggregated DP4, decode-heavy | planned | ~$6-7.50 | - |
 | 7. Final report | planned | $0 | - |
 
-**Repository state at the time of writing:** Phases 1-4 are committed (last commit `16b1358`,
-Phase 4). The Phase 5 preparation (tools, topologies, session script, runbook) is not yet
-committed; the owner has been given the commit commands. Check `git status` before starting
-new work.
+**Repository state at the time of writing:** Phases 1-4 and the Phase 5 preparation are
+committed (`2df0b30`). The Phase 5 results (`docs/phase5_results.md`, `results/phase5/`) and
+the fixes from its lessons (launcher fail-fast, line-buffered engine logs, CPU in the
+preflight) are not yet committed; the owner has been given the commit commands. Check
+`git status` before starting new work.
 
-**Owner actions outstanding:** reconcile the Phase 3 ledger row ($3.19, pod `hmf6giwn7m5aqn`)
-with the RunPod billing page. The AWS GPU quota request from the old plan is no longer needed.
+**Owner actions outstanding:** reconcile the Phase 3 ($3.19, pod `hmf6giwn7m5aqn`) and Phase 5
+($5.09, pod `8nwu7gr9eunyzg`) ledger rows with the RunPod billing page. The AWS GPU quota
+request from the old plan is no longer needed.
 
 ### Phase 3 findings that shape the remaining plan
 
@@ -145,6 +148,28 @@ on the same GPUs; workloads `sharegpt`, `prefill_heavy` (4,096 in / 64 out), `de
    **Unconfirmed.**
 6. **Methodology gaps:** one 60 s run per point (no variance estimate); the 64-request
    capacity probe did not saturate aggregated engines on short-output workloads.
+
+### Phase 5 findings that shape Phase 6
+
+Full details: `docs/phase5_results.md`.
+
+1. **Transport:** without GPU peer-to-peer access, UCX used TCP even with every transport
+   allowed. Shared memory (`sm,cuda_copy`) cannot start under NIXL, because UCX finds no
+   transport for active messages. **T0 (TCP over `eth0`) is the Phase 6 transport.**
+2. **The TCP speed depends on the pod:** 689-700 MB/s against Phase 3's 396-400 MB/s, with the
+   same GPUs and software. GPU-bound results reproduced (8B aggregated within 1-7%).
+   Hypothesis: UCX's CPU-emulated reads ran faster on this host's CPU (Ryzen 9 7950X).
+3. **Transport vs allocation, answered:** a 1.74x faster link improved P/D `prefill_heavy`
+   capacity (+54% 8B, +75% 1B, as the Phase 4 model predicts) and TTFT, and lifted P/D's
+   goodput wins from 20 to 37 of 540 cells, all on worst gap. It won no TPOT cell, and
+   decode-bound capacity stayed below aggregated.
+4. **The 8B P/D decode KV cache varied between launches** (28,352 tokens on cold-compile
+   launches, 32,896 on warm ones; aggregated fixed at 27,136). It explains most of the +21%
+   decode-heavy P/D capacity. Past it, vLLM preempts requests and P/D's gaps reach 1.9 s.
+5. **Equivalence and repeatability are closed (owner's decision).** Divergences are
+   batch-dependent numerics: two aggregated engines diverge alike, and batch-invariant mode
+   makes them identical. Within a session, medians vary by under 3% and aggregated tails by
+   up to 11%.
 
 ## 5. Decisions (2026-12-19)
 
@@ -334,6 +359,12 @@ step starts and the last step (a 1B sweep, about 14 min) can overrun it.
 complete with 0 failed requests; equivalence controls C1-C4 produce reports; repeat points
 produce variance estimates.
 
+**Outcome (2026-12-21, $5.09, 161 min):** all sweeps, probes, repeats and equivalence
+controls (C0-C5) completed with 0 failed requests. Transport: T0, T1 and T4 verified for the
+8B; T2 ran over TCP instead of `cuda_ipc`; T3's engines could not start; the 1B tables were
+lost to output buffering (fixed since). T0 was selected. Results and the scored Phase 4
+predictions: `docs/phase5_results.md`.
+
 **Limitations:** same-host `cuda_ipc` or shared memory is not a cross-host network, so a fast
 result here shows what the link costs, not what a multi-node deployment would get; without
 peer-to-peer, `cuda_ipc` may stage through host memory.
@@ -348,8 +379,15 @@ the Phase 4 SLOs?
 - New topologies: `configs/topologies/4gpu_agg_dp4.yaml` (one server, `--data-parallel-size=4`,
   `gpus: "0,1,2,3"`) and `configs/topologies/4gpu_1p3d.yaml` (prefill on GPU0, decode on GPUs
   1-3, distinct ports and NIXL side-channel ports, the existing proxy with 3 decoders).
-- Transport: the fastest one verified in Phase 5 (decode-heavy moves about 32 MiB per request,
-  so transport mainly affects TTFT and the comparison stays about GPU allocation).
+- Transport: the fastest one verified in Phase 5, which is T0, TCP over `eth0` (decode-heavy
+  moves about 32 MiB per request, so transport mainly affects TTFT and the comparison stays
+  about GPU allocation). Because its speed varied between pods, the session starts with one
+  T0 KV probe (8B) to record the link it actually had.
+- Decode KV cache: Phase 5 saw the 8B P/D decode cache vary by 16% between launches with the
+  same settings. 1P3D capacity scales with it, so the Phase 6 preparation checks (locally, in
+  the CPU image) whether vLLM 0.35 can fix the KV cache size explicitly, and if so uses the
+  same value for every 8B engine of both topologies. Otherwise `engine_info.txt` records
+  each engine's size, and the comparison reports it.
 - Model: 8B (the KV-memory-limited case). Workloads: `decode_heavy` primary, `sharegpt`
   secondary if the time budget allows.
 - Capacity probe with about 256 requests (`PROBE_PROMPTS=256`), because Phase 3's 64-request
@@ -392,13 +430,12 @@ prefill GPU is mostly idle on decode-heavy traffic, which is the cost being meas
 
 | Item | Expected | Maximum |
 | --- | --- | --- |
-| Spent: Phase 1 ($0.99) + Phase 3 ($3.19) | $4.18 | $4.18 |
+| Spent: Phase 1 ($0.99) + Phase 3 ($3.19) + Phase 5 ($5.09) | $9.27 | $9.27 |
 | Phase 4 (local) | $0 | $0 |
-| Phase 5 (2x RTX 4090) | about $5.30 | $6.25 |
 | Phase 6 (4x RTX 4090) | about $6-7.50 | about $9.75 |
 | Phase 7 (local) | $0 | $0 |
 | Contingency: one partial rerun, only with approval | - | about $6 |
-| **Total** | **about $16-17** | **about $26** |
+| **Total** | **about $15-17** | **about $25** |
 
 Ending well under $100 is intended. Any spend not in this table needs a separate approval.
 
@@ -440,11 +477,13 @@ scan it for secrets, write `docs/phaseN_results.md`, and give the owner commit c
 | `docs/phase1_runbook.md`, `docs/phase1_results.md` | Phase 1 session and results |
 | `docs/benchmarking.md` | Benchmark methodology and output files (Phase 2) |
 | `docs/phase3_runbook.md`, `docs/phase3_results.md` | Phase 3 session and results |
+| `docs/phase4_goodput.md` | Phase 4 goodput method, SLO maps and predictions for Phases 5-6 |
+| `docs/phase5_runbook.md`, `docs/phase5_results.md` | Phase 5 session and results, with the Phase 4 predictions scored |
 | `configs/versions.env` | Pinned image digest, versions, models |
 | `configs/topologies/*.yaml` | `2gpu_1p1d`, `2gpu_agg_dp2`, `mock_1p1d`, `mock_agg` |
 | `configs/workloads.yaml` | `sharegpt`, `prefill_heavy`, `decode_heavy` |
 | `src/pdcluster/` | `topology`, `launcher`, `bench`, `kv_probe`, `pd_smoke`, `metrics`, `mock_engine`, `costs`, `runpod`, `protocol` |
 | `scripts/` | `phase1_session.sh`, `phase3_session.sh`, `remote.sh`, `vllm_cpu.sh`, `preflight.sh`, `nixl_tcp_check.sh`, `dashboards.sh`, `auto_shutdown.sh` |
-| `results/phase1/`, `results/phase3/` | Committed evidence; `results/phase3/scripts/itl_stalls.py` computes stall counts |
+| `results/phase1/`, `results/phase3/`, `results/phase4/`, `results/phase5/` | Committed evidence; `results/phase3/scripts/itl_stalls.py` computes stall counts, `results/phase5/scripts/` the Phase 3 vs 5 comparisons |
 | `runs/` | Git-ignored raw session data, e.g. `runs/phase3-20261218T232403Z/` and its `.tar.gz` |
 | `costs/ledger.csv` | Every paid session with rate, hours and cost |

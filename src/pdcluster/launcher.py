@@ -3,7 +3,7 @@
 Usage (run on each node, inside the pinned vLLM container on GPU hosts):
     pdcluster-launch render configs/topologies/2gpu_1p1d.yaml
     pdcluster-launch up     configs/topologies/2gpu_1p1d.yaml --node gpu0 --run-dir runs/smoke
-    pdcluster-launch wait   configs/topologies/2gpu_1p1d.yaml --timeout 900
+    pdcluster-launch wait   configs/topologies/2gpu_1p1d.yaml --timeout 900 --run-dir runs/smoke
     pdcluster-launch down   --run-dir runs/smoke
 """
 
@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -97,6 +98,10 @@ def cmd_up(args: argparse.Namespace) -> int:
             raise SystemExit(f"instances already running from {pids_path}: {running}")
 
     def start(name: str, argv: list[str], env: dict[str, str]) -> int:
+        # C libraries (UCX's protocol tables) block-buffer stdout into the log file, and the
+        # last block is lost when the engine stops; line buffering keeps them complete.
+        if shutil.which("stdbuf"):
+            argv = ["stdbuf", "-oL", "-eL", *argv]
         log = open(run_dir / f"{name}.log", "ab")
         (run_dir / f"{name}.cmd").write_text(
             " ".join(f"{k}={shlex.quote(v)}" for k, v in sorted(env.items()))
@@ -126,10 +131,18 @@ def cmd_up(args: argparse.Namespace) -> int:
 def cmd_wait(args: argparse.Namespace) -> int:
     topo = _load(args)
     pending = topo.health_urls()
+    pids: dict[str, int] = {}
+    if args.run_dir:
+        pids = json.loads((Path(args.run_dir) / PIDS_FILE).read_text())
     start = time.monotonic()
     deadline = start + args.timeout
     with httpx.Client(timeout=5.0) as client:
         while pending and time.monotonic() < deadline:
+            dead = sorted(n for n, p in pids.items() if not _alive(p))
+            if dead:
+                print(f"exited before ready after {time.monotonic() - start:.0f}s: {dead}",
+                      file=sys.stderr)
+                return 1
             for name, url in list(pending.items()):
                 try:
                     if client.get(url).status_code == 200:
@@ -192,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
     topo_args(p)
     p.add_argument("--timeout", type=float, default=900)
     p.add_argument("--interval", type=float, default=2)
+    p.add_argument("--run-dir", help="also fail as soon as a process `up` started there exits")
     p.set_defaults(func=cmd_wait)
 
     p = sub.add_parser("down", help="stop instances started by `up`")

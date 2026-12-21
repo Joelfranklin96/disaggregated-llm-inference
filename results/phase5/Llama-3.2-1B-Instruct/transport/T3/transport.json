@@ -1,0 +1,25 @@
+{
+  "name": "T3",
+  "expect": "^(posix|sysv|cma|knem|xpmem)/",
+  "logs": [
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/transport/T3/engines/decode-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/transport/T3/engines/prefill-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/transport/T3/engines/router.log"
+  ],
+  "read_paths": [],
+  "transports": [],
+  "path_ok": false,
+  "software_emulation": false,
+  "model": null,
+  "topology": null,
+  "kv_buffer_device": null,
+  "rows_ok": null,
+  "rows_total": null,
+  "kv_bytes_per_token": null,
+  "expected_bytes_per_token": 32768.0,
+  "bytes_ok": null,
+  "bandwidth_mb_per_s": null,
+  "latency_ms": null,
+  "r2": null,
+  "verified": false
+}

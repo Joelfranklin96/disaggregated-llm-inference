@@ -1,0 +1,68 @@
+scored 46 points (skipped 0 rate=inf capacity probes)
+
+## meta-llama/Llama-3.1-8B-Instruct: highest rate with >= 90% of requests meeting the SLO
+decode_heavy   absolute tpot       undetermined 16, agg 4  (of 20 SLOs)
+decode_heavy   absolute worst_gap  agg 15, pd_T0 5  (of 20 SLOs)
+    pd_T0 wins at TTFT <= 250 ms, worst_gap <= 25 ms: agg <0.508, pd_T0 1.39
+    pd_T0 wins at TTFT <= 500 ms, worst_gap <= 25 ms: agg <0.508, pd_T0 1.39
+    pd_T0 wins at TTFT <= 1000 ms, worst_gap <= 25 ms: agg <0.508, pd_T0 1.39
+    pd_T0 wins at TTFT <= 2000 ms, worst_gap <= 25 ms: agg <0.508, pd_T0 1.39
+    pd_T0 wins at TTFT <= 5000 ms, worst_gap <= 25 ms: agg <0.508, pd_T0 1.39
+decode_heavy   scaled   tpot       agg 20, undetermined 5  (of 25 SLOs)
+decode_heavy   scaled   worst_gap  agg 15, pd_T0 6, none 4  (of 25 SLOs)
+    pd_T0 wins at TTFT <= 195.6 ms, worst_gap <= 26.05 ms: agg <0.508, pd_T0 1.38
+    pd_T0 wins at TTFT <= 195.6 ms, worst_gap <= 34.74 ms: agg <0.508, pd_T0 1.38
+    pd_T0 wins at TTFT <= 325.9 ms, worst_gap <= 26.05 ms: agg <0.508, pd_T0 1.39
+    pd_T0 wins at TTFT <= 325.9 ms, worst_gap <= 34.74 ms: agg <0.508, pd_T0 1.39
+    pd_T0 wins at TTFT <= 651.8 ms, worst_gap <= 26.05 ms: agg <0.508, pd_T0 1.39
+    pd_T0 wins at TTFT <= 651.8 ms, worst_gap <= 34.74 ms: agg <0.508, pd_T0 1.39
+prefill_heavy  absolute tpot       agg 16, none 4  (of 20 SLOs)
+prefill_heavy  absolute worst_gap  none 16, pd_T0 4  (of 20 SLOs)
+    pd_T0 wins at TTFT <= 5000 ms, worst_gap <= 25 ms: agg <0.796, pd_T0 0.893
+    pd_T0 wins at TTFT <= 5000 ms, worst_gap <= 50 ms: agg <0.796, pd_T0 0.893
+    pd_T0 wins at TTFT <= 5000 ms, worst_gap <= 100 ms: agg <0.796, pd_T0 0.893
+    pd_T0 wins at TTFT <= 5000 ms, worst_gap <= 200 ms: agg <0.796, pd_T0 0.893
+prefill_heavy  scaled   tpot       agg 25  (of 25 SLOs)
+prefill_heavy  scaled   worst_gap  none 20, pd_T0 5  (of 25 SLOs)
+    pd_T0 wins at TTFT <= 4216 ms, worst_gap <= 26.01 ms: agg <0.796, pd_T0 0.849
+    pd_T0 wins at TTFT <= 4216 ms, worst_gap <= 34.68 ms: agg <0.796, pd_T0 0.849
+    pd_T0 wins at TTFT <= 4216 ms, worst_gap <= 52.02 ms: agg <0.796, pd_T0 0.849
+    pd_T0 wins at TTFT <= 4216 ms, worst_gap <= 86.7 ms: agg <0.796, pd_T0 0.849
+    pd_T0 wins at TTFT <= 4216 ms, worst_gap <= 173.4 ms: agg <0.796, pd_T0 0.849
+sharegpt       absolute tpot       undetermined 16, agg 4  (of 20 SLOs)
+sharegpt       absolute worst_gap  pd_T0 8, undetermined 8, none 2, agg 2  (of 20 SLOs)
+    pd_T0 wins at TTFT <= 500 ms, worst_gap <= 25 ms: agg <1.11, pd_T0 >=4.42
+    pd_T0 wins at TTFT <= 500 ms, worst_gap <= 50 ms: agg <1.11, pd_T0 >=4.42
+    pd_T0 wins at TTFT <= 1000 ms, worst_gap <= 25 ms: agg <1.11, pd_T0 >=4.42
+    pd_T0 wins at TTFT <= 1000 ms, worst_gap <= 50 ms: agg <1.11, pd_T0 >=4.42
+    pd_T0 wins at TTFT <= 2000 ms, worst_gap <= 25 ms: agg <1.11, pd_T0 >=4.42
+    pd_T0 wins at TTFT <= 2000 ms, worst_gap <= 50 ms: agg <1.11, pd_T0 >=4.42
+    pd_T0 wins at TTFT <= 5000 ms, worst_gap <= 25 ms: agg <1.11, pd_T0 >=4.42
+    pd_T0 wins at TTFT <= 5000 ms, worst_gap <= 50 ms: agg <1.11, pd_T0 >=4.42
+sharegpt       scaled   tpot       none 10, agg 10, undetermined 5  (of 25 SLOs)
+sharegpt       scaled   worst_gap  none 16, agg 4, pd_T0 3, undetermined 2  (of 25 SLOs)
+    pd_T0 wins at TTFT <= 490 ms, worst_gap <= 25.31 ms: agg <1.11, pd_T0 >=4.42
+    pd_T0 wins at TTFT <= 490 ms, worst_gap <= 33.75 ms: agg <1.11, pd_T0 >=4.42
+    pd_T0 wins at TTFT <= 490 ms, worst_gap <= 50.62 ms: agg <1.11, pd_T0 >=4.42
+
+## meta-llama/Llama-3.2-1B-Instruct: highest rate with >= 90% of requests meeting the SLO
+decode_heavy   absolute tpot       undetermined 20  (of 20 SLOs)
+decode_heavy   absolute worst_gap  undetermined 20  (of 20 SLOs)
+decode_heavy   scaled   tpot       agg 17, undetermined 8  (of 25 SLOs)
+decode_heavy   scaled   worst_gap  agg 12, none 5, pd_T0 4, undetermined 4  (of 25 SLOs)
+    pd_T0 wins at TTFT <= 74.48 ms, worst_gap <= 7.085 ms: agg 3.7, pd_T0 4.34
+    pd_T0 wins at TTFT <= 74.48 ms, worst_gap <= 10.63 ms: agg 8.32, pd_T0 9.12
+    pd_T0 wins at TTFT <= 149 ms, worst_gap <= 7.085 ms: agg 3.7, pd_T0 4.34
+    pd_T0 wins at TTFT <= 149 ms, worst_gap <= 10.63 ms: agg 8.32, pd_T0 9.17
+prefill_heavy  absolute tpot       agg 20  (of 20 SLOs)
+prefill_heavy  absolute worst_gap  agg 15, undetermined 3, none 2  (of 20 SLOs)
+prefill_heavy  scaled   tpot       agg 20, none 5  (of 25 SLOs)
+prefill_heavy  scaled   worst_gap  none 20, agg 5  (of 25 SLOs)
+sharegpt       absolute tpot       undetermined 20  (of 20 SLOs)
+sharegpt       absolute worst_gap  undetermined 20  (of 20 SLOs)
+sharegpt       scaled   tpot       agg 15, none 5, undetermined 5  (of 25 SLOs)
+sharegpt       scaled   worst_gap  none 15, agg 6, pd_T0 2, undetermined 2  (of 25 SLOs)
+    pd_T0 wins at TTFT <= 115.7 ms, worst_gap <= 6.694 ms: agg <5.75, pd_T0 17.3
+    pd_T0 wins at TTFT <= 115.7 ms, worst_gap <= 10.04 ms: agg <5.75, pd_T0 >=17.3
+
+wrote results/phase5/goodput/goodput.csv (2070 rows) and results/phase5/goodput/max_rate.csv (540 rows)

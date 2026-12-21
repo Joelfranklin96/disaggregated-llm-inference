@@ -10,8 +10,10 @@ Goal (from [project_plan.md](project_plan.md), Phase 5): on one pod with two RTX
 - test why greedy P/D outputs diverge from the aggregated reference (controls C0-C5);
 - measure within-session variance at four key points.
 
-Status: **prepared, not run.** Renting the pod requires the owner's explicit approval after
-the dry run below.
+Status: **run on 2026-12-21** (session `phase5-20261221T074435Z`, 161 min, $5.09). Results:
+[`phase5_results.md`](phase5_results.md). Since then, a dead engine fails the start step
+within seconds instead of after `--timeout 1200`, and engine logs are line-buffered so the
+UCX tables are complete. A rerun would need a new approval.
 
 Everything is scripted in `scripts/phase5_session.sh` (shared helpers in
 `scripts/lib/session.sh`, also used by the Phase 3 script). It runs unattended for about
@@ -159,7 +161,8 @@ Then check that the RunPod **Pods** page is empty.
 
 **Time and cost.** Expected: 25 min bring-up + about 2.4 h session + pull, about 3 billed
 hours at $1.78/hr = **about $5.30**. `--hours 3.5` is RunPod's hard stop: at most $6.23 at
-$1.78/hr ($6.48 at the $1.85 rate cap). Budget so far: $4.18 of $100.
+$1.78/hr ($6.48 at the $1.85 rate cap). Budget before the session: $4.18 of $100 (actual:
+2.86 h, $5.09).
 
 **Built-in time budget.** Remaining steps are skipped once 165 minutes have passed
 (`SESSION_BUDGET_MIN`; the plan says "about 180"). The budget is checked when a step starts,
@@ -197,6 +200,8 @@ pdcluster-kvprobe analyze $S                                   # all variants
 for m in Llama-3.1-8B-Instruct Llama-3.2-1B-Instruct; do     # one plot per model
     VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.kv_probe plot $S/$m/transport \
         --by-topology --out $S/kv_probe_variants_$m.png
+    VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.bench sweep-plot $S/$m \
+        --out $S/$m                                           # latency vs rate, agg and pd_T0
 done
 pdcluster-bench goodput $S/*/agg/sweep $S/*/pd_*/sweep --out $S/goodput
 VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.bench goodput-plot $S/goodput

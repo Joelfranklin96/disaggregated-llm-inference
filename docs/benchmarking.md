@@ -68,6 +68,15 @@ scripts/vllm_cpu.sh bench sweep plot runs/bench/SWEEP \
     --var-x request_throughput --var-y p99_ttft_ms --curve-by mode --col-by workload
 ```
 
+For a session's `<model>/<config>/sweep` directories, `pdcluster-bench sweep-plot` runs the
+same tool for p99 TTFT, p99 ITL and median end-to-end latency. It labels each configuration
+and gives it the fixed colour that the goodput plots use, and it puts units on the axes:
+
+```bash
+VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.bench sweep-plot \
+    runs/SESSION/Llama-3.1-8B-Instruct --out results/phaseN/Llama-3.1-8B-Instruct
+```
+
 ## Which numbers come from where
 
 - **Client side (`vllm bench serve`):** TTFT, TPOT, ITL, E2EL percentiles and throughput.

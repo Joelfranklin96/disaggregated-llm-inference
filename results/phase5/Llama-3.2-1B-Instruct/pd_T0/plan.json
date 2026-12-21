@@ -1,0 +1,67 @@
+{
+  "probe": "results/phase3/Llama-3.2-1B-Instruct/agg/plan.json",
+  "capacity": {
+    "decode_heavy": 14.195301979729432,
+    "prefill_heavy": 22.411183219140312,
+    "sharegpt": 23.005545635794725
+  },
+  "limit": "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/pd_T0/probe",
+  "limit_capacity": {
+    "decode_heavy": 10.223876137664664,
+    "prefill_heavy": 4.712704189412422,
+    "sharegpt": 17.12766424402754
+  },
+  "seconds_per_point": 60.0,
+  "workloads": {
+    "decode_heavy": [
+      {
+        "rate": 3.55,
+        "num_prompts": 213
+      },
+      {
+        "rate": 7.1,
+        "num_prompts": 426
+      },
+      {
+        "rate": 10.2,
+        "num_prompts": 600
+      },
+      {
+        "rate": 10.6,
+        "num_prompts": 600
+      }
+    ],
+    "prefill_heavy": [
+      {
+        "rate": 2.36,
+        "num_prompts": 142
+      },
+      {
+        "rate": 4.71,
+        "num_prompts": 283
+      },
+      {
+        "rate": 5.6,
+        "num_prompts": 336
+      }
+    ],
+    "sharegpt": [
+      {
+        "rate": 5.75,
+        "num_prompts": 345
+      },
+      {
+        "rate": 11.5,
+        "num_prompts": 600
+      },
+      {
+        "rate": 17.1,
+        "num_prompts": 600
+      },
+      {
+        "rate": 17.3,
+        "num_prompts": 600
+      }
+    ]
+  }
+}

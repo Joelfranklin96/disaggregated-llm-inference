@@ -1,0 +1,25 @@
+{
+  "name": "T1",
+  "expect": "^tcp/lo$",
+  "logs": [
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/transport/T1/engines/decode-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/transport/T1/engines/prefill-0.log",
+    "/root/pdcluster/runs/phase5-20261221T074435Z/Llama-3.2-1B-Instruct/transport/T1/engines/router.log"
+  ],
+  "read_paths": [],
+  "transports": [],
+  "path_ok": false,
+  "software_emulation": false,
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "topology": "2gpu-1p1d-t1-loopback",
+  "kv_buffer_device": "cuda",
+  "rows_ok": 40,
+  "rows_total": 40,
+  "kv_bytes_per_token": 32768.0,
+  "expected_bytes_per_token": 32768.0,
+  "bytes_ok": true,
+  "bandwidth_mb_per_s": 650.2290008444456,
+  "latency_ms": -1.3224071797817427,
+  "r2": 0.9989682202044258,
+  "verified": false
+}

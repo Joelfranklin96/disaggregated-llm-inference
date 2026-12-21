@@ -26,12 +26,17 @@ tested locally against a mock engine; GPU time is rented only for short, scripte
   decode-heavy ≤ 25 ms at low load); aggregated wins or ties on every per-token-mean (TPOT)
   SLO. Predictions for Phases 5 and 6 are written down. See
   [docs/phase4_goodput.md](docs/phase4_goodput.md).
-- Phase 5 (intra-node transport, equivalence controls, repeatability) prepared and rehearsed
-  locally against the mock engines; the GPU session has not run yet. See
-  [docs/phase5_runbook.md](docs/phase5_runbook.md).
+- Phase 5 (intra-node transport, equivalence controls, repeatability) complete. Measured on
+  hardware on 2026-12-21 (2x RTX 4090). Without GPU peer-to-peer, UCX uses TCP whatever it
+  is allowed, so TCP stays the transport. On this pod the same TCP path ran at about
+  690 MB/s, 74% faster than in Phase 3, apparently because of the host CPU. At that speed
+  P/D's `prefill_heavy` capacity and TTFT improved in proportion, and its goodput wins grew
+  from 20 to 37 of 540 SLO cells, all on worst gap. It still wins no TPOT cell and still
+  loses raw throughput. Output divergences are batch-dependent numerics: two aggregated
+  engines diverge alike, and batch-invariant mode makes them identical. See
+  [docs/phase5_results.md](docs/phase5_results.md).
 
-Remaining work (Phases 5-7: faster intra-node KV transfer, 1P3D vs aggregated on 4 GPUs,
-output equivalence, final report), decisions and budget:
+Remaining work (Phases 6-7: 1P3D vs aggregated on 4 GPUs, final report), decisions and budget:
 [docs/project_plan.md](docs/project_plan.md).
 
 ## How the pieces fit
@@ -50,7 +55,7 @@ flowchart LR
 | `configs/versions.env` | Pinned GPU stack: vLLM image digest, expected vLLM/NIXL/UCX/CUDA versions, driver floor, models. |
 | `configs/topologies/*.yaml` | Declarative description of nodes and engine instances (role, GPUs, ports, NIXL side channel). |
 | `src/pdcluster/topology.py` | Validates a topology and turns each instance into its `vllm serve ... --kv-transfer-config` command, and the router into its command. |
-| `src/pdcluster/launcher.py` | `render / up / wait / down` for a topology on one node (engines and router); logs and PIDs go to a run directory. |
+| `src/pdcluster/launcher.py` | `render / up / wait / down` for a topology on one node (engines and router); logs and PIDs go to a run directory. `wait` fails as soon as a started process exits; engines run with line-buffered output so C-library logs (UCX) are complete. |
 | `third_party/vllm/toy_proxy_server.py` | vLLM's reference P/D proxy (round-robin), vendored unmodified at v0.35.0. The router in front of P/D topologies until Phase 4, and the baseline after. |
 | `src/pdcluster/protocol.py` | The P/D request rewrite from vLLM's reference proxy (prefill body, decode body). Shared by the smoke client and the router. |
 | `src/pdcluster/mock_engine.py` | CPU-only stand-in for a vLLM OpenAI server: same P/D protocol, simulated KV pull between instances, vLLM-named Prometheus metrics. Lets the launcher, smoke client and router be tested without a GPU. |
@@ -58,13 +63,13 @@ flowchart LR
 | `src/pdcluster/kv_probe.py` | `pdcluster-kvprobe`: KV transfer time, prefill time and TTFT per prompt length, one request at a time; fits the transfer cost model and infers the KV block size. |
 | `src/pdcluster/transport.py` | `pdcluster-transport`: reads UCX's protocol tables (`UCX_PROTO_INFO=y`) from engine logs to show which transport carried the KV, and checks it against the expected one, the bytes per token and the fitted bandwidth. |
 | `configs/workloads.yaml` | Benchmark workloads (ShareGPT, prefill-heavy, decode-heavy) as `vllm bench serve` arguments, with default request rates. |
-| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point; plans rates from a capacity probe or a recorded plan; scores finished sweeps against TTFT and inter-token SLOs (`goodput`, `goodput-plot`); summarises the variance of repeated points (`repeats`). |
+| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point; plans rates from a capacity probe or a recorded plan; scores finished sweeps against TTFT and inter-token SLOs (`goodput`, `goodput-plot`); plots latency vs rate per configuration through `vllm bench sweep plot` (`sweep-plot`); summarises the variance of repeated points (`repeats`). |
 | `src/pdcluster/metrics.py` | Prometheus snapshots, before/after deltas, gauge sampling, NIXL transfer summary; Prometheus config for dashboards. |
 | `scripts/vllm_cpu.sh` | Runs the `vllm` CLI (`bench serve`, `bench sweep plot`) from vLLM's CPU image when vLLM is not installed (locally). |
 | `scripts/dashboards.sh` | Prometheus + Grafana with vLLM's own dashboard for a running topology (`configs/observability/`). |
 | `src/pdcluster/costs.py` | Spend ledger (`costs/ledger.csv`) with a hard $100 guard and a $25 contingency warning. |
 | `src/pdcluster/runpod.py` | Budget-guarded RunPod pod lifecycle: dry run by default, server-side stop deadline, cost recorded on terminate. |
-| `scripts/preflight.sh` | On a GPU host: checks driver, GPUs, and that vLLM/NIXL versions inside the image match `versions.env`. |
+| `scripts/preflight.sh` | On a GPU host: records the host CPU, checks driver, GPUs, and that vLLM/NIXL versions inside the image match `versions.env`. |
 | `scripts/nixl_tcp_check.sh` | Runs NIXL's upstream `basic_two_peers.py` (unmodified) over UCX TCP, CPU or GPU memory, same host or cross-host. |
 | `scripts/auto_shutdown.sh` | In-machine watchdog that stops the pod/VM after N minutes. |
 | `scripts/phase1_session.sh` | The whole Phase 1 GPU session in one command; produces `runs/<session>.tar.gz`. |
@@ -231,4 +236,5 @@ Paid sessions follow written runbooks and need explicit approval first:
   [docs/phase1_results.md](docs/phase1_results.md), evidence in `results/phase1/`)
 - Phase 3: [docs/phase3_runbook.md](docs/phase3_runbook.md) (results:
   [docs/phase3_results.md](docs/phase3_results.md), evidence in `results/phase3/`)
-- Phase 5: [docs/phase5_runbook.md](docs/phase5_runbook.md) (not run yet)
+- Phase 5: [docs/phase5_runbook.md](docs/phase5_runbook.md) (results:
+  [docs/phase5_results.md](docs/phase5_results.md), evidence in `results/phase5/`)

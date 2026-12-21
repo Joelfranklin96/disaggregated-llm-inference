@@ -1,0 +1,676 @@
+{
+ "summary": {
+  "num_prompts": 32,
+  "num_ok": 32,
+  "num_match": 19,
+  "reference": "http://127.0.0.1:8100",
+  "max_tokens": 128,
+  "reset_cache": true,
+  "mean_prefill_s": 0.009749517746968195,
+  "mean_decode_s": 0.7717460328312882,
+  "margins": {
+   "diverged": 13,
+   "margins_a": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.125,
+    0.125,
+    0.125,
+    0.125
+   ],
+   "median_margin_a": 0.0,
+   "max_margin_a": 0.125,
+   "b_chose_a_runner_up": 13
+  }
+ },
+ "results": [
+  {
+   "prompt_chars": 190,
+   "prompt_id": "232e243cc0a3f164",
+   "reference_s": 0.9112261619884521,
+   "reference_text": " \n\n**Jeff Walker's Product Launch Formula**\n\nJeff Walker's Product Launch Formula is a comprehensive guide to launching successful products and services. Here are the main ideas summarized in bullet points:\n\n**Pre-Launch**\n\n* **Define Your Niche**: Identify your target audience and their pain points.\n* **Create a Unique Value Proposition (UVP)**: Clearly articulate your product or service's benefits and value.\n* **Develop a Pre-Launch Email Sequence**: Build anticipation and excitement for your launch.\n* **Set Up a Landing Page**: Create a dedicated page for your product or service.\n\n**Launch**\n\n* **Launch with a Pre-Launch**:",
+   "prefill_s": 0.01024032902205363,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 35,
+   "decode_s": 0.9508085849811323,
+   "pd_text": " \n\n**Jeff Walker's Product Launch Formula**\n\nJeff Walker's Product Launch Formula is a comprehensive guide to launching a successful product or service. Here are the main ideas summarized in bullet points:\n\n**Pre-Launch**\n\n* **Define Your Niche**: Identify your target audience and their pain points.\n* **Create a Unique Value Proposition (UVP)**: Clearly articulate the benefits of your product or service.\n* **Develop a Content Strategy**: Plan and create content that resonates with your target audience.\n* **Build an Email List**: Collect email addresses from potential customers.\n* **Set Up a Landing Page**: Create a dedicated landing page for your",
+   "ok": true,
+   "match": false,
+   "first_divergence": 120,
+   "divergence": {
+    "index": 21,
+    "a_token": "token_id:6992",
+    "b_token": "token_id:264",
+    "margin_a": 0.125,
+    "margin_b": 0.0,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 72,
+   "prompt_id": "e84296385575a118",
+   "reference_s": 0.8345371340401471,
+   "reference_text": " \n\nHere are 3 key indicators to help you determine if a customer segment is well segmented:\n\n\u2022 **Diversity of characteristics**: A well-segmented customer segment has a diverse set of characteristics, such as demographics, behaviors, preferences, and pain points. This diversity allows for targeted marketing and product development that resonates with each segment.\n\n\u2022 **Clear boundaries**: A well-segmented customer segment has clear boundaries between segments, making it easy to understand who belongs to each segment and who doesn't. This clarity enables effective resource allocation, pricing, and customer support.\n\n\u2022 **Relevant and actionable insights**: A well-segmented customer",
+   "prefill_s": 0.009924798039719462,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 18,
+   "decode_s": 0.8506270979996771,
+   "pd_text": " \n\nHere are 3 key indicators to help you determine if a customer segment is well segmented:\n\n\u2022 **Diversity of characteristics**: A well-segmented customer segment has a diverse set of characteristics, such as demographics, behaviors, preferences, and pain points. This diversity allows for targeted marketing and product development that resonates with each segment.\n\n\u2022 **Clear boundaries**: A well-segmented customer segment has clear boundaries between segments, making it easy to understand who belongs to each segment and who doesn't. This clarity enables effective resource allocation, pricing, and customer support.\n\n\u2022 **Relevant and actionable insights**: A well-segmented customer",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 191,
+   "prompt_id": "878b52c30fe92b65",
+   "reference_s": 0.8275653760065325,
+   "reference_text": " Here is my code so far:\n\n```java\nimport java.util.HashMap;\nimport java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        String str = \"This is a new {object} at {place}\";\n        Map<String, String> map = new HashMap<>();\n        map.put(\"object\", \"student\");\n        map.put(\"place\", \"point 3, 4\");\n        System.out.println(str.replace(\"{object}\", map.get(\"object\")).replace(\"{place}\", map.get(\"place\")));\n    }\n}\n```\n\nThis code will replace \"{object}\" and \"{place}\" with the values from the",
+   "prefill_s": 0.009537601959891617,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 63,
+   "decode_s": 0.8556051310151815,
+   "pd_text": " Here is my code so far:\n\n```java\nimport java.util.HashMap;\nimport java.util.Map;\n\npublic class Main {\n    public static void main(String[] args) {\n        String str = \"This is a new {object} at {place}\";\n        Map<String, String> map = new HashMap<>();\n        map.put(\"object\", \"student\");\n        map.put(\"place\", \"point 3, 4\");\n        System.out.println(str.replace(\"{object}\", map.get(\"object\")).replace(\"{place}\", map.get(\"place\")));\n    }\n}\n```\n\nThis code will replace \"{object}\" and \"{place}\" with the values from the",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 350,
+   "prompt_id": "2a6d4ecc91beac35",
+   "reference_s": 0.8311724009690806,
+   "reference_text": "\nMOV AX, [BX+SI]\nMOV AX, [BX\\*2+SI]\nMOV AX, [BX\\*3+SI]\nMOV AX, [BX\\*4+SI]\nMOV AX, [BX\\*5+SI]\nMOV AX, [BX\\*6+SI]\nMOV AX, [BX\\*7+SI]\nMOV AX, [BX\\*8+SI]\nMOV AX, [BX\\*9+SI]\nMOV AX, [BX\\*10+SI]\nMOV AX, [BX\\*11+SI]\nMOV AX, [BX\\*12+",
+   "prefill_s": 0.009056070994120091,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 2,
+   "prompt_tokens": 92,
+   "decode_s": 0.8503477639751509,
+   "pd_text": "\nMOV AX, [BX+SI]\nMOV AX, [BX\\*2+SI]\nMOV AX, [BX\\*3+SI]\nMOV AX, [BX\\*4+SI]\nMOV AX, [BX\\*5+SI]\nMOV AX, [BX\\*6+SI]\nMOV AX, [BX\\*7+SI]\nMOV AX, [BX\\*8+SI]\nMOV AX, [BX\\*9+SI]\nMOV AX, [BX\\*10+SI]\nMOV AX, [BX\\*11+SI]\nMOV AX, [BX\\*12+",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 1060,
+   "prompt_id": "99e79fc6f80d7080",
+   "reference_s": 0.843331323005259,
+   "reference_text": " I'm not sure why it's being consumed by the getline function.\n\nThe dummy variable is a string that is being used to consume the newline character that is left in the input buffer after the user enters a string. This is a common idiom in C++ for handling input buffer overflows.\n\nWhen the user enters a string, the input buffer is not empty, but the buffer is not yet flushed. The getline function reads the next line of input, but it does not consume the newline character that is left in the buffer. The getline function returns the string that was read, but it does not consume the newline character.\n\nThe dummy variable",
+   "prefill_s": 0.00981448101811111,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 5,
+   "prompt_tokens": 271,
+   "decode_s": 0.8748223629663698,
+   "pd_text": " I'm not sure why it's being consumed by the getline function.\n\nThe dummy variable is used to consume the newline character that is left in the input buffer after reading a string. This is a common idiom in C++ for handling input buffer overflows.\n\nWhen you read a string with getline, it returns the entire string, including the newline character. If you don't consume the newline character, it will be left in the input buffer, which can cause problems if you try to read from it again.\n\nThe dummy variable is used to consume the newline character, so that the next call to getline will return an empty string, and the",
+   "ok": true,
+   "match": false,
+   "first_divergence": 86,
+   "divergence": {
+    "index": 18,
+    "a_token": "token_id:264",
+    "b_token": "token_id:1511",
+    "margin_a": 0.0,
+    "margin_b": 0.0,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 67,
+   "prompt_id": "d99303da4a5064aa",
+   "reference_s": 0.8263970779953524,
+   "reference_text": " \n\nTo add multiple new columns in M, you can use the `Add Column` function. Here's an example:\n\n```m\nlet\n    Source = SourceTable,\n    NewColumns = Table.AddColumns(Source, {\"Column1\" = Table.Column(Source, \"Column1\", Type.String())})\nin\n    NewColumns\n```\n\nIn this example, `NewColumns` is a table that contains the new columns you want to add. The `Table.AddColumns` function takes two arguments: the source table and the new columns to add. The new columns are specified as a table with the same structure as the source table,",
+   "prefill_s": 0.009532011987175792,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 17,
+   "decode_s": 0.8436703989864327,
+   "pd_text": " \n\nTo add multiple new columns in M, you can use the `Add Column` function. Here's an example:\n\n```m\nlet\n    Source = SourceTable,\n    NewColumns = Table.AddColumns(Source, {\"Column1\" = Table.Column(Source, \"Column1\", Type.String())})\nin\n    NewColumns\n```\n\nIn this example, `NewColumns` is a table that contains the new columns you want to add. The `Table.AddColumns` function takes two arguments: the source table and the new columns to add. The new columns are specified as a table with the same structure as the source table,",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 69,
+   "prompt_id": "a6aba9db96b1bb0e",
+   "reference_s": 0.016332898987457156,
+   "reference_text": "",
+   "prefill_s": 0.00886102596996352,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 18,
+   "decode_s": 0.02223014400806278,
+   "pd_text": "",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 23,
+   "prompt_id": "13ad1b88b7929409",
+   "reference_s": 0.8286847629933618,
+   "reference_text": " (PEEK) is a high-performance engineering plastic that is widely used in various industries due to its unique combination of mechanical properties, thermal stability, and chemical resistance. PEEK is known for its high strength, stiffness, and impact resistance, making it an ideal material for applications where high performance is required.\n\n## Step 1: Identify the key properties of PEEK\nPEEK is known for its high strength, stiffness, and impact resistance, making it an ideal material for applications where high performance is required.\n\n## Step 2: Consider the thermal stability of PEEK\nPEEK has a high thermal stability, which means it can withstand",
+   "prefill_s": 0.009167939948383719,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 6,
+   "decode_s": 0.8434766450081952,
+   "pd_text": " (PEEK) is a high-performance engineering plastic that is widely used in various industries due to its unique combination of mechanical properties, thermal stability, and chemical resistance. PEEK is known for its high strength, stiffness, and impact resistance, making it an ideal material for applications where high performance is required.\n\n## Step 1: Identify the key properties of PEEK\nPEEK is known for its high strength, stiffness, and impact resistance, making it an ideal material for applications where high performance is required.\n\n## Step 2: Consider the thermal stability of PEEK\nPEEK has a high thermal stability, which means it can withstand",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 236,
+   "prompt_id": "ce74f1002974025d",
+   "reference_s": 0.8291554340394214,
+   "reference_text": " \n\nHere's an example of what the referral system could look like:\n\n*   User A creates an account and adds 3 friends to their account.\n*   User A earns 10 credits for each friend they add.\n*   User A can redeem their credits for a reward, such as a free upgrade to a premium account or a discount on a purchase.\n\nHere's a technical overview of how the referral system could work:\n\n1.  **User Profile**: Each user has a profile that stores their friends, credits, and other relevant information.\n2.  **Friend List**: The friend list is a graph data structure that stores the relationships",
+   "prefill_s": 0.009341424971353263,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 51,
+   "decode_s": 0.8480845369631425,
+   "pd_text": " \n\nHere's an example of what the referral system could look like:\n\n*   User A creates an account and adds 3 friends to their account.\n*   User A earns 10 credits for each friend they add.\n*   User A can redeem their credits for a reward, such as a free upgrade to a premium account or a discount on a purchase.\n\nHere's a technical overview of how the referral system could work:\n\n1.  **User Profile**: Each user has a profile that stores their friends, credits, and other relevant information.\n2.  **Friend List**: The friend list is a graph data structure that stores the relationships",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 41,
+   "prompt_id": "1734da6c4ebfc368",
+   "reference_s": 0.833351613022387,
+   "reference_text": "\nIn Java, you can add elements to an ArrayList of a class type using the add() method. Here's an example:\n\n```java\nimport java.util.ArrayList;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Create an ArrayList of String\n        ArrayList<String> list = new ArrayList<>();\n\n        // Add elements to the ArrayList\n        list.add(\"Apple\");\n        list.add(\"Banana\");\n        list.add(\"Cherry\");\n\n        // Print the ArrayList\n        System.out.println(list);\n    }\n}\n```\n\nIn this example, we create an ArrayList of String and add three elements to it. The",
+   "prefill_s": 0.009170535020530224,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 11,
+   "decode_s": 0.8463830089895055,
+   "pd_text": "\nIn Java, you can add elements to an ArrayList of a class type using the add() method. Here's an example:\n\n```java\nimport java.util.ArrayList;\n\npublic class Main {\n    public static void main(String[] args) {\n        // Create an ArrayList of String\n        ArrayList<String> list = new ArrayList<>();\n\n        // Add elements to the ArrayList\n        list.add(\"Apple\");\n        list.add(\"Banana\");\n        list.add(\"Cherry\");\n\n        // Print the ArrayList\n        System.out.println(list);\n    }\n}\n```\n\nIn this example, we create an ArrayList of String and add three elements to it. The",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 34,
+   "prompt_id": "392e8ed89f4c0b3b",
+   "reference_s": 0.831826485984493,
+   "reference_text": "\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        System.out.println(\"Enter your name: \");\n        String name = scanner.nextLine();\n        System.out.println(\"Enter your age: \");\n        int age = scanner.nextInt();\n        System.out.println(\"Enter your email: \");\n        String email = scanner.nextLine();\n        System.out.println(\"Enter your phone number: \");\n        String phoneNumber = scanner.nextLine();\n        System.out.println(\"Enter your address: \");\n        String address = scanner.nextLine();\n        System.out.println(\"Enter your city: \");\n",
+   "prefill_s": 0.008915206999517977,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 9,
+   "decode_s": 0.8455464819562621,
+   "pd_text": "\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        System.out.println(\"Enter your name: \");\n        String name = scanner.nextLine();\n        System.out.println(\"Enter your age: \");\n        int age = scanner.nextInt();\n        System.out.println(\"Enter your email: \");\n        String email = scanner.nextLine();\n        System.out.println(\"Enter your phone number: \");\n        String phoneNumber = scanner.nextLine();\n        System.out.println(\"Enter your address: \");\n        String address = scanner.nextLine();\n        System.out.println(\"Enter your city: \");\n",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 228,
+   "prompt_id": "360d1b44c845c942",
+   "reference_s": 0.8298008629935794,
+   "reference_text": " I will be traveling with a car and I have a budget of 1 lakh rupees. I want to visit places like Ahmedabad, Surat, and Rajkot. I also want to visit some of the local markets and try some of the local cuisine.\n\nHere are the details of your trip:\n\n* Departure: Thursday morning\n* Destination: Pune\n* Duration: 5 days\n* Budget: 1 lakh rupees\n* Car: You have a car and you are comfortable driving for long distances\n* Accommodation: You will be staying in budget-friendly hotels and guesthouses\n* Transportation: You will be",
+   "prefill_s": 0.009291112015489489,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 48,
+   "decode_s": 0.8467730899574235,
+   "pd_text": " I will be traveling with a car and I have a budget of 1 lakh rupees. I want to visit places like Ahmedabad, Surat, and Rajkot. I also want to visit some of the local markets and try some of the local cuisine.\n\nHere are the details of your trip:\n\n* Departure: Thursday morning\n* Destination: Pune\n* Duration: 5 days\n* Budget: 1 lakh rupees\n* Car: You have a car and you are comfortable driving for long distances\n* Accommodation: You want to stay in budget-friendly hotels and guesthouses\n* Transportation: You will be",
+   "ok": true,
+   "match": false,
+   "first_divergence": 435,
+   "divergence": {
+    "index": 111,
+    "a_token": "token_id:690",
+    "b_token": "token_id:1390",
+    "margin_a": 0.0,
+    "margin_b": 0.125,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 49,
+   "prompt_id": "a563a90009273945",
+   "reference_s": 0.8284726950223558,
+   "reference_text": " a mobile app that helps people find and book local, unique experiences in their area.\nHere are some potential features and ideas to consider:\n\n**Core Features:**\n\n1. **Experience Discovery**: Users can browse and discover unique experiences in their area, such as local art galleries, outdoor activities, or food tours.\n2. **Booking and Scheduling**: Users can book and schedule experiences directly through the app, with options for payment and cancellation.\n3. **Reviews and Ratings**: Users can leave reviews and ratings for experiences, helping others make informed decisions.\n4. **Personalized Recommendations**: The app could use machine learning to suggest experiences based on",
+   "prefill_s": 0.009040361968800426,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 13,
+   "decode_s": 0.8461115299724042,
+   "pd_text": " a mobile app that helps people find and book local, unique experiences in their area.\nHere are some potential features and ideas to consider:\n\n**Core Features:**\n\n1. **Experience Discovery**: Users can browse and discover unique experiences in their area, such as local art galleries, outdoor activities, or food tours.\n2. **Booking and Scheduling**: Users can book and schedule experiences directly through the app, with options for payment and cancellation.\n3. **Reviews and Ratings**: Users can leave reviews and ratings for experiences, helping others make informed decisions.\n4. **Personalized Recommendations**: The app could use machine learning to suggest experiences based on",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 95,
+   "prompt_id": "cc48cda2b677082f",
+   "reference_s": 0.8311188719817437,
+   "reference_text": "?\n\n## Step 1: Understand the Basics of Minesweeper and Algebraic Topology\nMinesweeper is a game where the player has to find hidden mines on a grid by clicking on them. Algebraic topology is a branch of mathematics that studies the properties of shapes and spaces using algebraic tools.\n\n## Step 2: Recognize the Connection Between Minesweeper and Algebraic Topology\nAlgebraic topology can be used to solve Minesweeper by representing the board as a topological space and using the properties of this space to determine the number of mines on the board.\n\n## Step 3: Choose a Representation",
+   "prefill_s": 0.009004694991745055,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 20,
+   "decode_s": 0.8458645179634914,
+   "pd_text": "?\n\n## Step 1: Understand the Basics of Minesweeper and Algebraic Topology\nMinesweeper is a game where the player has to find hidden mines on a grid by clicking on them. Algebraic topology is a branch of mathematics that studies the properties of shapes and spaces using techniques from topology.\n\n## Step 2: Recognize the Connection Between Minesweeper and Algebraic Topology\nAlgebraic topology can be used to solve Minesweeper by representing the board as a topological space and using techniques from topology to find the solution. One approach is to use the concept of a \"morphism\" between top",
+   "ok": true,
+   "match": false,
+   "first_divergence": 270,
+   "divergence": {
+    "index": 59,
+    "a_token": "token_id:47976",
+    "b_token": "token_id:12823",
+    "margin_a": 0.125,
+    "margin_b": 0.0,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 1419,
+   "prompt_id": "9f4fdae591c7a29d",
+   "reference_s": 0.8402062500244938,
+   "reference_text": " The code snippet you provided is a good start, but it seems like there are some missing parts. Here are some potential issues:\n\n1.  **Persistent Homology**: The code snippet you provided computes the persistent homology of a Minesweeper game board, but it doesn't actually solve the game. To solve the game, you would need to use the information about the mines to update the board.\n\n2.  **Persistent Homology Diagram**: The code snippet returns a persistent homology diagram, but it doesn't actually display it. To display the diagram, you would need to use a library like Matplotlib or Plotly.\n\n3",
+   "prefill_s": 0.011289954010862857,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 6,
+   "prompt_tokens": 341,
+   "decode_s": 0.8723695389926434,
+   "pd_text": " The code snippet you provided is a good start, but it seems like there are some missing parts. Here are some potential issues:\n\n1.  **Persistent Homology**: The code snippet you provided computes the persistent homology of a Minesweeper game board, but it doesn't actually solve the game. To solve the game, you would need to use the information about the mines to update the board.\n\n2.  **Persistent Homology Diagram**: The code snippet returns a persistent homology diagram, but it doesn't actually display it. To display the diagram, you would need to use a library like Matplotlib or Plotly.\n\n3",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 315,
+   "prompt_id": "b4de9dff5a484f3d",
+   "reference_s": 0.25063168205088004,
+   "reference_text": " and then the number of the batch. For example, \";) 1\" to indicate that you've received the first batch of data. Let's Begin. ;) 1.",
+   "prefill_s": 0.009404782962519675,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 2,
+   "prompt_tokens": 71,
+   "decode_s": 0.21766451903386042,
+   "pd_text": " and then the number of the batch. For example, \";) 1\" and then the batch number. Go ahead and receive the data.",
+   "ok": true,
+   "match": false,
+   "first_divergence": 55,
+   "divergence": {
+    "index": 16,
+    "a_token": "token_id:311",
+    "b_token": "token_id:323",
+    "margin_a": 0.0,
+    "margin_b": 0.12500011920928955,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 3842,
+   "prompt_id": "7769fc9773e59efb",
+   "reference_s": 0.8488442889647558,
+   "reference_text": " \n\nAnswer: Charaxes Melvin LLC is an Active company incorporated on August 5, 2022 with the registered number M22000012341 [[5](https://bisprofiles.com/fl/charaxes-melvin-m22000012341)]. According to the same source, Citadel LLC is a Foreign Limited Liability company located at SOUTHEAST FINANCIAL CENTER, 200 S. BISCAYNE BLVD., SUITE 3300, MIAMI, 33131 [[5](https://bisprofiles.com/fl/charaxes-melvin-m22000012341)]. It appears that Charaxes Melvin LLC",
+   "prefill_s": 0.019512174010742456,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 16,
+   "prompt_tokens": 970,
+   "decode_s": 0.9079726990312338,
+   "pd_text": " \n\nAnswer: Charaxes Melvin LLC is an Active company incorporated on August 5, 2022 with the registered number M22000012341 [[5](https://bisprofiles.com/fl/charaxes-melvin-m22000012341)]. According to the same source, Citadel LLC is a Foreign Limited Liability company located at SOUTHEAST FINANCIAL CENTER, 200 S. BISCAYNE BLVD., SUITE 3300, MIAMI, 33131 [[5](https://bisprofiles.com/fl/charaxes-melvin-m22000012341)]. It appears that Charaxes Melvin LLC",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 118,
+   "prompt_id": "2b88480542c4c2b0",
+   "reference_s": 0.8303785239695571,
+   "reference_text": "?\nThe Dogme approach to language learning, developed by Michael Halliday, emphasizes the importance of authenticity, context, and the use of authentic materials. In contrast, the lexical approach to language learning, developed by John Sinclair, focuses on the study of words and their meanings. Here are some key differences between the two approaches:\n\n1. **Authenticity**: The Dogme approach emphasizes the importance of using authentic materials, such as real-life texts, videos, and conversations, to learn language. In contrast, the lexical approach focuses on the study of words and their meanings, without necessarily using authentic materials.\n2. **Context**: The Dog",
+   "prefill_s": 0.009307530999649316,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 20,
+   "decode_s": 0.8459780900157057,
+   "pd_text": "?\nThe Dogme approach to language learning, developed by Michael Halliday, emphasizes the importance of authenticity, context, and the use of authentic materials. In contrast, the lexical approach to language learning, developed by John Sinclair, focuses on the study of words and their meanings. Here are some key differences between the two approaches:\n\n1. **Authenticity**: The Dogme approach prioritizes the use of authentic materials, such as real-life conversations, texts, and films, to learn language. In contrast, the lexical approach focuses on the study of words and their meanings, without necessarily using authentic materials.\n2. **Context**: The Dog",
+   "ok": true,
+   "match": false,
+   "first_divergence": 395,
+   "divergence": {
+    "index": 76,
+    "a_token": "token_id:66159",
+    "b_token": "token_id:45777",
+    "margin_a": 0.125,
+    "margin_b": 0.0,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 659,
+   "prompt_id": "6f586b78d443ba9e",
+   "reference_s": 0.8359423449728638,
+   "reference_text": "}\n\nbackend-graphql-engine-1 | {\"timestamp\":\"2023-03-27T10:41:29.000+0000\",\"level\":\"error\",\"type\":\"startup\",\"detail\":{\"kind\":\"migrations-startup\",\"info\":\"failed to connect to database: Error: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database:",
+   "prefill_s": 0.009629665000829846,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 4,
+   "prompt_tokens": 198,
+   "decode_s": 0.8689375809626654,
+   "pd_text": "}\n\nbackend-graphql-engine-1 | {\"timestamp\":\"2023-03-27T10:41:29.000+0000\",\"level\":\"error\",\"type\":\"startup\",\"detail\":{\"kind\":\"migrations-startup\",\"info\":\"failed to connect to database: Error: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database: unable to connect to database:",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 70,
+   "prompt_id": "41dea13847a13bf7",
+   "reference_s": 0.8288993640453555,
+   "reference_text": ".\n\nHere is a simple example of a netfilter hook that filters out all packets that contain the string \"hello\" in the source IP address.\n\n```rust\nuse std::net::IpAddr;\nuse std::net::IpAddrV4;\nuse std::net::IpAddrV6;\nuse std::net::SocketAddr;\nuse std::net::UdpSocket;\nuse std::net::UdpSocketAddr;\nuse std::net::TcpStream;\nuse std::net::UdpStream;\nuse std::net::SocketAddrV4;\nuse std::net::SocketAddrV6;\nuse std::net",
+   "prefill_s": 0.009313423011917621,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 14,
+   "decode_s": 0.8472479789634235,
+   "pd_text": ".\n\nHere is a simple example of a netfilter hook that filters out all packets that contain the string \"hello\" in the source IP address.\n\n```rust\nuse std::net::IpAddr;\nuse std::net::IpAddrV4;\nuse std::net::IpAddrV6;\nuse std::net::SocketAddr;\nuse std::net::UdpSocket;\nuse std::net::UdpSocketAddr;\nuse std::net::TcpStream;\nuse std::net::UdpStream;\nuse std::net::SocketAddrV4;\nuse std::net::SocketAddrV6;\nuse std::net",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 90,
+   "prompt_id": "d8f2a0863ea0dabd",
+   "reference_s": 0.307893576042261,
+   "reference_text": "?\nA) Median nerve\nB) Radial nerve\nC) Ulnar nerve\nD) Posterior interosseous nerve\nE) Axillary nerve\nAnswer: A\nThe best answer is A.",
+   "prefill_s": 0.009193167963530868,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 22,
+   "decode_s": 0.3165603979723528,
+   "pd_text": "?\nA) Median nerve\nB) Radial nerve\nC) Ulnar nerve\nD) Posterior interosseous nerve\nE) Axillary nerve\nAnswer: A\nThe best answer is A.",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 79,
+   "prompt_id": "b813d58011acfb59",
+   "reference_s": 0.8312092809937894,
+   "reference_text": ".\nThe Space Shuttle was a reusable spacecraft that was designed to be a reliable and fault-tolerant system. The reaction control system (RCS) was a critical component of the spacecraft, responsible for controlling the attitude of the spacecraft and maintaining its position in space. The RCS was designed to be fault-tolerant, meaning that it could continue to function even if one or more of its components failed.\n\nThe RCS was a complex system that consisted of several subsystems, including the thrusters, fuel tanks, and control computers. Each subsystem had its own set of components and systems that were designed to work together to achieve the desired attitude control",
+   "prefill_s": 0.009446531010325998,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 16,
+   "decode_s": 0.8446878750110045,
+   "pd_text": ".\nThe Space Shuttle was a reusable spacecraft that was designed to be a reliable and fault-tolerant system. The reaction control system (RCS) was a critical component of the spacecraft, responsible for controlling the attitude of the spacecraft and maintaining its position in space. The RCS was designed to be fault-tolerant, meaning that it could continue to function even if one or more of its components failed.\n\nThe RCS was a complex system that consisted of several subsystems, including the thrusters, fuel tanks, and control computers. Each subsystem had its own set of components and systems that were designed to work together to achieve the desired attitude control",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 134,
+   "prompt_id": "3722cfa19dfef514",
+   "reference_s": 0.828722603037022,
+   "reference_text": "?\n\nI have the following requirements:\n\n1. Download images from Pinterest website\n2. Download images with resolution at least 512 \\* 512\n3. Save images in a specific directory\n\nHere is the code you have tried so far:\n\n```python\nimport requests\nfrom PIL import Image\nfrom io import BytesIO\n\ndef download_images(url, filename):\n    response = requests.get(url)\n    image = Image.open(BytesIO(response.content))\n    image.save(filename)\n\nurl = \"https://www.pinterest.com/pin/1234567890/pin/1234567890/image.jpg\"\nfilename = \"image.jpg\"\ndownload",
+   "prefill_s": 0.009528475988190621,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 31,
+   "decode_s": 0.8525736239971593,
+   "pd_text": "?\n\nI have the following requirements:\n\n1. Download images from Pinterest website\n2. Download images with resolution at least 512 \\* 512\n3. Save images in a specific directory\n\nHere is the code you have tried so far:\n\n```python\nimport requests\nfrom PIL import Image\nfrom io import BytesIO\n\ndef download_images(url, filename):\n    response = requests.get(url)\n    image = Image.open(BytesIO(response.content))\n    image.save(filename)\n\nurl = \"https://www.pinterest.com/pin/1234567890/pin/1234567890/image.jpg\"\nfilename = \"image.jpg\"\ndownload",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 43,
+   "prompt_id": "051f78fa94497ccc",
+   "reference_s": 0.8331068139523268,
+   "reference_text": " from animals.\nThe negatives of farming meat from animals include:\n1. Animal welfare concerns: Many animals are raised in inhumane conditions, such as overcrowding, poor living conditions, and lack of access to natural light and fresh air.\n2. Environmental impact: Animal agriculture is a significant contributor to greenhouse gas emissions, deforestation, and water pollution.\n3. Health risks: Consuming meat from animals can pose health risks, such as antibiotic resistance, foodborne illnesses, and the transmission of zoonotic diseases (diseases that can be transmitted from animals to humans).\n4. Resource depletion: Animal agriculture is a significant user of",
+   "prefill_s": 0.009112987958360463,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 9,
+   "decode_s": 0.8596513689844869,
+   "pd_text": " from animals.\nThe negatives of farming meat from animals include:\n1. Animal welfare concerns: Many animals are raised in inhumane conditions, such as overcrowding, poor living conditions, and lack of access to natural light and fresh air.\n2. Environmental impact: Animal agriculture is a significant contributor to greenhouse gas emissions, deforestation, and water pollution.\n3. Health risks: Consuming meat from animals can pose health risks, such as antibiotic resistance, foodborne illnesses, and the transmission of zoonotic diseases (diseases that can be transmitted from animals to humans).\n4. Resource depletion: Animal agriculture is a significant user of",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 82,
+   "prompt_id": "50fbaa8fd13d3d58",
+   "reference_s": 0.8290953609975986,
+   "reference_text": "?\nI think I have it, is it called \"grayscale\"?\nNo, I think it's called \"grayscale\" but I'm not sure.\n\nI'm trying to find a specific photograph filter that has only the black and white part of the image, and I'm not sure what it's called. I'm using Adobe Photoshop.\n\nI've tried searching online, but I couldn't find any specific filter that matches what I'm looking for. I'm starting to think that it might be a custom filter or a specific effect that I'm not aware of.\n\nCan you help me out? What is the name of the photograph filter",
+   "prefill_s": 0.009403421019669622,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 17,
+   "decode_s": 0.8652992669958621,
+   "pd_text": "?\nI think I have it, is it called \"grayscale\"?\nNo, I think it's called \"grayscale\" but I'm not sure if it's the only part of the image that is greyscale.\nI'm pretty sure it's called \"grayscale\" but I'm not sure if it's the only part of the image that is greyscale.\nI'm pretty sure it's called \"grayscale\" but I'm not sure if it's the only part of the image that is greyscale.\nI'm pretty sure it's called \"grayscale\" but I'm not sure if it's the only part of",
+   "ok": true,
+   "match": false,
+   "first_divergence": 99,
+   "divergence": {
+    "index": 31,
+    "a_token": "token_id:382",
+    "b_token": "token_id:422",
+    "margin_a": 0.0,
+    "margin_b": 0.125,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 132,
+   "prompt_id": "a5e5d35bf34e2e47",
+   "reference_s": 0.8315340490080416,
+   "reference_text": " Here is what I have so far:\n\n```sql\nCREATE TABLE users (\n  id INT PRIMARY KEY,\n  name VARCHAR(255) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE\n);\n\nCREATE TABLE products (\n  id INT PRIMARY KEY,\n  name VARCHAR(255) NOT NULL,\n  price DECIMAL(10, 2) NOT NULL,\n  description TEXT\n);\n\nCREATE TABLE orders (\n  id INT PRIMARY KEY,\n  user_id INT NOT NULL,\n  order_date DATE NOT NULL,\n  total DECIMAL(10, 2) NOT NULL,\n  FOREIGN KEY (user_id) REFERENCES users(id)\n);\n\nCREATE",
+   "prefill_s": 0.0090312150423415,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 25,
+   "decode_s": 0.8631973299779929,
+   "pd_text": " Here is what I have so far:\n\n```sql\nCREATE TABLE users (\n  id INT PRIMARY KEY,\n  name VARCHAR(255) NOT NULL,\n  email VARCHAR(255) NOT NULL UNIQUE\n);\n\nCREATE TABLE posts (\n  id INT PRIMARY KEY,\n  user_id INT NOT NULL,\n  title VARCHAR(255) NOT NULL,\n  content TEXT NOT NULL,\n  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  FOREIGN KEY (user_id) REFERENCES users(id)\n);\n\nCREATE TABLE comments (\n  id INT PRIMARY KEY,\n  post_id INT NOT NULL,\n  user_id INT NOT NULL,\n  content TEXT NOT NULL,\n  created_at",
+   "ok": true,
+   "match": false,
+   "first_divergence": 165,
+   "divergence": {
+    "index": 43,
+    "a_token": "token_id:3956",
+    "b_token": "token_id:8158",
+    "margin_a": 0.0,
+    "margin_b": 0.0,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 60,
+   "prompt_id": "244d0e02f7c4314c",
+   "reference_s": 0.8274903959827498,
+   "reference_text": "?\nWeb marketing, also known as online marketing, is the process of promoting a product, service, or brand through the internet. It involves creating and distributing content, such as text, images, and videos, to reach and engage with a target audience. This can be done through various channels, including search engine optimization (SEO), pay-per-click advertising (PPC), social media marketing, email marketing, and content marketing.\n\nFormal but simplified explanation:\n\nWeb marketing is the process of creating and distributing online content to promote a product, service, or brand. It involves using various digital channels, such as search engines, social media, and",
+   "prefill_s": 0.008857829961925745,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 11,
+   "decode_s": 0.8628329379716888,
+   "pd_text": "?\nWeb marketing, also known as online marketing, is the process of promoting a product, service, or brand through the internet. It involves creating and distributing content, such as text, images, and videos, to reach and engage with a target audience. This can be done through various channels, including search engine optimization (SEO), pay-per-click advertising (PPC), social media marketing, email marketing, and content marketing.\n\nFormal but simplified explanation:\n\nWeb marketing is the process of creating and distributing online content to promote a product, service, or brand. This involves using various digital channels, such as search engines, social media, and",
+   "ok": true,
+   "match": false,
+   "first_divergence": 588,
+   "divergence": {
+    "index": 112,
+    "a_token": "token_id:1102",
+    "b_token": "token_id:1115",
+    "margin_a": 0.0,
+    "margin_b": 0.125,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 1884,
+   "prompt_id": "413902c0c85c3252",
+   "reference_s": 0.8421261869953014,
+   "reference_text": " I am not just a counselor, I am a warrior, a healer, a creator, a mother, a sister, a friend, a daughter, a wife, a mother of two, a sister, a friend, a daughter, a wife, a mother of two, a sister, a friend, a daughter, a wife, a mother of two, a sister, a friend, a daughter, a wife, a mother of two, a sister, a friend, a daughter, a wife, a mother of two, a sister, a friend, a daughter, a wife, a mother of two, a sister, a friend",
+   "prefill_s": 0.011688882019370794,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 7,
+   "prompt_tokens": 413,
+   "decode_s": 0.8849251339561306,
+   "pd_text": " I am not just a counselor, I am a warrior, a healer, a creator, a mother, a sister, a friend, a daughter, a wife, a sister, a mother, a sister, a friend, a daughter, a wife, a sister, a mother, a sister, a friend, a daughter, a wife, a sister, a mother, a sister, a friend, a daughter, a wife, a sister, a mother, a sister, a friend, a daughter, a wife, a sister, a mother, a sister, a friend, a daughter, a wife, a sister, a mother",
+   "ok": true,
+   "match": false,
+   "first_divergence": 117,
+   "divergence": {
+    "index": 34,
+    "a_token": "token_id:6691",
+    "b_token": "token_id:13219",
+    "margin_a": 0.0,
+    "margin_b": 0.125,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 620,
+   "prompt_id": "956d2fa206e8e425",
+   "reference_s": 0.017878504004329443,
+   "reference_text": "",
+   "prefill_s": 0.009069726977031678,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 3,
+   "prompt_tokens": 134,
+   "decode_s": 0.028739425004459918,
+   "pd_text": "",
+   "ok": true,
+   "match": true,
+   "first_divergence": null,
+   "divergence": {
+    "index": null
+   }
+  },
+  {
+   "prompt_chars": 659,
+   "prompt_id": "ed4da3a6b9202745",
+   "reference_s": 0.8298993580392562,
+   "reference_text": "::\\n\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*~\\|@%\\*",
+   "prefill_s": 0.009540207975078374,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 3,
+   "prompt_tokens": 182,
+   "decode_s": 0.8622241779812612,
+   "pd_text": "::\\n|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~;;:~|@%\\*~",
+   "ok": true,
+   "match": false,
+   "first_divergence": 4,
+   "divergence": {
+    "index": 3,
+    "a_token": "token_id:59",
+    "b_token": "token_id:91",
+    "margin_a": 0.0,
+    "margin_b": 0.0625,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 35,
+   "prompt_id": "8c09cf42281ec060",
+   "reference_s": 0.8307365350192413,
+   "reference_text": ", a Danish footballer who played for several clubs, including FC Copenhagen and FC Nordsj\u00e6lland.\n\nHere's a draft of the rap song:\n\n[Intro]\nYo, listen up, I got a story to tell\n'Bout a Danish footballer, doing well\nMikkel Selko, the name is known\nFrom FC Copenhagen to Nordsj\u00e6lland, he's been shown\n\n[Verse 1]\nHe started his career, at the youth academy\nLearned the game, and became a pro, no need to hesitate\nHe played for the Danish national team, you know\nAnd scored some goals, that made",
+   "prefill_s": 0.008745780040044338,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 10,
+   "decode_s": 0.855880827002693,
+   "pd_text": ", a Danish footballer who played for several clubs, including FC Copenhagen, FC Nordsj\u00e6lland, and FC Midtjylland.\n\nHere's a draft of the rap song:\n\n[Intro]\nYo, listen up, I got a story to tell\n'Bout a Danish footballer, doing well\nMikkel Selko, the name is known\nFrom FC Copenhagen to the top, he's shown\n\n[Verse 1]\nBorn in Copenhagen, the city of delight\nGrowing up with football, it was always in sight\nHe played for FC Nordsj\u00e6lland, then Midtjylland too\nBut Copenhagen was where it",
+   "ok": true,
+   "match": false,
+   "first_divergence": 75,
+   "divergence": {
+    "index": 14,
+    "a_token": "token_id:323",
+    "b_token": "token_id:11",
+    "margin_a": 0.125,
+    "margin_b": 0.0,
+    "b_rank_in_a": 2
+   }
+  },
+  {
+   "prompt_chars": 47,
+   "prompt_id": "01e697e484bf607f",
+   "reference_s": 0.8324339439859614,
+   "reference_text": "\nHere are the largest outdoor retailers in the world, based on market share, revenue, and other key metrics:\n\n1. **REI (Recreational Equipment Inc.)**: US-based outdoor retailer with over 300 stores and a market share of around 10%.\n2. **Cabela's**: US-based outdoor retailer with over 100 stores and a market share of around 5%.\n3. ** Bass Pro Shops**: US-based outdoor retailer with over 100 stores and a market share of around 4%.\n4. **Dick's Sporting Goods**: US-based outdoor retailer with over 700 stores and a market share of around ",
+   "prefill_s": 0.009011217043735087,
+   "kv_transfer_params_ok": true,
+   "num_kv_blocks": 1,
+   "prompt_tokens": 9,
+   "decode_s": 0.868778984004166,
+   "pd_text": "\nHere are the largest outdoor retailers in the world, based on market share, revenue, and other key metrics:\n\n1. **REI (Recreational Equipment Inc.)**: US-based outdoor retailer with over 300 stores and a strong online presence.\n\t* Market share: 10.3%\n\t* Revenue (2020): $1.4 billion\n2. **Cabela's**: US-based outdoor retailer with over 100 stores and a strong online presence.\n\t* Market share: 6.4%\n\t* Revenue (2020): $1.1 billion\n3. ** Bass Pro Shops**: US-based",
+   "ok": true,
+   "match": false,
+   "first_divergence": 205,
+   "divergence": {
+    "index": 47,
+    "a_token": "token_id:3157",
+    "b_token": "token_id:3831",
+    "margin_a": 0.0,
+    "margin_b": 0.12500005960464478,
+    "b_rank_in_a": 2
+   }
+  }
+ ]
+}

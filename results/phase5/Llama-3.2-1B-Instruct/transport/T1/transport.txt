@@ -1,0 +1,7 @@
+variant T1 (2gpu-1p1d-t1-loopback, KV buffer cuda): NOT VERIFIED
+expected READ transport: ^tcp/lo$
+KV READ protocols chosen by UCX (operation | size range | method | config):
+  none found (no UCX_PROTO_INFO READ tables)
+transports: -; path does NOT match
+KV bytes/token: 32768 (expected 32768.0): ok
+transfer fit: -1.3 ms + bytes / 650 MB/s (r^2 0.999; 40/40 probe requests ok)

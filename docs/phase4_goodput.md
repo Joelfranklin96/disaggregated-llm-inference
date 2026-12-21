@@ -168,7 +168,8 @@ The two causes separate cleanly by workload on this data:
 ## Predictions for Phases 5 and 6
 
 These predictions are written before either session and will be compared with the
-measurements. They are hypotheses from the Phase 3 cost model, not results.
+measurements. They are hypotheses from the Phase 3 cost model, not results. The Phase 5
+predictions are scored in [`phase5_results.md`](phase5_results.md).
 
 ### Capacity model, calibrated on Phase 3
 

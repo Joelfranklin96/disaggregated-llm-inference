@@ -1,0 +1,6 @@
+variant T3 (?, KV buffer ?): NOT VERIFIED
+expected READ transport: ^(posix|sysv|cma|knem|xpmem)/
+KV READ protocols chosen by UCX (operation | size range | method | config):
+  none found (no UCX_PROTO_INFO READ tables)
+transports: -; path does NOT match
+transfer fit: none (no successful kv_probe transfers)

@@ -1,0 +1,9 @@
+# prefill-0 (prefill) on gpu0 -> http://127.0.0.1:8100
+CUDA_VISIBLE_DEVICES=0 UCX_TLS=sm,cuda_copy VLLM_NIXL_SIDE_CHANNEL_HOST=127.0.0.1 VLLM_NIXL_SIDE_CHANNEL_PORT=5600 VLLM_SERVER_DEV_MODE=1 vllm serve meta-llama/Llama-3.2-1B-Instruct --host 0.0.0.0 --port 8100 --max-model-len 8192 --tensor-parallel-size 1 --gpu-memory-utilization=0.85 --seed=0 --kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_producer","kv_buffer_device":"cpu","kv_load_failure_policy":"fail"}'
+
+# decode-0 (decode) on gpu0 -> http://127.0.0.1:8200
+CUDA_VISIBLE_DEVICES=1 UCX_TLS=sm,cuda_copy VLLM_NIXL_SIDE_CHANNEL_HOST=127.0.0.1 VLLM_NIXL_SIDE_CHANNEL_PORT=5601 VLLM_SERVER_DEV_MODE=1 vllm serve meta-llama/Llama-3.2-1B-Instruct --host 0.0.0.0 --port 8200 --max-model-len 8192 --tensor-parallel-size 1 --gpu-memory-utilization=0.85 --seed=0 --kv-transfer-config '{"kv_connector":"NixlConnector","kv_role":"kv_consumer","kv_buffer_device":"cpu","kv_load_failure_policy":"fail"}'
+
+# router (toy_proxy) -> http://127.0.0.1:8000
+/usr/bin/python3 /root/pdcluster/third_party/vllm/toy_proxy_server.py --host 0.0.0.0 --port 8000 --prefiller-hosts 127.0.0.1 --prefiller-ports 8100 --decoder-hosts 127.0.0.1 --decoder-ports 8200
+

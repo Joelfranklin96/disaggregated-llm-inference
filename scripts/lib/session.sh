@@ -57,7 +57,8 @@ start_engines() {  # start_engines DIR TOPOLOGY MODEL [launcher args]
     python3 -m pdcluster.launcher up "$topo" --model "$model" "$@" --run-dir "$dir/engines" \
         || return 1
     ACTIVE="$dir/engines"
-    if ! python3 -m pdcluster.launcher wait "$topo" --model "$model" "$@" --timeout 1200; then
+    if ! python3 -m pdcluster.launcher wait "$topo" --model "$model" "$@" --timeout 1200 \
+            --run-dir "$dir/engines"; then
         tail -n 40 "$dir"/engines/*.log
         return 1
     fi

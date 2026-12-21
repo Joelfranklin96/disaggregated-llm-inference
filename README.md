@@ -7,7 +7,8 @@ Each comparison ran on one host; the verified KV transfer path was UCX TCP.
 **Project complete; $14.79 in GPU rental** ([ledger](costs/ledger.csv)).
 
 [Read the technical report](docs/report.md) · [Benchmark methodology](docs/benchmarking.md) ·
-[Experimental evidence](docs/report.md#evidence-and-reproduction)
+[Experimental evidence](docs/report.md#evidence-and-reproduction) ·
+[Preview or publish the portfolio site](docs/publishing_pages.md)
 
 ![Four-GPU results: DP4 leads burst throughput and median TTFT; 1P3D lowers p99 inter-token latency](results/phase7/four_gpu_tradeoff.png)
 

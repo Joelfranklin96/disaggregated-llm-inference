@@ -36,12 +36,15 @@ tested locally against a mock engine; GPU time is rented only for short, scripte
   engines diverge alike, and batch-invariant mode makes them identical. See
   [docs/phase5_results.md](docs/phase5_results.md).
 
-- Phase 6 (1 prefill + 3 decode vs 4 aggregated engines, 8B, decode-heavy, 4x RTX 4090)
-  prepared and rehearsed locally against mock engines; not yet run. Every engine of both
-  topologies gets the same pinned KV cache size. See
-  [docs/phase6_runbook.md](docs/phase6_runbook.md).
+- Phase 6 (1 prefill + 3 decode vs 4 aggregated engines, 8B, 4x RTX 4090) complete.
+  Measured on hardware on 2026-12-21, with the same pinned KV cache size on every engine.
+  Giving 3 of 4 GPUs to decode does not pay off: 1P3D reached 67% of the aggregated
+  capacity on decode-heavy traffic (it decodes on 3 GPUs while the prefill GPU idles) and
+  40% on ShareGPT (limited by the TCP link, 335 MB/s on this pod). It won 5 of 180 SLO
+  cells, all on worst gap; aggregated won 77. Its TTFT was about 3x higher and its ITL p99
+  lower at load. See [docs/phase6_results.md](docs/phase6_results.md).
 
-Remaining work (Phase 6 GPU session, Phase 7 final report), decisions and budget:
+Remaining work (Phase 7 final report), decisions and budget:
 [docs/project_plan.md](docs/project_plan.md).
 
 ## How the pieces fit
@@ -244,4 +247,5 @@ Paid sessions follow written runbooks and need explicit approval first:
   [docs/phase3_results.md](docs/phase3_results.md), evidence in `results/phase3/`)
 - Phase 5: [docs/phase5_runbook.md](docs/phase5_runbook.md) (results:
   [docs/phase5_results.md](docs/phase5_results.md), evidence in `results/phase5/`)
-- Phase 6: [docs/phase6_runbook.md](docs/phase6_runbook.md) (prepared, not yet run)
+- Phase 6: [docs/phase6_runbook.md](docs/phase6_runbook.md) (results:
+  [docs/phase6_results.md](docs/phase6_results.md), evidence in `results/phase6/`)

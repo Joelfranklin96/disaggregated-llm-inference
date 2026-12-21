@@ -1,0 +1,7 @@
+variant T0 (4gpu-1p3d, KV buffer cuda): VERIFIED
+expected READ transport: ^tcp/(?!lo$)
+KV READ protocols chosen by UCX (operation | size range | method | config):
+  remote memory read by ucp_get*(multi) into cuda/GPU0 from cuda | 0..inf | software emulation | tcp/eth0  (7 tables)
+transports: tcp/eth0; path matches
+KV bytes/token: 131072 (expected 131072.0): ok
+transfer fit: 1.7 ms + bytes / 335 MB/s (r^2 1.000; 40/40 probe requests ok)

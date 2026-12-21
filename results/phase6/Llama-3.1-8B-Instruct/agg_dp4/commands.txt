@@ -1,0 +1,3 @@
+# agg-0 (aggregated) on gpu0 -> http://127.0.0.1:8300
+CUDA_VISIBLE_DEVICES=0,1,2,3 VLLM_SERVER_DEV_MODE=1 vllm serve meta-llama/Llama-3.1-8B-Instruct --host 0.0.0.0 --port 8300 --max-model-len 8192 --tensor-parallel-size 1 --kv-cache-memory-bytes=3556769792 --seed=0 --data-parallel-size=4
+

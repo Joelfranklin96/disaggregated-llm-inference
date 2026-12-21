@@ -1,0 +1,8 @@
+agg_dp4   1.13 req/s: median ITL 17.4 ms, gaps > 1.3x median per request  5.7, arrivals per engine during a request  5.1
+agg_dp4   2.26 req/s: median ITL 18.2 ms, gaps > 1.3x median per request 11.3, arrivals per engine during a request 10.6
+agg_dp4   3.39 req/s: median ITL 18.8 ms, gaps > 1.3x median per request 16.3, arrivals per engine during a request 16.8
+agg_dp4   4.52 req/s: median ITL 20.4 ms, gaps > 1.3x median per request 21.6, arrivals per engine during a request 23.8
+pd_1p3d   1.13 req/s: median ITL 17.6 ms, gaps > 1.3x median per request  4.1, arrivals per engine during a request  6.8; per decoder [18, 15, 17] pause moments for [23, 23, 22] requests, requests delayed per moment median 5.5, coinciding with another decoder 0% (chance 1%)
+pd_1p3d   2.26 req/s: median ITL 18.5 ms, gaps > 1.3x median per request  4.1, arrivals per engine during a request 14.6; per decoder [25, 10, 19] pause moments for [46, 45, 45] requests, requests delayed per moment median 11, coinciding with another decoder 11% (chance 1%)
+pd_1p3d   3.03 req/s: median ITL 20.2 ms, gaps > 1.3x median per request  4.7, arrivals per engine during a request 20.9; per decoder [16, 13, 28] pause moments for [61, 61, 60] requests, requests delayed per moment median 18, coinciding with another decoder 23% (chance 2%); 40 gaps > 45 ms (51-62 ms) at 15.46-15.47 s on decoders [0, 1, 2]
+pd_1p3d   3.39 req/s: median ITL 20.5 ms, gaps > 1.3x median per request  5.4, arrivals per engine during a request 23.8; per decoder [22, 27, 25] pause moments for [68, 68, 67] requests, requests delayed per moment median 16, coinciding with another decoder 14% (chance 2%)

@@ -1,0 +1,37 @@
+{
+  "name": "T0",
+  "expect": "^tcp/(?!lo$)",
+  "logs": [
+    "/root/pdcluster/runs/phase6-20261221T145440Z/Llama-3.1-8B-Instruct/pd_1p3d/engines/decode-0.log",
+    "/root/pdcluster/runs/phase6-20261221T145440Z/Llama-3.1-8B-Instruct/pd_1p3d/engines/decode-1.log",
+    "/root/pdcluster/runs/phase6-20261221T145440Z/Llama-3.1-8B-Instruct/pd_1p3d/engines/decode-2.log",
+    "/root/pdcluster/runs/phase6-20261221T145440Z/Llama-3.1-8B-Instruct/pd_1p3d/engines/prefill-0.log",
+    "/root/pdcluster/runs/phase6-20261221T145440Z/Llama-3.1-8B-Instruct/pd_1p3d/engines/router.log"
+  ],
+  "read_paths": [
+    {
+      "op": "remote memory read by ucp_get*(multi) into cuda/GPU0 from cuda",
+      "range": "0..inf",
+      "desc": "software emulation",
+      "config": "tcp/eth0",
+      "tables": 7
+    }
+  ],
+  "transports": [
+    "tcp/eth0"
+  ],
+  "path_ok": true,
+  "software_emulation": true,
+  "model": "meta-llama/Llama-3.1-8B-Instruct",
+  "topology": "4gpu-1p3d",
+  "kv_buffer_device": "cuda",
+  "rows_ok": 40,
+  "rows_total": 40,
+  "kv_bytes_per_token": 131072.0,
+  "expected_bytes_per_token": 131072.0,
+  "bytes_ok": true,
+  "bandwidth_mb_per_s": 334.78731111086194,
+  "latency_ms": 1.7294013746889103,
+  "r2": 0.9997793702217711,
+  "verified": true
+}

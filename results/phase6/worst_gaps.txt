@@ -1,0 +1,15 @@
+decode_heavy agg_dp4   1.13  worst gap p10  36.4 p50  37.2 p90  37.8 max  46.2  >25ms  97%  >35ms  94%
+decode_heavy agg_dp4   2.26  worst gap p10  37.8 p50  39.0 p90  40.2 max  48.9  >25ms  98%  >35ms  97%
+decode_heavy agg_dp4   3.39  worst gap p10  39.5 p50  40.8 p90  59.4 max  61.2  >25ms  98%  >35ms  98%
+decode_heavy agg_dp4   4.52  worst gap p10  41.7 p50  43.1 p90  64.1 max  64.8  >25ms  99%  >35ms  99%
+decode_heavy pd_1p3d   1.13  worst gap p10  23.9 p50  28.1 p90  28.6 max  29.1  >25ms  85%  >35ms   0%
+decode_heavy pd_1p3d   2.26  worst gap p10  24.6 p50  27.8 p90  30.9 max  32.9  >25ms  84%  >35ms   0%
+decode_heavy pd_1p3d   3.03  worst gap p10  28.0 p50  33.4 p90  52.4 max  62.4  >25ms  97%  >35ms  30%
+decode_heavy pd_1p3d   3.39  worst gap p10  28.5 p50  31.2 p90  35.0 max  37.8  >25ms 100%  >35ms  10%
+sharegpt     agg_dp4   11.9  worst gap p10  18.4 p50  62.7 p90  82.9 max  94.4  >25ms  72%  >35ms  69%
+sharegpt     agg_dp4   15.8  worst gap p10  19.8 p50  67.8 p90  84.0 max 129.9  >25ms  78%  >35ms  73%
+sharegpt     agg_dp4   3.96  worst gap p10  17.4 p50  26.1 p90  79.8 max 104.1  >25ms  53%  >35ms  48%
+sharegpt     agg_dp4   7.92  worst gap p10  17.9 p50  47.5 p90  80.9 max  92.7  >25ms  69%  >35ms  65%
+sharegpt     pd_1p3d   3.15  worst gap p10  17.6 p50  22.2 p90  26.8 max  29.3  >25ms  20%  >35ms   0%
+sharegpt     pd_1p3d   3.96  worst gap p10  17.7 p50  22.3 p90  27.3 max  29.4  >25ms  16%  >35ms   0%
+sharegpt     pd_1p3d    6.3  worst gap p10  18.2 p50  22.7 p90  27.0 max  30.7  >25ms  19%  >35ms   0%

@@ -1,0 +1,29 @@
+{
+  "probe": "/root/pdcluster/runs/phase6-20261221T145440Z/Llama-3.1-8B-Instruct/agg_dp4/probe",
+  "capacity": {
+    "decode_heavy": 4.516109694431138
+  },
+  "limit": null,
+  "limit_capacity": {},
+  "seconds_per_point": 60.0,
+  "workloads": {
+    "decode_heavy": [
+      {
+        "rate": 1.13,
+        "num_prompts": 68
+      },
+      {
+        "rate": 2.26,
+        "num_prompts": 136
+      },
+      {
+        "rate": 3.39,
+        "num_prompts": 203
+      },
+      {
+        "rate": 4.52,
+        "num_prompts": 271
+      }
+    ]
+  }
+}

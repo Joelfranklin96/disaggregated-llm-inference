@@ -7,11 +7,12 @@ P6.1-P6.5 ([phase4_goodput.md](phase4_goodput.md)) and their Phase 5 adjustments
 ([phase5_results.md](phase5_results.md), "What this changes for Phase 6") are scored
 afterwards.
 
-Status: **prepared, not run.** Rehearsed locally on 2026-12-21 against mock engines
-(`mock_agg`, `mock_1p3d`): every step passed in 16 minutes. The router spread requests
-13-14 of 40 to each of the three decoders, and the T0 path check reported NOT VERIFIED as
-expected, because mock engines have no UCX. Renting the pod needs the owner's explicit
-approval after the dry run below.
+Status: **run on 2026-12-21** (pod `74qalexp9a55q2`, $5.52; session
+`phase6-20261221T145440Z`, 41 minutes, every step passed). Results:
+[phase6_results.md](phase6_results.md). Before the session it was rehearsed locally against
+mock engines (`mock_agg`, `mock_1p3d`): every step passed in 16 minutes. The router spread
+requests 13-14 of 40 to each of the three decoders, and the T0 path check reported NOT
+VERIFIED as expected, because mock engines have no UCX.
 
 Everything is scripted in `scripts/phase6_session.sh` (shared helpers in
 `scripts/lib/session.sh`, as in Phases 3 and 5). It runs unattended for about 60-75 minutes
@@ -124,8 +125,10 @@ pdcluster-costs summary
 Then check that the RunPod **Pods** page is empty.
 
 **Time and cost.** The 4x RTX 4090 price is not known yet; the plan estimates about $3.56/hr
-(twice Phase 5's $1.78/hr for 2 GPUs). The dry run shows the real price; if it is above the
-$3.90 rate cap, `create` refuses and nothing is billed. Expected: 10-15 min bring-up + about
+(twice Phase 5's $1.78/hr for 2 GPUs). The dry run checks the budget at the $3.90 cap but
+cannot show the real price: RunPod returns it only when the pod is created (`created ... at
+$X/hr`). If it is above the cap, `create` terminates the pod at once, so only seconds are
+billed. `stopAt` is recomputed when `--yes` runs. Expected: 10-15 min bring-up + about
 75 min session + pull, about 1.75-2 billed hours = **about $6-7.50**. `--hours 2.5` is
 RunPod's hard stop: at most $9.75 at the $3.90 cap. Budget before the session: $9.27 of $100.
 

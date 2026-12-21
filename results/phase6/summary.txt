@@ -1,0 +1,28 @@
+preflight                                        PASS (3s)
+datasets                                         PASS (0s)
+Llama-3.1-8B-Instruct/download                   PASS (0s)
+Llama-3.1-8B-Instruct/agg_dp4/up                 PASS
+Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/probe PASS (98s)
+Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/probe_saturated SATURATED (peak waiting {'aggregated_max_waiting': 43.0})
+Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/plan  PASS (0s)
+Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/sweep PASS (391s)
+Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/repeat PASS (120s)
+Llama-3.1-8B-Instruct/agg_dp4/sharegpt/probe     PASS (56s)
+Llama-3.1-8B-Instruct/agg_dp4/sharegpt/probe_saturated SATURATED (peak waiting {'aggregated_max_waiting': 46.0})
+Llama-3.1-8B-Instruct/agg_dp4/sharegpt/plan      PASS (0s)
+Llama-3.1-8B-Instruct/agg_dp4/sharegpt/sweep     PASS (343s)
+Llama-3.1-8B-Instruct/agg_dp4/sharegpt/repeat    PASS (109s)
+Llama-3.1-8B-Instruct/pd_1p3d/up                 PASS
+Llama-3.1-8B-Instruct/pd_1p3d/kv_probe           PASS (106s)
+Llama-3.1-8B-Instruct/pd_1p3d/decode_heavy/probe PASS (127s)
+Llama-3.1-8B-Instruct/pd_1p3d/decode_heavy/probe_saturated SATURATED (peak waiting {'prefill_max_waiting': 191.0, 'decode_max_waiting': 61.0})
+Llama-3.1-8B-Instruct/pd_1p3d/decode_heavy/plan  PASS (0s)
+Llama-3.1-8B-Instruct/pd_1p3d/decode_heavy/sweep PASS (393s)
+Llama-3.1-8B-Instruct/pd_1p3d/decode_heavy/repeat PASS (120s)
+Llama-3.1-8B-Instruct/pd_1p3d/sharegpt/probe     PASS (81s)
+Llama-3.1-8B-Instruct/pd_1p3d/sharegpt/probe_saturated SATURATED (peak waiting {'prefill_max_waiting': 189.0, 'decode_max_waiting': 49.0})
+Llama-3.1-8B-Instruct/pd_1p3d/sharegpt/plan      PASS (1s)
+Llama-3.1-8B-Instruct/pd_1p3d/sharegpt/sweep     PASS (284s)
+Llama-3.1-8B-Instruct/pd_1p3d/sharegpt/repeat    PASS (112s)
+Llama-3.1-8B-Instruct/pd_1p3d/path               VERIFIED
+elapsed: 41 min

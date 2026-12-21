@@ -1,0 +1,8 @@
+wrote /root/pdcluster/runs/phase6-20261221T145440Z/Llama-3.1-8B-Instruct/agg_dp4/repeats.csv
+                model      topology      workload  rate  runs  failed  CV req/s  CV TTFT p50  CV TTFT p99  CV ITL p99  CV stall share
+Llama-3.1-8B-Instruct  4gpu-agg-dp4  decode_heavy  2.26     2       0      0.2%         1.9%         1.1%        1.0%               -
+Llama-3.1-8B-Instruct  4gpu-agg-dp4      sharegpt  7.92     2       0      0.1%         0.7%         1.8%        0.2%               -
+wrote /root/pdcluster/runs/phase6-20261221T145440Z/Llama-3.1-8B-Instruct/pd_1p3d/repeats.csv
+                model   topology      workload  rate  runs  failed  CV req/s  CV TTFT p50  CV TTFT p99  CV ITL p99  CV stall share
+Llama-3.1-8B-Instruct  4gpu-1p3d  decode_heavy  2.26     2       0      0.0%         0.3%         5.5%        0.2%               -
+Llama-3.1-8B-Instruct  4gpu-1p3d      sharegpt  3.96     2       0      0.0%         0.6%         0.5%        0.8%               -

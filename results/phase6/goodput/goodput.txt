@@ -1,0 +1,18 @@
+scored 15 points (skipped 0 rate=inf capacity probes)
+
+## meta-llama/Llama-3.1-8B-Instruct: highest rate with >= 90% of requests meeting the SLO
+decode_heavy   absolute tpot       undetermined 16, agg_dp4 4  (of 20 SLOs)
+decode_heavy   absolute worst_gap  undetermined 8, agg_dp4 7, none 5  (of 20 SLOs)
+decode_heavy   scaled   tpot       agg_dp4 15, undetermined 10  (of 25 SLOs)
+decode_heavy   scaled   worst_gap  agg_dp4 11, none 8, undetermined 4, pd_1p3d 2  (of 25 SLOs)
+    pd_1p3d wins at TTFT <= 362 ms, worst_gap <= 34.84 ms: agg_dp4 <1.13, pd_1p3d 2.45
+    pd_1p3d wins at TTFT <= 724 ms, worst_gap <= 34.84 ms: agg_dp4 <1.13, pd_1p3d 2.49
+sharegpt       absolute tpot       undetermined 12, agg_dp4 8  (of 20 SLOs)
+sharegpt       absolute worst_gap  none 7, undetermined 6, agg_dp4 4, pd_1p3d 3  (of 20 SLOs)
+    pd_1p3d wins at TTFT <= 1000 ms, worst_gap <= 50 ms: agg_dp4 <3.96, pd_1p3d >=6.3
+    pd_1p3d wins at TTFT <= 2000 ms, worst_gap <= 50 ms: agg_dp4 <3.96, pd_1p3d >=6.3
+    pd_1p3d wins at TTFT <= 5000 ms, worst_gap <= 50 ms: agg_dp4 <3.96, pd_1p3d >=6.3
+sharegpt       scaled   tpot       agg_dp4 20, none 5  (of 25 SLOs)
+sharegpt       scaled   worst_gap  none 15, agg_dp4 8, undetermined 2  (of 25 SLOs)
+
+wrote results/phase6/goodput/goodput.csv (675 rows) and results/phase6/goodput/max_rate.csv (180 rows)

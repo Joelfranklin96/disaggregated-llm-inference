@@ -1,0 +1,1239 @@
+
+=== [14:23:23 +0m] preflight
+== host
+e8b42b13c43d
+2026-12-21T14:23:23Z
+64
+               total        used        free      shared  buff/cache   available
+Mem:             503          11         421           0          74         491
+addresses: 172.18.0.2 
+Model name:                              AMD EPYC 7452 32-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      32
+Socket(s):                               1
+CPU max MHz:                             2350.0000
+NUMA node(s):                            1
+== gpus
+index, name, memory.total [MiB], driver_version, pci.bus_id
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.07, 00000000:81:00.0
+1, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.07, 00000000:82:00.0
+2, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.07, 00000000:C1:00.0
+3, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.07, 00000000:C2:00.0
+-- interconnect (PIX/PXB/PHB/SYS = PCIe path, NV# = NVLink)
+	[4mGPU0	GPU1	GPU2	GPU3	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	PHB	NODE	NODE	0-63	0		N/A
+GPU1	PHB	 X 	NODE	NODE	0-63	0		N/A
+GPU2	NODE	NODE	 X 	PHB	0-63	0		N/A
+GPU3	NODE	NODE	PHB	 X 	0-63	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+== python stack
+vllm               0.35.0
+nixl               1.5.2
+nixl-cu13          1.5.2
+torch              2.14.0+cu132
+flashinfer-python  0.7.6.post1
+torch cuda runtime 13.2, cuda available: True
+  cuda:0 NVIDIA GeForce RTX 4090 sm_89
+  cuda:1 NVIDIA GeForce RTX 4090 sm_89
+  cuda:2 NVIDIA GeForce RTX 4090 sm_89
+  cuda:3 NVIDIA GeForce RTX 4090 sm_89
+== hugging face
+HF_TOKEN set
+== result
+PREFLIGHT OK
+--- preflight: PASS (3s)
+
+=== [14:23:26 +0m] datasets
+downloading https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/192ab2185289094fc556ec8ce5ce1e8e587154ca/ShareGPT_V3_unfiltered_cleaned_split.json -> /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json
+/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json
+--- datasets: PASS (5s)
+
+=== [14:23:31 +0m] PCIe topology
+	[4mGPU0	GPU1	GPU2	GPU3	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	PHB	NODE	NODE	0-63	0		N/A
+GPU1	PHB	 X 	NODE	NODE	0-63	0		N/A
+GPU2	NODE	NODE	 X 	PHB	0-63	0		N/A
+GPU3	NODE	NODE	PHB	 X 	0-63	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+ 	[4mGPU0	GPU1	GPU2	GPU3	[0m
+ GPU0	X	CNS	CNS	CNS	
+ GPU1	CNS	X	CNS	CNS	
+ GPU2	CNS	CNS	X	CNS	
+ GPU3	CNS	CNS	CNS	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  U    = Unknown
+
+=== [14:23:31 +0m] Llama-3.1-8B-Instruct: download
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files:   9%|▉         | 1/11 [00:00<00:02,  3.68it/s]Fetching 11 files:  45%|████▌     | 5/11 [00:00<00:00, 10.51it/s]Fetching 11 files:  64%|██████▎   | 7/11 [00:01<00:00,  6.31it/s]Fetching 11 files:  73%|███████▎  | 8/11 [00:05<00:03,  1.17s/it]Fetching 11 files:  82%|████████▏ | 9/11 [00:10<00:04,  2.03s/it]Fetching 11 files:  91%|█████████ | 10/11 [00:12<00:01,  1.99s/it]Fetching 11 files: 100%|██████████| 11/11 [00:13<00:00,  1.59s/it]Fetching 11 files: 100%|██████████| 11/11 [00:13<00:00,  1.20s/it]
+/root/.cache/huggingface/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659
+--- Llama-3.1-8B-Instruct/download: PASS (14s)
+
+=== [14:23:45 +0m] Llama-3.1-8B-Instruct/agg_dp4: aggregated, 4 data-parallel engines (configs/topologies/4gpu_agg_dp4.yaml)
+# agg-0 (aggregated) on gpu0 -> http://127.0.0.1:8300
+CUDA_VISIBLE_DEVICES=0,1,2,3 VLLM_SERVER_DEV_MODE=1 vllm serve meta-llama/Llama-3.1-8B-Instruct --host 0.0.0.0 --port 8300 --max-model-len 8192 --tensor-parallel-size 1 --kv-cache-memory-bytes=3556769792 --seed=0 --data-parallel-size=4
+
+started agg-0 (aggregated) pid=896 port=8300
+ready agg-0 after 90s
+## agg-0.log
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 14.96 GiB memory and 10.497635 seconds
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Model loading took 14.96 GiB memory and 10.522461 seconds
+Model loading took 14.96 GiB memory and 10.423326 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Model loading took 14.96 GiB memory and 10.548421 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_3/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_2/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_1/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_0/backbone for vLLM's torch.compile
+[backbone] torch.compile and initial profiling/warmup run together took 20.53 s in total
+[backbone] torch.compile and initial profiling/warmup run together took 20.73 s in total
+[backbone] torch.compile and initial profiling/warmup run together took 20.71 s in total
+--- Llama-3.1-8B-Instruct/agg_dp4/up: PASS
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name random --random-input-len 256 --random-output-len 1024 --ignore-eos --num-prompts 8 --request-rate inf --seed 1 --disable-tqdm
+Found duplicate keys --seed
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x77ab5c834670>, trust_remote_code=False, seed=1, num_prompts=8, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=256, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=False, save_detailed=False, append_result=False, metadata=None, result_dir=None, result_filename=None, ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-c006c831-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1128.39it/s]
+(MainProcess pid=3918) INFO 12-21 14:25:27 [utils.py:88] Sampling input_len from [255, 255] and output_len from [1024, 1024]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CachedTokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     8         
+Failed requests:                         0         
+Benchmark duration (s):                  17.68     
+Total input tokens:                      2048      
+Total generated tokens:                  8192      
+Request throughput (req/s):              0.45      
+Output token throughput (tok/s):         463.32    
+Peak output token throughput (tok/s):    473.00    
+Peak concurrent requests:                8.00      
+Total token throughput (tok/s):          579.15    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          90.29     
+Median TTFT (ms):                        90.35     
+P50 TTFT (ms):                           90.35     
+P90 TTFT (ms):                           126.79    
+P99 TTFT (ms):                           127.81    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          17.05     
+Median TPOT (ms):                        17.05     
+P50 TPOT (ms):                           17.05     
+P90 TPOT (ms):                           17.17     
+P99 TPOT (ms):                           17.19     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           17.05     
+Median ITL (ms):                         17.05     
+P50 ITL (ms):                            17.05     
+P90 ITL (ms):                            17.37     
+P99 ITL (ms):                            18.02     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          17531.23  
+Median E2EL (ms):                        17539.22  
+P50 E2EL (ms):                           17539.22  
+P90 E2EL (ms):                           17677.83  
+P99 E2EL (ms):                           17678.50  
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name random --random-input-len 256 --random-output-len 1024 --ignore-eos --num-prompts 256 --request-rate inf --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/probe/decode_heavy/rate=inf --result-filename bench.json --label decode_heavy --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=decode_heavy --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7c661cf07530>, trust_remote_code=False, seed=0, num_prompts=256, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=256, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='decode_heavy', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=decode_heavy'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/probe/decode_heavy/rate=inf', result_filename='bench.json', ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-aa5e1299-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1053.36it/s]
+(MainProcess pid=4124) INFO 12-21 14:25:56 [utils.py:88] Sampling input_len from [255, 255] and output_len from [1024, 1024]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CachedTokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     256       
+Failed requests:                         0         
+Benchmark duration (s):                  57.21     
+Total input tokens:                      65536     
+Total generated tokens:                  262144    
+Request throughput (req/s):              4.47      
+Output token throughput (tok/s):         4582.39   
+Peak output token throughput (tok/s):    11846.00  
+Peak concurrent requests:                256.00    
+Total token throughput (tok/s):          5727.99   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          1121.97   
+Median TTFT (ms):                        1123.54   
+P50 TTFT (ms):                           1123.54   
+P90 TTFT (ms):                           1719.53   
+P99 TTFT (ms):                           1813.39   
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          34.90     
+Median TPOT (ms):                        35.90     
+P50 TPOT (ms):                           35.90     
+P90 TPOT (ms):                           50.75     
+P99 TPOT (ms):                           53.32     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           34.90     
+Median ITL (ms):                         21.89     
+P50 ITL (ms):                            21.89     
+P90 ITL (ms):                            23.20     
+P99 ITL (ms):                            112.23    
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          36822.53  
+Median E2EL (ms):                        37861.58  
+P50 E2EL (ms):                           37861.58  
+P90 E2EL (ms):                           53643.29  
+P99 E2EL (ms):                           56331.77  
+==================================================
+    workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+decode_heavy   inf  256     0   4.47       4582    1123.5    1813.4     21.9    112.2    37862         -      -        -
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/probe: PASS (99s)
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/probe_saturated: SATURATED (peak waiting {'aggregated_max_waiting': 44.0})
+decode_heavy (capacity 4.47 req/s): 1.12 req/s x 67, 2.24 req/s x 134, 3.36 req/s x 202, 4.47 req/s x 268
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/plan: PASS (0s)
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name random --random-input-len 256 --random-output-len 1024 --ignore-eos --num-prompts 8 --request-rate inf --seed 1 --disable-tqdm
+Found duplicate keys --seed
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x76f900e67530>, trust_remote_code=False, seed=1, num_prompts=8, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=256, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=False, save_detailed=False, append_result=False, metadata=None, result_dir=None, result_filename=None, ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-09e707dd-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 968.25it/s]
+(MainProcess pid=4361) INFO 12-21 14:27:06 [utils.py:88] Sampling input_len from [255, 255] and output_len from [1024, 1024]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CachedTokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     8         
+Failed requests:                         0         
+Benchmark duration (s):                  17.68     
+Total input tokens:                      2048      
+Total generated tokens:                  8192      
+Request throughput (req/s):              0.45      
+Output token throughput (tok/s):         463.26    
+Peak output token throughput (tok/s):    474.00    
+Peak concurrent requests:                8.00      
+Total token throughput (tok/s):          579.07    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          83.68     
+Median TTFT (ms):                        84.43     
+P50 TTFT (ms):                           84.43     
+P90 TTFT (ms):                           122.11    
+P99 TTFT (ms):                           123.11    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          17.06     
+Median TPOT (ms):                        17.16     
+P50 TPOT (ms):                           17.16     
+P90 TPOT (ms):                           17.20     
+P99 TPOT (ms):                           17.21     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           17.06     
+Median ITL (ms):                         17.08     
+P50 ITL (ms):                            17.08     
+P90 ITL (ms):                            17.35     
+P99 ITL (ms):                            17.56     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          17538.85  
+Median E2EL (ms):                        17660.01  
+P50 E2EL (ms):                           17660.01  
+P90 E2EL (ms):                           17681.61  
+P99 E2EL (ms):                           17682.35  
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name random --random-input-len 256 --random-output-len 1024 --ignore-eos --num-prompts 67 --request-rate 1.12 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/decode_heavy/rate=1.12 --result-filename bench.json --label decode_heavy --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=decode_heavy --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7ea5bdaa3480>, trust_remote_code=False, seed=0, num_prompts=67, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=256, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='decode_heavy', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=1.12, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=decode_heavy'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/decode_heavy/rate=1.12', result_filename='bench.json', ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-9ba5b87a-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1098.99it/s]
+(MainProcess pid=4557) INFO 12-21 14:27:35 [utils.py:88] Sampling input_len from [255, 255] and output_len from [1024, 1024]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CachedTokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: 1.12
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     67        
+Failed requests:                         0         
+Request rate configured (RPS):           1.12      
+Benchmark duration (s):                  77.63     
+Total input tokens:                      17152     
+Total generated tokens:                  68608     
+Request throughput (req/s):              0.86      
+Output token throughput (tok/s):         883.73    
+Peak output token throughput (tok/s):    1590.00   
+Peak concurrent requests:                29.00     
+Total token throughput (tok/s):          1104.66   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          68.80     
+Median TTFT (ms):                        71.19     
+P50 TTFT (ms):                           71.19     
+P90 TTFT (ms):                           77.02     
+P99 TTFT (ms):                           79.12     
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          17.44     
+Median TPOT (ms):                        17.48     
+P50 TPOT (ms):                           17.48     
+P90 TPOT (ms):                           17.66     
+P99 TPOT (ms):                           17.69     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           17.44     
+Median ITL (ms):                         17.38     
+P50 ITL (ms):                            17.38     
+P90 ITL (ms):                            17.74     
+P99 ITL (ms):                            19.23     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          17911.76  
+Median E2EL (ms):                        17951.10  
+P50 E2EL (ms):                           17951.10  
+P90 E2EL (ms):                           18131.79  
+P99 E2EL (ms):                           18177.05  
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name random --random-input-len 256 --random-output-len 1024 --ignore-eos --num-prompts 134 --request-rate 2.24 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/decode_heavy/rate=2.24 --result-filename bench.json --label decode_heavy --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=decode_heavy --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7cfcc29e3480>, trust_remote_code=False, seed=0, num_prompts=134, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=256, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='decode_heavy', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=2.24, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=decode_heavy'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/decode_heavy/rate=2.24', result_filename='bench.json', ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-9f571778-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1099.54it/s]
+(MainProcess pid=4750) INFO 12-21 14:29:04 [utils.py:88] Sampling input_len from [255, 255] and output_len from [1024, 1024]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CachedTokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: 2.24
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     134       
+Failed requests:                         0         
+Request rate configured (RPS):           2.24      
+Benchmark duration (s):                  77.97     
+Total input tokens:                      34304     
+Total generated tokens:                  137216    
+Request throughput (req/s):              1.72      
+Output token throughput (tok/s):         1759.87   
+Peak output token throughput (tok/s):    2790.00   
+Peak concurrent requests:                56.00     
+Total token throughput (tok/s):          2199.84   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          74.28     
+Median TTFT (ms):                        75.48     
+P50 TTFT (ms):                           75.48     
+P90 TTFT (ms):                           83.38     
+P99 TTFT (ms):                           90.67     
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          18.24     
+Median TPOT (ms):                        18.37     
+P50 TPOT (ms):                           18.37     
+P90 TPOT (ms):                           18.61     
+P99 TPOT (ms):                           18.63     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           18.24     
+Median ITL (ms):                         18.15     
+P50 ITL (ms):                            18.15     
+P90 ITL (ms):                            18.73     
+P99 ITL (ms):                            25.52     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          18734.07  
+Median E2EL (ms):                        18878.51  
+P50 E2EL (ms):                           18878.51  
+P90 E2EL (ms):                           19107.13  
+P99 E2EL (ms):                           19137.08  
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name random --random-input-len 256 --random-output-len 1024 --ignore-eos --num-prompts 202 --request-rate 3.36 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/decode_heavy/rate=3.36 --result-filename bench.json --label decode_heavy --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=decode_heavy --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7e785cba85c0>, trust_remote_code=False, seed=0, num_prompts=202, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=256, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='decode_heavy', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=3.36, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=decode_heavy'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/decode_heavy/rate=3.36', result_filename='bench.json', ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-c3af8619-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 898.81it/s]
+(MainProcess pid=4943) INFO 12-21 14:30:34 [utils.py:88] Sampling input_len from [255, 255] and output_len from [1024, 1024]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CachedTokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: 3.36
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     202       
+Failed requests:                         0         
+Request rate configured (RPS):           3.36      
+Benchmark duration (s):                  78.86     
+Total input tokens:                      51712     
+Total generated tokens:                  206848    
+Request throughput (req/s):              2.56      
+Output token throughput (tok/s):         2623.00   
+Peak output token throughput (tok/s):    3895.00   
+Peak concurrent requests:                81.00     
+Total token throughput (tok/s):          3278.75   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          77.23     
+Median TTFT (ms):                        77.84     
+P50 TTFT (ms):                           77.84     
+P90 TTFT (ms):                           87.36     
+P99 TTFT (ms):                           98.66     
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          19.24     
+Median TPOT (ms):                        19.32     
+P50 TPOT (ms):                           19.32     
+P90 TPOT (ms):                           20.08     
+P99 TPOT (ms):                           20.22     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           19.24     
+Median ITL (ms):                         18.85     
+P50 ITL (ms):                            18.85     
+P90 ITL (ms):                            20.20     
+P99 ITL (ms):                            38.51     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          19759.10  
+Median E2EL (ms):                        19845.23  
+P50 E2EL (ms):                           19845.23  
+P90 E2EL (ms):                           20623.12  
+P99 E2EL (ms):                           20764.54  
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name random --random-input-len 256 --random-output-len 1024 --ignore-eos --num-prompts 268 --request-rate 4.47 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/decode_heavy/rate=4.47 --result-filename bench.json --label decode_heavy --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=decode_heavy --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x755370eab530>, trust_remote_code=False, seed=0, num_prompts=268, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=256, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='decode_heavy', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=4.47, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=decode_heavy'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/decode_heavy/rate=4.47', result_filename='bench.json', ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-dd4157a0-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1303.25it/s]
+(MainProcess pid=5134) INFO 12-21 14:32:05 [utils.py:88] Sampling input_len from [255, 255] and output_len from [1024, 1024]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CachedTokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: 4.47
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     268       
+Failed requests:                         0         
+Request rate configured (RPS):           4.47      
+Benchmark duration (s):                  79.38     
+Total input tokens:                      68608     
+Total generated tokens:                  274432    
+Request throughput (req/s):              3.38      
+Output token throughput (tok/s):         3457.04   
+Peak output token throughput (tok/s):    4840.00   
+Peak concurrent requests:                107.00    
+Total token throughput (tok/s):          4321.30   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          83.36     
+Median TTFT (ms):                        79.88     
+P50 TTFT (ms):                           79.88     
+P90 TTFT (ms):                           105.03    
+P99 TTFT (ms):                           135.35    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          20.45     
+Median TPOT (ms):                        20.84     
+P50 TPOT (ms):                           20.84     
+P90 TPOT (ms):                           20.98     
+P99 TPOT (ms):                           21.04     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           20.46     
+Median ITL (ms):                         20.22     
+P50 ITL (ms):                            20.22     
+P90 ITL (ms):                            21.84     
+P99 ITL (ms):                            40.70     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          21005.53  
+Median E2EL (ms):                        21392.09  
+P50 E2EL (ms):                           21392.09  
+P90 E2EL (ms):                           21557.73  
+P99 E2EL (ms):                           21623.16  
+==================================================
+    workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+decode_heavy  1.12   67     0   0.86        884      71.2      79.1     17.4     19.2    17951         -      -        -
+decode_heavy  2.24  134     0   1.72       1760      75.5      90.7     18.2     25.5    18879         -      -        -
+decode_heavy  3.36  202     0   2.56       2623      77.8      98.7     18.8     38.5    19845         -      -        -
+decode_heavy  4.47  268     0   3.38       3457      79.9     135.4     20.2     40.7    21392         -      -        -
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/sweep: PASS (393s)
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name random --random-input-len 256 --random-output-len 1024 --ignore-eos --num-prompts 8 --request-rate inf --seed 1 --disable-tqdm
+Found duplicate keys --seed
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x719f69bef480>, trust_remote_code=False, seed=1, num_prompts=8, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=256, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=False, save_detailed=False, append_result=False, metadata=None, result_dir=None, result_filename=None, ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-3daa4135-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 901.05it/s]
+(MainProcess pid=5328) INFO 12-21 14:33:40 [utils.py:88] Sampling input_len from [255, 255] and output_len from [1024, 1024]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CachedTokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     8         
+Failed requests:                         0         
+Benchmark duration (s):                  17.69     
+Total input tokens:                      2048      
+Total generated tokens:                  8192      
+Request throughput (req/s):              0.45      
+Output token throughput (tok/s):         463.11    
+Peak output token throughput (tok/s):    472.00    
+Peak concurrent requests:                8.00      
+Total token throughput (tok/s):          578.89    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          92.27     
+Median TTFT (ms):                        110.58    
+P50 TTFT (ms):                           110.58    
+P90 TTFT (ms):                           125.50    
+P99 TTFT (ms):                           125.75    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          17.14     
+Median TPOT (ms):                        17.16     
+P50 TPOT (ms):                           17.16     
+P90 TPOT (ms):                           17.20     
+P99 TPOT (ms):                           17.21     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           17.14     
+Median ITL (ms):                         17.12     
+P50 ITL (ms):                            17.12     
+P90 ITL (ms):                            17.40     
+P99 ITL (ms):                            17.72     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          17622.23  
+Median E2EL (ms):                        17664.73  
+P50 E2EL (ms):                           17664.73  
+P90 E2EL (ms):                           17686.54  
+P99 E2EL (ms):                           17687.56  
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name random --random-input-len 256 --random-output-len 1024 --ignore-eos --num-prompts 134 --request-rate 2.24 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/repeat_1/decode_heavy/rate=2.24 --result-filename bench.json --label decode_heavy --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=decode_heavy --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7078b084f530>, trust_remote_code=False, seed=0, num_prompts=134, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=256, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='decode_heavy', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=2.24, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=decode_heavy'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/repeat_1/decode_heavy/rate=2.24', result_filename='bench.json', ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-42e236e9-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1145.78it/s]
+(MainProcess pid=5524) INFO 12-21 14:34:09 [utils.py:88] Sampling input_len from [255, 255] and output_len from [1024, 1024]
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer CachedTokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: 2.24
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     134       
+Failed requests:                         0         
+Request rate configured (RPS):           2.24      
+Benchmark duration (s):                  77.85     
+Total input tokens:                      34304     
+Total generated tokens:                  137216    
+Request throughput (req/s):              1.72      
+Output token throughput (tok/s):         1762.49   
+Peak output token throughput (tok/s):    2786.00   
+Peak concurrent requests:                56.00     
+Total token throughput (tok/s):          2203.11   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          73.61     
+Median TTFT (ms):                        72.85     
+P50 TTFT (ms):                           72.85     
+P90 TTFT (ms):                           82.85     
+P99 TTFT (ms):                           102.74    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          18.24     
+Median TPOT (ms):                        18.40     
+P50 TPOT (ms):                           18.40     
+P90 TPOT (ms):                           18.60     
+P99 TPOT (ms):                           18.63     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           18.24     
+Median ITL (ms):                         18.16     
+P50 ITL (ms):                            18.16     
+P90 ITL (ms):                            18.78     
+P99 ITL (ms):                            26.36     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          18732.89  
+Median E2EL (ms):                        18896.72  
+P50 E2EL (ms):                           18896.72  
+P90 E2EL (ms):                           19105.07  
+P99 E2EL (ms):                           19136.84  
+==================================================
+    workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+decode_heavy  2.24  134     0   1.72       1762      72.9     102.7     18.2     26.4    18897         -      -        -
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/repeat: PASS (120s)
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name sharegpt --dataset-path /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 8 --request-rate inf --seed 1 --disable-tqdm
+Found duplicate keys --seed
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x715d5c6ab530>, trust_remote_code=False, seed=1, num_prompts=8, dataset_name='sharegpt', no_stream=False, dataset_path='/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json', no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=False, save_detailed=False, append_result=False, metadata=None, result_dir=None, result_filename=None, ignore_eos=False, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-ecaae07e-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1106.92it/s]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     8         
+Failed requests:                         0         
+Benchmark duration (s):                  8.88      
+Total input tokens:                      1392      
+Total generated tokens:                  2004      
+Request throughput (req/s):              0.90      
+Output token throughput (tok/s):         225.73    
+Peak output token throughput (tok/s):    372.00    
+Peak concurrent requests:                8.00      
+Total token throughput (tok/s):          382.53    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          81.76     
+Median TTFT (ms):                        68.57     
+P50 TTFT (ms):                           68.57     
+P90 TTFT (ms):                           147.74    
+P99 TTFT (ms):                           148.32    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          16.96     
+Median TPOT (ms):                        16.78     
+P50 TPOT (ms):                           16.78     
+P90 TPOT (ms):                           17.39     
+P99 TPOT (ms):                           18.07     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           16.76     
+Median ITL (ms):                         16.75     
+P50 ITL (ms):                            16.75     
+P90 ITL (ms):                            16.88     
+P99 ITL (ms):                            17.17     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          4264.41   
+Median E2EL (ms):                        4300.46   
+P50 E2EL (ms):                           4300.46   
+P90 E2EL (ms):                           6939.38   
+P99 E2EL (ms):                           8681.96   
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name sharegpt --dataset-path /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 256 --request-rate inf --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/probe/sharegpt/rate=inf --result-filename bench.json --label sharegpt --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=sharegpt --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7e0139b6c670>, trust_remote_code=False, seed=0, num_prompts=256, dataset_name='sharegpt', no_stream=False, dataset_path='/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json', no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='sharegpt', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=sharegpt'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/probe/sharegpt/rate=inf', result_filename='bench.json', ignore_eos=False, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-5fcbfdad-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 924.67it/s]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     256       
+Failed requests:                         0         
+Benchmark duration (s):                  15.87     
+Total input tokens:                      54084     
+Total generated tokens:                  54377     
+Request throughput (req/s):              16.13     
+Output token throughput (tok/s):         3426.19   
+Peak output token throughput (tok/s):    8833.00   
+Peak concurrent requests:                256.00    
+Total token throughput (tok/s):          6833.93   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          1035.43   
+Median TTFT (ms):                        1009.88   
+P50 TTFT (ms):                           1009.88   
+P90 TTFT (ms):                           1519.33   
+P99 TTFT (ms):                           1798.83   
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          34.22     
+Median TPOT (ms):                        22.61     
+P50 TPOT (ms):                           22.61     
+P90 TPOT (ms):                           65.63     
+P99 TPOT (ms):                           180.68    
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           21.85     
+Median ITL (ms):                         19.73     
+P50 ITL (ms):                            19.73     
+P90 ITL (ms):                            21.11     
+P99 ITL (ms):                            188.35    
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          5654.24   
+Median E2EL (ms):                        4702.70   
+P50 E2EL (ms):                           4702.70   
+P90 E2EL (ms):                           11420.26  
+P99 E2EL (ms):                           15793.31  
+==================================================
+    workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+decode_heavy   inf  256     0   4.47       4582    1123.5    1813.4     21.9    112.2    37862         -      -        -
+    sharegpt   inf  256     0  16.13       3426    1009.9    1798.8     19.7    188.3     4703         -      -        -
+--- Llama-3.1-8B-Instruct/agg_dp4/sharegpt/probe: PASS (57s)
+--- Llama-3.1-8B-Instruct/agg_dp4/sharegpt/probe_saturated: SATURATED (peak waiting {'aggregated_max_waiting': 44.0})
+decode_heavy (capacity 4.47 req/s): 1.12 req/s x 67, 2.24 req/s x 134, 3.36 req/s x 202, 4.47 req/s x 268
+sharegpt (capacity 16.1 req/s): 4.03 req/s x 242, 8.07 req/s x 484, 12.1 req/s x 600, 16.1 req/s x 600
+--- Llama-3.1-8B-Instruct/agg_dp4/sharegpt/plan: PASS (0s)
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name sharegpt --dataset-path /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 8 --request-rate inf --seed 1 --disable-tqdm
+Found duplicate keys --seed
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x72dad9f37530>, trust_remote_code=False, seed=1, num_prompts=8, dataset_name='sharegpt', no_stream=False, dataset_path='/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json', no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=False, save_detailed=False, append_result=False, metadata=None, result_dir=None, result_filename=None, ignore_eos=False, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-85e9c67d-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1093.33it/s]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     8         
+Failed requests:                         0         
+Benchmark duration (s):                  8.90      
+Total input tokens:                      1392      
+Total generated tokens:                  2004      
+Request throughput (req/s):              0.90      
+Output token throughput (tok/s):         225.16    
+Peak output token throughput (tok/s):    366.00    
+Peak concurrent requests:                8.00      
+Total token throughput (tok/s):          381.56    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          77.30     
+Median TTFT (ms):                        64.44     
+P50 TTFT (ms):                           64.44     
+P90 TTFT (ms):                           142.41    
+P99 TTFT (ms):                           143.04    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          16.90     
+Median TPOT (ms):                        16.90     
+P50 TPOT (ms):                           16.90     
+P90 TPOT (ms):                           17.06     
+P99 TPOT (ms):                           17.15     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           16.85     
+Median ITL (ms):                         16.83     
+P50 ITL (ms):                            16.83     
+P90 ITL (ms):                            16.98     
+P99 ITL (ms):                            17.32     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          4281.90   
+Median E2EL (ms):                        4326.36   
+P50 E2EL (ms):                           4326.36   
+P90 E2EL (ms):                           6946.61   
+P99 E2EL (ms):                           8702.13   
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name sharegpt --dataset-path /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 242 --request-rate 4.03 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/sharegpt/rate=4.03 --result-filename bench.json --label sharegpt --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=sharegpt --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x72161c08b530>, trust_remote_code=False, seed=0, num_prompts=242, dataset_name='sharegpt', no_stream=False, dataset_path='/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json', no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='sharegpt', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=4.03, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=sharegpt'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/sharegpt/rate=4.03', result_filename='bench.json', ignore_eos=False, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-5ee2c80c-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1023.35it/s]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: 4.03
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     242       
+Failed requests:                         0         
+Request rate configured (RPS):           4.03      
+Benchmark duration (s):                  71.30     
+Total input tokens:                      51158     
+Total generated tokens:                  51591     
+Request throughput (req/s):              3.39      
+Output token throughput (tok/s):         723.53    
+Peak output token throughput (tok/s):    1168.00   
+Peak concurrent requests:                28.00     
+Total token throughput (tok/s):          1440.99   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          64.03     
+Median TTFT (ms):                        57.48     
+P50 TTFT (ms):                           57.48     
+P90 TTFT (ms):                           97.25     
+P99 TTFT (ms):                           120.15    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          17.23     
+Median TPOT (ms):                        17.14     
+P50 TPOT (ms):                           17.14     
+P90 TPOT (ms):                           17.53     
+P99 TPOT (ms):                           19.42     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           17.18     
+Median ITL (ms):                         16.98     
+P50 ITL (ms):                            16.98     
+P90 ITL (ms):                            17.31     
+P99 ITL (ms):                            20.79     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          3709.08   
+Median E2EL (ms):                        2798.07   
+P50 E2EL (ms):                           2798.07   
+P90 E2EL (ms):                           8988.54   
+P99 E2EL (ms):                           13231.85  
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name sharegpt --dataset-path /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 484 --request-rate 8.07 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/sharegpt/rate=8.07 --result-filename bench.json --label sharegpt --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=sharegpt --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7b783221f480>, trust_remote_code=False, seed=0, num_prompts=484, dataset_name='sharegpt', no_stream=False, dataset_path='/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json', no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='sharegpt', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=8.07, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=sharegpt'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/sharegpt/rate=8.07', result_filename='bench.json', ignore_eos=False, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-acccd1e0-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1007.18it/s]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: 8.07
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     484       
+Failed requests:                         0         
+Request rate configured (RPS):           8.07      
+Benchmark duration (s):                  71.42     
+Total input tokens:                      96894     
+Total generated tokens:                  102668    
+Request throughput (req/s):              6.78      
+Output token throughput (tok/s):         1437.57   
+Peak output token throughput (tok/s):    2465.00   
+Peak concurrent requests:                57.00     
+Total token throughput (tok/s):          2794.30   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          67.20     
+Median TTFT (ms):                        58.69     
+P50 TTFT (ms):                           58.69     
+P90 TTFT (ms):                           102.63    
+P99 TTFT (ms):                           127.79    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          17.77     
+Median TPOT (ms):                        17.65     
+P50 TPOT (ms):                           17.65     
+P90 TPOT (ms):                           18.29     
+P99 TPOT (ms):                           21.19     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           17.70     
+Median ITL (ms):                         17.26     
+P50 ITL (ms):                            17.26     
+P90 ITL (ms):                            17.83     
+P99 ITL (ms):                            36.82     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          3804.55   
+Median E2EL (ms):                        3109.28   
+P50 E2EL (ms):                           3109.28   
+P90 E2EL (ms):                           8872.79   
+P99 E2EL (ms):                           13600.99  
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name sharegpt --dataset-path /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 600 --request-rate 12.1 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/sharegpt/rate=12.1 --result-filename bench.json --label sharegpt --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=sharegpt --disable-tqdm
+
+=== [14:49:09 +0m] preflight
+== host
+e8b42b13c43d
+2026-12-21T14:49:09Z
+64
+               total        used        free      shared  buff/cache   available
+Mem:             503           9         494           0           3         494
+addresses: 172.18.0.2 
+Model name:                              AMD EPYC 7452 32-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      32
+Socket(s):                               1
+CPU max MHz:                             2350.0000
+NUMA node(s):                            1
+== gpus
+index, name, memory.total [MiB], driver_version, pci.bus_id
+0, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.13, 00000000:81:00.0
+1, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.13, 00000000:82:00.0
+2, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.13, 00000000:C1:00.0
+3, NVIDIA GeForce RTX 4090, 24564 MiB, 595.112.13, 00000000:C2:00.0
+-- interconnect (PIX/PXB/PHB/SYS = PCIe path, NV# = NVLink)
+	[4mGPU0	GPU1	GPU2	GPU3	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	PHB	NODE	NODE	0-63	0		N/A
+GPU1	PHB	 X 	NODE	NODE	0-63	0		N/A
+GPU2	NODE	NODE	 X 	PHB	0-63	0		N/A
+GPU3	NODE	NODE	PHB	 X 	0-63	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+== python stack
+vllm               0.35.0
+nixl               1.5.2
+nixl-cu13          1.5.2
+torch              2.14.0+cu132
+flashinfer-python  0.7.6.post1
+torch cuda runtime 13.2, cuda available: True
+  cuda:0 NVIDIA GeForce RTX 4090 sm_89
+  cuda:1 NVIDIA GeForce RTX 4090 sm_89
+  cuda:2 NVIDIA GeForce RTX 4090 sm_89
+  cuda:3 NVIDIA GeForce RTX 4090 sm_89
+== hugging face
+HF_TOKEN set
+== result
+PREFLIGHT OK
+--- preflight: PASS (3s)
+
+=== [14:49:12 +0m] datasets
+/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json
+--- datasets: PASS (1s)
+
+=== [14:49:13 +0m] PCIe topology
+	[4mGPU0	GPU1	GPU2	GPU3	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	PHB	NODE	NODE	0-63	0		N/A
+GPU1	PHB	 X 	NODE	NODE	0-63	0		N/A
+GPU2	NODE	NODE	 X 	PHB	0-63	0		N/A
+GPU3	NODE	NODE	PHB	 X 	0-63	0		N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+ 	[4mGPU0	GPU1	GPU2	GPU3	[0m
+ GPU0	X	CNS	CNS	CNS	
+ GPU1	CNS	X	CNS	CNS	
+ GPU2	CNS	CNS	X	CNS	
+ GPU3	CNS	CNS	CNS	X	
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  U    = Unknown
+
+=== [14:49:13 +0m] Llama-3.1-8B-Instruct: download
+Fetching 11 files:   0%|          | 0/11 [00:00<?, ?it/s]Fetching 11 files: 100%|██████████| 11/11 [00:00<00:00, 961.41it/s]
+/root/.cache/huggingface/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659
+--- Llama-3.1-8B-Instruct/download: PASS (1s)
+
+=== [14:49:14 +0m] Llama-3.1-8B-Instruct/agg_dp4: aggregated, 4 data-parallel engines (configs/topologies/4gpu_agg_dp4.yaml)
+# agg-0 (aggregated) on gpu0 -> http://127.0.0.1:8300
+CUDA_VISIBLE_DEVICES=0,1,2,3 VLLM_SERVER_DEV_MODE=1 vllm serve meta-llama/Llama-3.1-8B-Instruct --host 0.0.0.0 --port 8300 --max-model-len 8192 --tensor-parallel-size 1 --kv-cache-memory-bytes=3556769792 --seed=0 --data-parallel-size=4
+
+started agg-0 (aggregated) pid=260 port=8300
+ready agg-0 after 76s
+## agg-0.log
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 14.96 GiB memory and 10.497635 seconds
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Model loading took 14.96 GiB memory and 10.522461 seconds
+Model loading took 14.96 GiB memory and 10.423326 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Model loading took 14.96 GiB memory and 10.548421 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_3/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_2/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_1/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_0/backbone for vLLM's torch.compile
+[backbone] torch.compile and initial profiling/warmup run together took 20.53 s in total
+[backbone] torch.compile and initial profiling/warmup run together took 20.73 s in total
+[backbone] torch.compile and initial profiling/warmup run together took 20.71 s in total
+--- Llama-3.1-8B-Instruct/agg_dp4/up: PASS
+skip decode_heavy rate=inf (summary.json exists)
+    workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+decode_heavy   inf  256     0   4.47       4582    1123.5    1813.4     21.9    112.2    37862         -      -        -
+    sharegpt   inf  256     0  16.13       3426    1009.9    1798.8     19.7    188.3     4703         -      -        -
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/probe: PASS (0s)
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/probe_saturated: SATURATED (peak waiting {'aggregated_max_waiting': 44.0})
+decode_heavy (capacity 4.47 req/s): 1.12 req/s x 67, 2.24 req/s x 134, 3.36 req/s x 202, 4.47 req/s x 268
+sharegpt (capacity 16.1 req/s): 4.03 req/s x 242, 8.07 req/s x 484, 12.1 req/s x 600, 16.1 req/s x 600
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/plan: PASS (0s)
+skip decode_heavy rate=1.12 (summary.json exists)
+skip decode_heavy rate=2.24 (summary.json exists)
+skip decode_heavy rate=3.36 (summary.json exists)
+skip decode_heavy rate=4.47 (summary.json exists)
+    workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+decode_heavy  1.12   67     0   0.86        884      71.2      79.1     17.4     19.2    17951         -      -        -
+decode_heavy  2.24  134     0   1.72       1760      75.5      90.7     18.2     25.5    18879         -      -        -
+decode_heavy  3.36  202     0   2.56       2623      77.8      98.7     18.8     38.5    19845         -      -        -
+decode_heavy  4.47  268     0   3.38       3457      79.9     135.4     20.2     40.7    21392         -      -        -
+    sharegpt  4.03  242     0   3.39        724      57.5     120.1     17.0     20.8     2798         -      -        -
+    sharegpt  8.07  484     0   6.78       1438      58.7     127.8     17.3     36.8     3109         -      -        -
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/sweep: PASS (1s)
+skip decode_heavy rate=2.24 (summary.json exists)
+    workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+decode_heavy  2.24  134     0   1.72       1762      72.9     102.7     18.2     26.4    18897         -      -        -
+--- Llama-3.1-8B-Instruct/agg_dp4/decode_heavy/repeat: PASS (0s)
+skip sharegpt rate=inf (summary.json exists)
+    workload  rate   ok  fail  req/s  out tok/s  TTFT p50  TTFT p99  ITL p50  ITL p99  E2E p50  KV xfers  KV ms  KV MB/s
+decode_heavy   inf  256     0   4.47       4582    1123.5    1813.4     21.9    112.2    37862         -      -        -
+    sharegpt   inf  256     0  16.13       3426    1009.9    1798.8     19.7    188.3     4703         -      -        -
+--- Llama-3.1-8B-Instruct/agg_dp4/sharegpt/probe: PASS (0s)
+--- Llama-3.1-8B-Instruct/agg_dp4/sharegpt/probe_saturated: SATURATED (peak waiting {'aggregated_max_waiting': 44.0})
+decode_heavy (capacity 4.47 req/s): 1.12 req/s x 67, 2.24 req/s x 134, 3.36 req/s x 202, 4.47 req/s x 268
+sharegpt (capacity 16.1 req/s): 4.03 req/s x 242, 8.07 req/s x 484, 12.1 req/s x 600, 16.1 req/s x 600
+--- Llama-3.1-8B-Instruct/agg_dp4/sharegpt/plan: PASS (0s)
+skip sharegpt rate=4.03 (summary.json exists)
+skip sharegpt rate=8.07 (summary.json exists)
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name sharegpt --dataset-path /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 8 --request-rate inf --seed 1 --disable-tqdm
+Found duplicate keys --seed
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x78899e267480>, trust_remote_code=False, seed=1, num_prompts=8, dataset_name='sharegpt', no_stream=False, dataset_path='/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json', no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=False, save_detailed=False, append_result=False, metadata=None, result_dir=None, result_filename=None, ignore_eos=False, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-ec5a778d-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 917.44it/s]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     8         
+Failed requests:                         0         
+Benchmark duration (s):                  8.98      
+Total input tokens:                      1392      
+Total generated tokens:                  2004      
+Request throughput (req/s):              0.89      
+Output token throughput (tok/s):         223.23    
+Peak output token throughput (tok/s):    360.00    
+Peak concurrent requests:                8.00      
+Total token throughput (tok/s):          378.29    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          104.43    
+Median TTFT (ms):                        99.63     
+P50 TTFT (ms):                           99.63     
+P90 TTFT (ms):                           153.65    
+P99 TTFT (ms):                           154.42    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          16.90     
+Median TPOT (ms):                        16.78     
+P50 TPOT (ms):                           16.78     
+P90 TPOT (ms):                           17.22     
+P99 TPOT (ms):                           17.42     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           16.79     
+Median ITL (ms):                         16.76     
+P50 ITL (ms):                            16.76     
+P90 ITL (ms):                            16.93     
+P99 ITL (ms):                            17.18     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          4293.05   
+Median E2EL (ms):                        4308.16   
+P50 E2EL (ms):                           4308.16   
+P90 E2EL (ms):                           7005.57   
+P99 E2EL (ms):                           8777.59   
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name sharegpt --dataset-path /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 600 --request-rate 12.1 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/sharegpt/rate=12.1 --result-filename bench.json --label sharegpt --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=sharegpt --disable-tqdm
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7b92d0e245c0>, trust_remote_code=False, seed=0, num_prompts=600, dataset_name='sharegpt', no_stream=False, dataset_path='/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json', no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='sharegpt', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=12.1, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=sharegpt'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/sharegpt/rate=12.1', result_filename='bench.json', ignore_eos=False, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-a5426240-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 898.83it/s]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: 12.1
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     600       
+Failed requests:                         0         
+Request rate configured (RPS):           12.10     
+Benchmark duration (s):                  62.62     
+Total input tokens:                      121193    
+Total generated tokens:                  125945    
+Request throughput (req/s):              9.58      
+Output token throughput (tok/s):         2011.16   
+Peak output token throughput (tok/s):    3371.00   
+Peak concurrent requests:                79.00     
+Total token throughput (tok/s):          3946.43   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          69.63     
+Median TTFT (ms):                        61.07     
+P50 TTFT (ms):                           61.07     
+P90 TTFT (ms):                           103.04    
+P99 TTFT (ms):                           141.73    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          18.28     
+Median TPOT (ms):                        18.19     
+P50 TPOT (ms):                           18.19     
+P90 TPOT (ms):                           18.94     
+P99 TPOT (ms):                           22.04     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           18.23     
+Median ITL (ms):                         17.56     
+P50 ITL (ms):                            17.56     
+P90 ITL (ms):                            18.32     
+P99 ITL (ms):                            43.78     
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          3877.33   
+Median E2EL (ms):                        3044.06   
+P50 E2EL (ms):                           3044.06   
+P90 E2EL (ms):                           9178.93   
+P99 E2EL (ms):                           14092.41  
+==================================================
+$ vllm bench serve --base-url http://127.0.0.1:8300 --model meta-llama/Llama-3.1-8B-Instruct --tokenizer meta-llama/Llama-3.1-8B-Instruct --seed 0 --temperature 0 --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 --dataset-name sharegpt --dataset-path /root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json --num-prompts 600 --request-rate 16.1 --save-result --save-detailed --result-dir /root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/sharegpt/rate=16.1 --result-filename bench.json --label sharegpt --metadata topology=4gpu-agg-dp4 mode=aggregated revision=641b0a1-dirty workload=sharegpt --disable-tqdm
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_transports/default.py", line 250, in handle_request
+    resp = self._pool.handle_request(req)
+  File "/usr/local/lib/python3.14/dist-packages/httpcore/_sync/connection_pool.py", line 256, in handle_request
+    raise exc from None
+  File "/usr/local/lib/python3.14/dist-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+    response = connection.handle_request(
+        pool_request.request
+    )
+  File "/usr/local/lib/python3.14/dist-packages/httpcore/_sync/connection.py", line 101, in handle_request
+    raise exc
+  File "/usr/local/lib/python3.14/dist-packages/httpcore/_sync/connection.py", line 78, in handle_request
+    stream = self._connect(request)
+  File "/usr/local/lib/python3.14/dist-packages/httpcore/_sync/connection.py", line 124, in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+  File "/usr/local/lib/python3.14/dist-packages/httpcore/_backends/sync.py", line 207, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/httpcore/_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/root/pdcluster/src/pdcluster/bench.py", line 1199, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/root/pdcluster/src/pdcluster/bench.py", line 1195, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/root/pdcluster/src/pdcluster/bench.py", line 376, in cmd_run
+    ok = run_point(client, topo, argv, point_dir, params,
+                   reset_cache=not args.no_reset_cache,
+                   sample_interval=args.sample_interval)
+  File "/root/pdcluster/src/pdcluster/bench.py", line 265, in run_point
+    after = metrics.scrape(client, urls)
+  File "/root/pdcluster/src/pdcluster/metrics.py", line 149, in scrape
+    resp = client.get(url)
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_client.py", line 1053, in get
+    return self.request(
+           ~~~~~~~~~~~~^
+        "GET",
+        ^^^^^^
+    ...<7 lines>...
+        extensions=extensions,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+        request,
+    ...<2 lines>...
+        history=[],
+    )
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+        request,
+        follow_redirects=follow_redirects,
+        history=history,
+    )
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.14/dist-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: [Errno 111] Connection refused
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x71d828eb3480>, trust_remote_code=False, seed=0, num_prompts=600, dataset_name='sharegpt', no_stream=False, dataset_path='/root/pdcluster/data/ShareGPT_V3_unfiltered_cleaned_split.json', no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, random_mm_video_encode_fps=30.0, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label='sharegpt', backend='openai', base_url='http://127.0.0.1:8300', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='meta-llama/Llama-3.1-8B-Instruct', input_len=None, output_len=None, tokenizer='meta-llama/Llama-3.1-8B-Instruct', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=16.1, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=True, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=['topology=4gpu-agg-dp4', 'mode=aggregated', 'revision=641b0a1-dirty', 'workload=sharegpt'], result_dir='/root/pdcluster/runs/phase6-20261221T142323Z/Llama-3.1-8B-Instruct/agg_dp4/sweep/sharegpt/rate=16.1', result_filename='bench.json', ignore_eos=False, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=None, request_id_prefix='bench-e2363b96-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]
+Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 900.87it/s]
+sent SIGTERM to agg-0 (pgid 260)

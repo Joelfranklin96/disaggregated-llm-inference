@@ -1,0 +1,8 @@
+agg_dp4  14:54:44-15:14:34 GPU0: mean utilization  69% (238 samples)
+agg_dp4  14:54:44-15:14:34 GPU1: mean utilization  70% (238 samples)
+agg_dp4  14:54:44-15:14:34 GPU2: mean utilization  71% (238 samples)
+agg_dp4  14:54:44-15:14:34 GPU3: mean utilization  73% (238 samples)
+pd_1p3d  15:14:34-15:36:13 GPU0: mean utilization  10% (260 samples)
+pd_1p3d  15:14:34-15:36:13 GPU1: mean utilization  68% (260 samples)
+pd_1p3d  15:14:34-15:36:13 GPU2: mean utilization  64% (260 samples)
+pd_1p3d  15:14:34-15:36:13 GPU3: mean utilization  66% (260 samples)

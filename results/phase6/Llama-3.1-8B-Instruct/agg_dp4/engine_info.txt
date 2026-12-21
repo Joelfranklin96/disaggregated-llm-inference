@@ -1,0 +1,41 @@
+## agg-0.log
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Resolved architecture: LlamaForCausalLM
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Using Transformers modeling backend.
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Model loading took 14.96 GiB memory and 10.569884 seconds
+Model loading took 14.96 GiB memory and 10.572097 seconds
+Backends selected for TransformersForCausalLM (meta-llama/Llama-3.1-8B-Instruct):
+  attention |    32 | FLASH_ATTN               | model.layers.[0-31].self_attn.attn
+  linear    |   130 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-31].self_attn.{o_proj,qkv_proj}, model.layers.[0-31].mlp.{down_proj,gate_up_proj}, lm_head
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Model loading took 14.96 GiB memory and 10.567421 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+Model loading took 14.96 GiB memory and 10.641523 seconds
+Using LBNHC KV cache layout.
+[backbone] Starting torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_2/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_1/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_3/backbone for vLLM's torch.compile
+[backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/52498a49e4/rank_0_0/backbone for vLLM's torch.compile
+[backbone] torch.compile and initial profiling/warmup run together took 12.05 s in total
+[backbone] torch.compile and initial profiling/warmup run together took 11.91 s in total
+[backbone] torch.compile and initial profiling/warmup run together took 12.10 s in total

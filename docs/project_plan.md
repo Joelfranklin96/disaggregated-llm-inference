@@ -7,9 +7,10 @@ each remaining phase does.
 
 **Last updated:** 2026-12-21. The revised seven-phase plan was approved by the project owner on
 2026-12-19. Phases 1-5 are complete. The Phase 5 GPU session ran on 2026-12-21 ($5.09), and
-its results, analysed locally, are in `docs/phase5_results.md`. **Next action: the owner
-reviews and commits the Phase 5 results and the fixes from its lessons, then decides whether
-to start the Phase 6 preparation (local, $0).**
+its results, analysed locally, are in `docs/phase5_results.md`. The Phase 6 preparation is
+done and rehearsed against mock engines (`docs/phase6_runbook.md`). **Next action: the owner
+reviews and commits the Phase 6 preparation, runs the RunPod dry run for 4x RTX 4090, and
+decides whether to approve the Phase 6 GPU session.**
 
 ## 1. Goal
 
@@ -107,14 +108,13 @@ the 8B leaves only 3.5-4.4 GiB of KV cache per 24 GB GPU (27-31k tokens).
 | 3. Disaggregation and KV transfer cost | complete (2026-12-18) | $3.19 | `docs/phase3_results.md`, `results/phase3/`, `docs/phase3_runbook.md` |
 | 4. Goodput under SLOs (local) | complete (2026-12-19) | $0 | `docs/phase4_goodput.md`, `results/phase4/` |
 | 5. Intra-node transport, equivalence, repeatability | complete (2026-12-21) | $5.09 | `docs/phase5_results.md`, `results/phase5/`, `docs/phase5_runbook.md` |
-| 6. 1P3D vs aggregated DP4, decode-heavy | planned | ~$6-7.50 | - |
+| 6. 1P3D vs aggregated DP4, decode-heavy | prepared and rehearsed; GPU session not run | ~$6-7.50 | `docs/phase6_runbook.md` |
 | 7. Final report | planned | $0 | - |
 
-**Repository state at the time of writing:** Phases 1-4 and the Phase 5 preparation are
-committed (`2df0b30`). The Phase 5 results (`docs/phase5_results.md`, `results/phase5/`) and
-the fixes from its lessons (launcher fail-fast, line-buffered engine logs, CPU in the
-preflight) are not yet committed; the owner has been given the commit commands. Check
-`git status` before starting new work.
+**Repository state at the time of writing:** Phases 1-5, including the Phase 5 results and
+the clearer plots, are committed (`139cec3`). The Phase 6 preparation (topologies, session
+script, `pdcluster-bench balance`, runbook) is not yet committed; the owner has been given the
+commit commands. Check `git status` before starting new work.
 
 **Owner actions outstanding:** reconcile the Phase 3 ($3.19, pod `hmf6giwn7m5aqn`) and Phase 5
 ($5.09, pod `8nwu7gr9eunyzg`) ledger rows with the RunPod billing page. The AWS GPU quota
@@ -381,13 +381,17 @@ the Phase 4 SLOs?
   1-3, distinct ports and NIXL side-channel ports, the existing proxy with 3 decoders).
 - Transport: the fastest one verified in Phase 5, which is T0, TCP over `eth0` (decode-heavy
   moves about 32 MiB per request, so transport mainly affects TTFT and the comparison stays
-  about GPU allocation). Because its speed varied between pods, the session starts with one
-  T0 KV probe (8B) to record the link it actually had.
+  about GPU allocation). Because its speed varied between pods, the session runs one T0 KV
+  probe (8B) to record the link it actually had, on the 1P3D engines right before their
+  sweeps (same pod and link, no extra engine launch).
 - Decode KV cache: Phase 5 saw the 8B P/D decode cache vary by 16% between launches with the
-  same settings. 1P3D capacity scales with it, so the Phase 6 preparation checks (locally, in
-  the CPU image) whether vLLM 0.35 can fix the KV cache size explicitly, and if so uses the
-  same value for every 8B engine of both topologies. Otherwise `engine_info.txt` records
-  each engine's size, and the comparison reports it.
+  same settings. **Checked in the vLLM 0.35 source (CPU image) and the Phase 5 logs:**
+  aggregated engines size the cache after warmup (vLLM's extensible KV cache, 424 blocks =
+  27,136 tokens in every 8B launch); P/D engines switch that off under NIXL ("no IMEX
+  channel") and size it from a profiling estimate, which varied between cold and warm
+  launches. `--kv-cache-memory-bytes` sets an exact size and disables both. Both Phase 6
+  topologies set it to 3,556,769,792 bytes (424 blocks of 64 tokens, the aggregated engines'
+  size in Phases 3 and 5) on every engine; `engine_info.txt` records it per engine.
 - Model: 8B (the KV-memory-limited case). Workloads: `decode_heavy` primary, `sharegpt`
   secondary if the time budget allows.
 - Capacity probe with about 256 requests (`PROBE_PROMPTS=256`), because Phase 3's 64-request
@@ -410,7 +414,9 @@ available, wait and retry later (no substitute GPU type).
 
 **Deliverables:** the two topology files; `scripts/phase6_session.sh` (shared helpers); a mock
 1P3D topology and rehearsal (`configs/topologies/mock_1p3d.yaml`); `docs/phase6_runbook.md`;
-after the session `docs/phase6_results.md` and `results/phase6/`.
+after the session `docs/phase6_results.md` and `results/phase6/`. **Done before the session:**
+all of these, plus `pdcluster-bench balance` (requests, preemptions and KV usage per decode
+instance and per data-parallel engine, from the recorded `engine_metrics.json`).
 
 **Pass criteria:** both configurations healthy; every point completes with 0 failed requests;
 probe saturates (requests queue at rate=inf); per-decoder balance reported.
@@ -479,11 +485,12 @@ scan it for secrets, write `docs/phaseN_results.md`, and give the owner commit c
 | `docs/phase3_runbook.md`, `docs/phase3_results.md` | Phase 3 session and results |
 | `docs/phase4_goodput.md` | Phase 4 goodput method, SLO maps and predictions for Phases 5-6 |
 | `docs/phase5_runbook.md`, `docs/phase5_results.md` | Phase 5 session and results, with the Phase 4 predictions scored |
+| `docs/phase6_runbook.md` | Phase 6 session (prepared, not run) |
 | `configs/versions.env` | Pinned image digest, versions, models |
-| `configs/topologies/*.yaml` | `2gpu_1p1d`, `2gpu_agg_dp2`, `mock_1p1d`, `mock_agg` |
+| `configs/topologies/*.yaml` | `2gpu_1p1d` (T0) and its variants, `2gpu_agg_dp2`, `2gpu_agg_x2*`, `4gpu_agg_dp4`, `4gpu_1p3d`, `mock_1p1d`, `mock_1p3d`, `mock_agg*` |
 | `configs/workloads.yaml` | `sharegpt`, `prefill_heavy`, `decode_heavy` |
 | `src/pdcluster/` | `topology`, `launcher`, `bench`, `kv_probe`, `pd_smoke`, `metrics`, `mock_engine`, `costs`, `runpod`, `protocol` |
-| `scripts/` | `phase1_session.sh`, `phase3_session.sh`, `remote.sh`, `vllm_cpu.sh`, `preflight.sh`, `nixl_tcp_check.sh`, `dashboards.sh`, `auto_shutdown.sh` |
+| `scripts/` | `phase1_session.sh`, `phase3_session.sh`, `phase5_session.sh`, `phase6_session.sh`, `lib/session.sh`, `hw_bandwidth.py`, `remote.sh`, `vllm_cpu.sh`, `preflight.sh`, `nixl_tcp_check.sh`, `dashboards.sh`, `auto_shutdown.sh` |
 | `results/phase1/`, `results/phase3/`, `results/phase4/`, `results/phase5/` | Committed evidence; `results/phase3/scripts/itl_stalls.py` computes stall counts, `results/phase5/scripts/` the Phase 3 vs 5 comparisons |
 | `runs/` | Git-ignored raw session data, e.g. `runs/phase3-20261218T232403Z/` and its `.tar.gz` |
 | `costs/ledger.csv` | Every paid session with rate, hours and cost |

@@ -128,6 +128,16 @@ median and p99 TTFT, p99 inter-token latency and the share of requests with a ga
 100 ms. The coefficient of variation is the smallest difference between configurations that a
 result may call real. Give `goodput` only the sweep directories, not the repeats.
 
+## Balance across engines
+
+`pdcluster-bench balance DIRS... --out balance.csv` reads the `engine_metrics.json` of every
+point under `DIRS` and reports, for each decoding unit, the requests it completed, its
+preemptions, and the mean and peak of its running and waiting requests and KV cache usage.
+A decoding unit is a decode instance of a P/D topology, or one data-parallel engine of an
+aggregated server (vLLM labels each engine's metrics separately). Prefill instances are
+skipped. A wide spread of requests or KV usage between units shows that the router or the
+data-parallel scheduler, not the topology, limited a point.
+
 ## Goodput under latency SLOs
 
 `pdcluster-bench goodput DIRS... --out OUT` scores finished sweeps offline. It reads every
@@ -184,4 +194,6 @@ The aggregated baseline on the same GPUs is `configs/topologies/2gpu_agg_dp2.yam
 server with two data-parallel engines. `scripts/phase3_session.sh` runs probes, plans and
 sweeps for both, plus the KV probe; see [phase3_runbook.md](phase3_runbook.md).
 `scripts/phase5_session.sh` adds transport variants, repeats and equivalence controls; see
-[phase5_runbook.md](phase5_runbook.md).
+[phase5_runbook.md](phase5_runbook.md). `scripts/phase6_session.sh` compares
+`4gpu_agg_dp4.yaml` with `4gpu_1p3d.yaml` on four GPUs; see
+[phase6_runbook.md](phase6_runbook.md).

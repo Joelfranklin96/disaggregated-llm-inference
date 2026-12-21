@@ -36,7 +36,12 @@ tested locally against a mock engine; GPU time is rented only for short, scripte
   engines diverge alike, and batch-invariant mode makes them identical. See
   [docs/phase5_results.md](docs/phase5_results.md).
 
-Remaining work (Phases 6-7: 1P3D vs aggregated on 4 GPUs, final report), decisions and budget:
+- Phase 6 (1 prefill + 3 decode vs 4 aggregated engines, 8B, decode-heavy, 4x RTX 4090)
+  prepared and rehearsed locally against mock engines; not yet run. Every engine of both
+  topologies gets the same pinned KV cache size. See
+  [docs/phase6_runbook.md](docs/phase6_runbook.md).
+
+Remaining work (Phase 6 GPU session, Phase 7 final report), decisions and budget:
 [docs/project_plan.md](docs/project_plan.md).
 
 ## How the pieces fit
@@ -63,7 +68,7 @@ flowchart LR
 | `src/pdcluster/kv_probe.py` | `pdcluster-kvprobe`: KV transfer time, prefill time and TTFT per prompt length, one request at a time; fits the transfer cost model and infers the KV block size. |
 | `src/pdcluster/transport.py` | `pdcluster-transport`: reads UCX's protocol tables (`UCX_PROTO_INFO=y`) from engine logs to show which transport carried the KV, and checks it against the expected one, the bytes per token and the fitted bandwidth. |
 | `configs/workloads.yaml` | Benchmark workloads (ShareGPT, prefill-heavy, decode-heavy) as `vllm bench serve` arguments, with default request rates. |
-| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point; plans rates from a capacity probe or a recorded plan; scores finished sweeps against TTFT and inter-token SLOs (`goodput`, `goodput-plot`); plots latency vs rate per configuration through `vllm bench sweep plot` (`sweep-plot`); summarises the variance of repeated points (`repeats`). |
+| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point; plans rates from a capacity probe or a recorded plan; scores finished sweeps against TTFT and inter-token SLOs (`goodput`, `goodput-plot`); plots latency vs rate per configuration through `vllm bench sweep plot` (`sweep-plot`); summarises the variance of repeated points (`repeats`); reports requests, preemptions and KV usage per decode instance and per data-parallel engine (`balance`). |
 | `src/pdcluster/metrics.py` | Prometheus snapshots, before/after deltas, gauge sampling, NIXL transfer summary; Prometheus config for dashboards. |
 | `scripts/vllm_cpu.sh` | Runs the `vllm` CLI (`bench serve`, `bench sweep plot`) from vLLM's CPU image when vLLM is not installed (locally). |
 | `scripts/dashboards.sh` | Prometheus + Grafana with vLLM's own dashboard for a running topology (`configs/observability/`). |
@@ -75,6 +80,7 @@ flowchart LR
 | `scripts/phase1_session.sh` | The whole Phase 1 GPU session in one command; produces `runs/<session>.tar.gz`. |
 | `scripts/phase3_session.sh` | The whole Phase 3 GPU session: equivalence, KV probe and benchmark sweeps for 1P1D and the aggregated baseline, both models. |
 | `scripts/phase5_session.sh` | The whole Phase 5 GPU session: hardware ceilings, transport variants, sweeps on the fastest verified transport, repeats, equivalence controls. |
+| `scripts/phase6_session.sh` | The whole Phase 6 GPU session: 4 aggregated data-parallel engines vs 1 prefill + 3 decode on one 4-GPU pod (8B; `decode_heavy`, then `sharegpt`), with a KV probe, saturation checks, a repeated midpoint and per-engine balance. |
 | `scripts/lib/session.sh` | Helpers shared by the session scripts: step records, time budget, engine start/stop, benchmark steps, archive. |
 | `scripts/hw_bandwidth.py` | On a GPU host: peer-access flags and copy bandwidth between the GPUs and between host and each GPU (torch from the vLLM image). |
 | `scripts/remote.sh` | Push the repo to a GPU host, run a command detached, pull `runs/` back (plain SSH). |
@@ -238,3 +244,4 @@ Paid sessions follow written runbooks and need explicit approval first:
   [docs/phase3_results.md](docs/phase3_results.md), evidence in `results/phase3/`)
 - Phase 5: [docs/phase5_runbook.md](docs/phase5_runbook.md) (results:
   [docs/phase5_results.md](docs/phase5_results.md), evidence in `results/phase5/`)
+- Phase 6: [docs/phase6_runbook.md](docs/phase6_runbook.md) (prepared, not yet run)

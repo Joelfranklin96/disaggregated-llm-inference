@@ -1,0 +1,49 @@
+# Phase 6: 1 prefill + 3 decode instances on one 4x RTX 4090 pod (prefill on GPU0, decode on
+# GPUs 1-3), KV over NIXL/UCX TCP with the transport settings of 2gpu_1p1d.yaml (Phase 5's T0),
+# behind vLLM's reference proxy on port 8000, which hands each request's decode to the next
+# decoder in turn. Same engine settings as 4gpu_agg_dp4.yaml.
+name: 4gpu-1p3d
+engine: vllm
+model: meta-llama/Llama-3.1-8B-Instruct
+max_model_len: 8192
+args:
+  - --kv-cache-memory-bytes=3556769792  # 424 blocks of 64 tokens; see 4gpu_agg_dp4.yaml
+  - --seed=0
+env:
+  UCX_TLS: tcp,cuda_copy
+  UCX_NET_DEVICES: all
+  VLLM_SERVER_DEV_MODE: "1"  # POST /reset_prefix_cache between benchmark points
+kv_transfer:
+  buffer_device: cuda
+  backends: [UCX]
+nodes:
+  - name: gpu0
+    host: 127.0.0.1
+instances:
+  - name: prefill-0
+    role: prefill
+    node: gpu0
+    gpus: "0"
+    port: 8100
+    side_channel_port: 5600
+  - name: decode-0
+    role: decode
+    node: gpu0
+    gpus: "1"
+    port: 8200
+    side_channel_port: 5601
+  - name: decode-1
+    role: decode
+    node: gpu0
+    gpus: "2"
+    port: 8201
+    side_channel_port: 5602
+  - name: decode-2
+    role: decode
+    node: gpu0
+    gpus: "3"
+    port: 8202
+    side_channel_port: 5603
+router:
+  node: gpu0
+  port: 8000

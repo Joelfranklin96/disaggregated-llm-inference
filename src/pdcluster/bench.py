@@ -44,6 +44,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shlex
 import shutil
 import statistics
@@ -582,6 +583,71 @@ def cmd_repeats(args: argparse.Namespace) -> int:
     return 0
 
 
+# --- balance across decoding engines ----------------------------------------------------
+
+BALANCE_GAUGES = {"vllm:num_requests_running": "running", "vllm:num_requests_waiting": "waiting",
+                  "vllm:kv_cache_usage_perc": "kv"}
+
+
+def balance_units(engines: dict[str, Any]) -> dict[str, dict[str, float]]:
+    """Per decoding unit of one point: each decode instance, or each data-parallel engine of an
+    aggregated instance (told apart by vLLM's `engine` label). Requests finished, preemptions,
+    and the mean and peak of running requests, waiting requests and KV cache usage."""
+    units: dict[str, dict[str, float]] = {}
+    for name, e in engines.items():
+        if e["role"] == "prefill":
+            continue
+        for part in ("counters", "gauges"):
+            for key, value in e[part].items():
+                metric, _, labels = key.partition("{")
+                label = re.search(r'engine="([^"]*)"', labels)
+                unit = name if e["role"] == "decode" or not label else f"{name}:{label[1]}"
+                u = units.setdefault(unit, {"requests": 0.0, "preemptions": 0.0})
+                if metric == "vllm:request_success_total":
+                    u["requests"] += value
+                elif metric == "vllm:num_preemptions_total":
+                    u["preemptions"] += value
+                elif part == "gauges" and metric in BALANCE_GAUGES:
+                    short = BALANCE_GAUGES[metric]
+                    u[f"{short}_mean"], u[f"{short}_max"] = value["mean"], value["max"]
+    return units
+
+
+def cmd_balance(args: argparse.Namespace) -> int:
+    rows = []
+    files = sorted({f.resolve() for d in args.dirs for f in Path(d).rglob("engine_metrics.json")})
+    for f in files:
+        d = json.loads(f.read_text())
+        point = d["point"]
+        for unit, u in balance_units(d["engines"]).items():
+            rows.append({"dir": str(f.parent.parent.parent), "topology": point.get("topology"),
+                         "workload": point.get("workload"), "rate": point.get("request_rate"),
+                         "unit": unit, **{k: _g(v) for k, v in u.items()}})
+    if not rows:
+        raise SystemExit(f"no engine_metrics.json under {args.dirs}")
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        write_csv(Path(args.out), rows)
+    points: dict[tuple, list[dict[str, Any]]] = defaultdict(list)
+    for r in rows:
+        points[(r["dir"], r["workload"], r["rate"])].append(r)
+
+    def spread(group: list[dict[str, Any]], key: str, fmt: str) -> str:
+        vals = [r[key] for r in group if r.get(key) is not None]
+        return f"{fmt.format(min(vals))}-{fmt.format(max(vals))}" if vals else "-"
+
+    print(f"{'point':58} {'units':>5} {'requests':>9} {'preempt':>9} {'mean running':>12} "
+          f"{'peak KV use':>12}")
+    for (directory, workload, rate), group in points.items():
+        label = "/".join(Path(directory).parts[-2:]) + f"/{workload} rate={fmt_rate(float(rate))}"
+        print(f"{label:58} {len(group):5} {spread(group, 'requests', '{:.0f}'):>9} "
+              f"{spread(group, 'preemptions', '{:.0f}'):>9} "
+              f"{spread(group, 'running_mean', '{:.1f}'):>12} "
+              f"{spread(group, 'kv_max', '{:.0%}'):>12}")
+    print("columns: lowest-highest over the decoding units of each point")
+    return 0
+
+
 # --- goodput under latency SLOs ---------------------------------------------------------
 
 TTFT_SLOS_S = [0.25, 0.5, 1.0, 2.0, 5.0]
@@ -818,13 +884,16 @@ def cmd_goodput(args: argparse.Namespace) -> int:
 
 
 # Fixed per configuration so a configuration keeps its colour in every plot and phase.
-CONFIG_COLORS = {"agg": "#4c72b0", "pd_cuda": "#dd8452", "pd_T0": "#dd8452", "pd_cpu": "#55a868"}
+CONFIG_COLORS = {"agg": "#4c72b0", "agg_dp4": "#4c72b0", "pd_cuda": "#dd8452",
+                 "pd_T0": "#dd8452", "pd_1p3d": "#dd8452", "pd_cpu": "#55a868"}
 EXTRA_COLORS = ["#c44e52", "#8172b3", "#937860", "#da8bc3"]
 CONFIG_LABELS = {
     "agg": "agg: aggregated (no KV transfer)",
     "pd_cuda": "pd_cuda: P/D, KV via GPU memory",
     "pd_T0": "pd_T0: P/D, KV via GPU memory (TCP, T0)",
     "pd_cpu": "pd_cpu: P/D, KV via host memory",
+    "agg_dp4": "agg_dp4: aggregated, 4 data-parallel engines",
+    "pd_1p3d": "pd_1p3d: 1 prefill + 3 decode, KV via GPU memory (TCP)",
 }
 VERDICT_COLORS = {"undetermined": "#d9d9d9", "none": "#ffffff", "n/a": "#ffffff"}
 VERDICT_LABELS = {"undetermined": "undetermined (rate ranges overlap)",
@@ -1092,6 +1161,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("dirs", nargs="+", help="sweep directories (e.g. sweep, repeat_1..3)")
     p.add_argument("--out", help="CSV file")
     p.set_defaults(func=cmd_repeats)
+
+    p = sub.add_parser("balance", help="requests, preemptions and KV usage per decoding engine")
+    p.add_argument("dirs", nargs="+", help="directories searched for engine_metrics.json")
+    p.add_argument("--out", help="CSV file, one row per point and engine")
+    p.set_defaults(func=cmd_balance)
 
     p = sub.add_parser("goodput", help="score sweeps against TTFT and inter-token SLOs")
     p.add_argument("dirs", nargs="+",

@@ -73,6 +73,8 @@ engine_info() {  # what vLLM chose at startup: modeling/attention backend, KV ca
         grep -F -e "Resolved architecture" -e "modeling backend" -e "Backends selected" \
             -e "  attention |" -e "  linear " -e "Detected attention backend" \
             -e "KV cache layout" -e "Available KV cache memory" -e "GPU KV cache size" \
+            -e "specified by kv_cache_memory_bytes" -e "Extensible KV cache" \
+            -e "Extended KV cache to" \
             -e "NIXL compatibility" -e "Model loading took" -e "torch.compile" \
             -e "Graph capturing" -e "init engine" "$f" \
             | sed -E 's/^.*\[[a-z_]+\.py:[0-9]+\] //' | head -n 40

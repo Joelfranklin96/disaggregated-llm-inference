@@ -99,6 +99,28 @@ def test_transport_variants_differ_from_t0_only_in_transport_settings():
         "num_threads": 8}
 
 
+def test_phase6_topologies_share_engine_settings_and_kv_cache():
+    dp4 = load_topology(TOPOLOGIES / "4gpu_agg_dp4.yaml")
+    pd = load_topology(TOPOLOGIES / "4gpu_1p3d.yaml")
+    t0 = load_topology(TWO_GPU)
+    assert dp4.args == pd.args
+    assert "--kv-cache-memory-bytes=3556769792" in pd.args  # 424 blocks x 64 tokens x 128 KiB
+    assert 3556769792 == 424 * 64 * 128 * 1024
+    assert not any(a.startswith("--gpu-memory-utilization") for a in pd.args)
+    assert {k: pd.env[k] for k in ("UCX_TLS", "UCX_NET_DEVICES")} == {
+        k: t0.env[k] for k in ("UCX_TLS", "UCX_NET_DEVICES")}
+    assert pd.kv_buffer_device == t0.kv_buffer_device == "cuda"
+    (agg,) = dp4.instances
+    assert agg.gpus == "0,1,2,3" and "--data-parallel-size=4" in agg.args
+    assert [(i.role, i.gpus) for i in pd.instances] == [
+        ("prefill", "0"), ("decode", "1"), ("decode", "2"), ("decode", "3")]
+    argv = build_router_command(pd)
+    ports = argv[argv.index("--decoder-ports") + 1:]
+    assert ports == ["8200", "8201", "8202"]
+    mock = load_topology(TOPOLOGIES / "mock_1p3d.yaml")
+    assert [i.role for i in mock.instances] == [i.role for i in pd.instances]
+
+
 def test_router_command_lists_pools():
     topo = load_topology(TWO_GPU)
     argv = build_router_command(topo)

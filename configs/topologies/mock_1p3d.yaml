@@ -1,0 +1,32 @@
+# Local 1P3D with mock engines (no GPU). Same layout as 4gpu_1p3d.yaml.
+name: mock-1p3d
+engine: mock
+model: mock-llama
+tokenizer: unsloth/Llama-3.2-1B-Instruct  # see mock_1p1d.yaml
+nodes:
+  - name: local
+    host: 127.0.0.1
+mock:
+  prefill_ms_per_token: 0.05
+  decode_ms_per_token: 2.0
+  kv_bandwidth_gbps: 10.0
+instances:
+  - name: prefill-0
+    role: prefill
+    node: local
+    port: 8100
+  - name: decode-0
+    role: decode
+    node: local
+    port: 8200
+  - name: decode-1
+    role: decode
+    node: local
+    port: 8201
+  - name: decode-2
+    role: decode
+    node: local
+    port: 8202
+router:
+  node: local
+  port: 8000

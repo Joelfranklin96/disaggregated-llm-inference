@@ -245,6 +245,45 @@ def test_dry_run_prints_commands(capsys):
     assert "--random-input-len 4096" in lines[1]
 
 
+def _gauge(mean, peak):
+    return {"mean": mean, "max": peak, "samples": []}
+
+
+def test_balance_splits_data_parallel_engines_and_skips_prefill(tmp_path, capsys):
+    agg = {"agg-0": {"role": "aggregated", "counters": {
+        'vllm:request_success_total{engine="0",finished_reason="length",model_name="m"}': 60.0,
+        'vllm:request_success_total{engine="1",finished_reason="length",model_name="m"}': 58.0,
+        'vllm:request_success_total{engine="1",finished_reason="stop",model_name="m"}': 3.0,
+        'vllm:num_preemptions_total{engine="1",model_name="m"}': 2.0},
+        "gauges": {'vllm:kv_cache_usage_perc{engine="0",model_name="m"}': _gauge(0.4, 0.8),
+                   'vllm:kv_cache_usage_perc{engine="1",model_name="m"}': _gauge(0.5, 0.9),
+                   'vllm:num_requests_running{engine="1",model_name="m"}': _gauge(14.0, 29.0)}}}
+    units = bench.balance_units(agg)
+    assert units["agg-0:0"] == {"requests": 60.0, "preemptions": 0.0, "kv_mean": 0.4, "kv_max": 0.8}
+    assert units["agg-0:1"]["requests"] == 61.0 and units["agg-0:1"]["preemptions"] == 2.0
+    assert units["agg-0:1"]["running_max"] == 29.0
+
+    def engine(role, requests):
+        return {"role": role, "gauges": {}, "counters": {
+            'vllm:request_success_total{engine="0",finished_reason="length",model_name="m"}':
+                requests}}
+
+    pd = {"prefill-0": engine("prefill", 90.0), "decode-0": engine("decode", 30.0),
+          "decode-1": engine("decode", 31.0), "decode-2": engine("decode", 29.0)}
+    assert {u: v["requests"] for u, v in bench.balance_units(pd).items()} == {
+        "decode-0": 30.0, "decode-1": 31.0, "decode-2": 29.0}
+
+    point_dir = tmp_path / "pd" / "sweep" / "decode_heavy" / "rate=2"
+    point_dir.mkdir(parents=True)
+    (point_dir / "engine_metrics.json").write_text(json.dumps(
+        {"point": {"topology": "t", "workload": "decode_heavy", "request_rate": 2.0},
+         "engines": pd}))
+    assert bench.main(["balance", str(tmp_path), "--out", str(tmp_path / "b.csv")]) == 0
+    out = capsys.readouterr().out
+    assert "pd/sweep/decode_heavy rate=2" in out and "29-31" in out
+    assert len((tmp_path / "b.csv").read_text().splitlines()) == 4
+
+
 def test_stage_sweeps_labels_points_and_skips_probes(tmp_path):
     model_dir = tmp_path / "Llama-3.1-8B-Instruct"
     row = {"model_id": "meta-llama/Llama-3.1-8B-Instruct", "request_rate": 1.5,

@@ -1,0 +1,27 @@
+# Phase 6 aggregated baseline on one 4x RTX 4090 pod: one vLLM server with four data-parallel
+# engines (one per GPU) that balances requests internally. Same engine settings as
+# 4gpu_1p3d.yaml, no KV transfer.
+name: 4gpu-agg-dp4
+engine: vllm
+model: meta-llama/Llama-3.1-8B-Instruct
+max_model_len: 8192
+args:
+  # The same KV cache on every GPU of both Phase 6 topologies: 424 blocks of 64 tokens, which is
+  # 27,136 tokens of the 8B (3.31 GiB), what the aggregated 8B engines committed in Phases 3 and
+  # 5. Unpinned, P/D engines size it from a profiling estimate that varied by 16% between
+  # launches, and aggregated engines from the memory free after warmup (vLLM's extensible KV
+  # cache). This setting replaces --gpu-memory-utilization.
+  - --kv-cache-memory-bytes=3556769792
+  - --seed=0
+env:
+  VLLM_SERVER_DEV_MODE: "1"  # POST /reset_prefix_cache between benchmark points
+nodes:
+  - name: gpu0
+    host: 127.0.0.1
+instances:
+  - name: agg-0
+    role: aggregated
+    node: gpu0
+    gpus: "0,1,2,3"
+    port: 8300
+    args: [--data-parallel-size=4]

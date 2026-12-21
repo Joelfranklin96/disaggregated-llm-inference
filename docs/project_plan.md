@@ -6,7 +6,8 @@ goal, the rules, what has been done and measured, what was decided and why, and 
 each remaining phase does.
 
 **Last updated:** 2026-12-19. The revised seven-phase plan was approved by the project owner on
-2026-12-19. **Next action: Phase 4, which starts only when the owner says so.**
+2026-12-19. Phase 4 is complete locally (`docs/phase4_goodput.md`). **Next action: the owner
+reviews and commits Phase 4; Phase 5 starts only when the owner says so.**
 
 ## 1. Goal
 
@@ -102,7 +103,7 @@ the 8B leaves only 3.5-4.4 GiB of KV cache per 24 GB GPU (27-31k tokens).
 | 1. Foundations and first hardware validation | complete (2026-12-16) | $0.99 | `docs/phase1_results.md`, `results/phase1/` |
 | 2. Benchmark harness (local) | complete | $0 | `docs/benchmarking.md` |
 | 3. Disaggregation and KV transfer cost | complete (2026-12-18) | $3.19 | `docs/phase3_results.md`, `results/phase3/`, `docs/phase3_runbook.md` |
-| 4. Goodput under SLOs (local) | **next, not started** | $0 | - |
+| 4. Goodput under SLOs (local) | complete locally (2026-12-19), awaiting owner review and commit | $0 | `docs/phase4_goodput.md`, `results/phase4/` |
 | 5. Intra-node transport, equivalence, repeatability | planned | ~$5.30 | - |
 | 6. 1P3D vs aggregated DP4, decode-heavy | planned | ~$6-7.50 | - |
 | 7. Final report | planned | $0 | - |

@@ -21,9 +21,14 @@ tested locally against a mock engine; GPU time is rented only for short, scripte
   that long prefills cause. Greedy outputs match the aggregated reference for 44-50% of
   prompts, which points to compiled-path numerics; a control run is still to come. See
   [docs/phase3_results.md](docs/phase3_results.md).
+- Phase 4 (goodput under latency SLOs) complete locally, from the Phase 3 data. 1P1D beats
+  aggregated serving only under worst-gap SLOs on the 8B (ShareGPT gaps ≤ 25-50 ms,
+  decode-heavy ≤ 25 ms at low load); aggregated wins or ties on every per-token-mean (TPOT)
+  SLO. Predictions for Phases 5 and 6 are written down. See
+  [docs/phase4_goodput.md](docs/phase4_goodput.md).
 
-Remaining work (Phases 4-7: goodput under latency SLOs, faster intra-node KV transfer,
-1P3D vs aggregated on 4 GPUs, output equivalence, final report), decisions and budget:
+Remaining work (Phases 5-7: faster intra-node KV transfer, 1P3D vs aggregated on 4 GPUs,
+output equivalence, final report), decisions and budget:
 [docs/project_plan.md](docs/project_plan.md).
 
 ## How the pieces fit
@@ -49,7 +54,7 @@ flowchart LR
 | `src/pdcluster/pd_smoke.py` | Sends prompts (built-in or ShareGPT) through prefill -> decode and compares with a non-disaggregated reference. |
 | `src/pdcluster/kv_probe.py` | `pdcluster-kvprobe`: KV transfer time, prefill time and TTFT per prompt length, one request at a time; fits the transfer cost model and infers the KV block size. |
 | `configs/workloads.yaml` | Benchmark workloads (ShareGPT, prefill-heavy, decode-heavy) as `vllm bench serve` arguments, with default request rates. |
-| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point; plans rates from a capacity probe. |
+| `src/pdcluster/bench.py` | `pdcluster-bench`: sweeps workloads x request rates with `vllm bench serve` and records each engine's metrics per point; plans rates from a capacity probe; scores finished sweeps against TTFT and inter-token SLOs (`goodput`, `goodput-plot`). |
 | `src/pdcluster/metrics.py` | Prometheus snapshots, before/after deltas, gauge sampling, NIXL transfer summary; Prometheus config for dashboards. |
 | `scripts/vllm_cpu.sh` | Runs the `vllm` CLI (`bench serve`, `bench sweep plot`) from vLLM's CPU image when vLLM is not installed (locally). |
 | `scripts/dashboards.sh` | Prometheus + Grafana with vLLM's own dashboard for a running topology (`configs/observability/`). |

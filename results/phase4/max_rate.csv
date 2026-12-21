@@ -1,0 +1,631 @@
+model,config,mode,workload,grid,ttft_slo_ms,gap_slo_ms,ttft_x,gap_x,rates,max_rate_tpot,status_tpot,monotonic_tpot,max_rate_worst_gap,status_worst_gap,monotonic_worst_gap,winner_tpot,winner_worst_gap
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,250.0,25.0,,,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,250.0,25.0,,,0.508 1.02 1.13,0.9033,bracketed,True,0.5349,bracketed,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,250.0,50.0,,,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,250.0,50.0,,,0.508 1.02 1.13,0.9033,bracketed,True,0.9033,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,250.0,100.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,250.0,100.0,,,0.508 1.02 1.13,0.9033,bracketed,True,0.9033,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,250.0,200.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,250.0,200.0,,,0.508 1.02 1.13,0.9033,bracketed,True,0.9033,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,500.0,25.0,,,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,500.0,25.0,,,0.508 1.02 1.13,1.13,above,True,0.5592,bracketed,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,500.0,50.0,,,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,500.0,50.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,500.0,100.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,500.0,100.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,500.0,200.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,500.0,200.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,1000.0,25.0,,,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,1000.0,25.0,,,0.508 1.02 1.13,1.13,above,True,0.5592,bracketed,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,1000.0,50.0,,,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,1000.0,50.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,1000.0,100.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,1000.0,100.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,1000.0,200.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,1000.0,200.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,2000.0,25.0,,,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,2000.0,25.0,,,0.508 1.02 1.13,1.13,above,True,0.5592,bracketed,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,2000.0,50.0,,,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,2000.0,50.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,2000.0,100.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,2000.0,100.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,2000.0,200.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,2000.0,200.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,5000.0,25.0,,,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,5000.0,25.0,,,0.508 1.02 1.13,1.13,above,True,0.5592,bracketed,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,5000.0,50.0,,,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,5000.0,50.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,5000.0,100.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,5000.0,100.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,absolute,5000.0,200.0,,,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,5000.0,200.0,,,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,103.7,26.02,1.5,1.5,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,103.7,26.02,1.5,1.5,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,103.7,34.69,1.5,2.0,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,103.7,34.69,1.5,2.0,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,103.7,52.04,1.5,3.0,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,103.7,52.04,1.5,3.0,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,103.7,86.73,1.5,5.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,103.7,86.73,1.5,5.0,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,103.7,173.5,1.5,10.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,103.7,173.5,1.5,10.0,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,138.2,26.02,2.0,1.5,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,138.2,26.02,2.0,1.5,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,138.2,34.69,2.0,2.0,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,138.2,34.69,2.0,2.0,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,138.2,52.04,2.0,3.0,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,138.2,52.04,2.0,3.0,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,138.2,86.73,2.0,5.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,138.2,86.73,2.0,5.0,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,138.2,173.5,2.0,10.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,138.2,173.5,2.0,10.0,0.508 1.02 1.13,0.508,below,True,0.508,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,207.3,26.02,3.0,1.5,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,207.3,26.02,3.0,1.5,0.508 1.02 1.13,0.508,bracketed,True,0.508,bracketed,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,207.3,34.69,3.0,2.0,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,207.3,34.69,3.0,2.0,0.508 1.02 1.13,0.508,bracketed,True,0.508,bracketed,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,207.3,52.04,3.0,3.0,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,207.3,52.04,3.0,3.0,0.508 1.02 1.13,0.508,bracketed,True,0.508,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,207.3,86.73,3.0,5.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,207.3,86.73,3.0,5.0,0.508 1.02 1.13,0.508,bracketed,True,0.508,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,207.3,173.5,3.0,10.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,207.3,173.5,3.0,10.0,0.508 1.02 1.13,0.508,bracketed,True,0.508,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,345.6,26.02,5.0,1.5,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,345.6,26.02,5.0,1.5,0.508 1.02 1.13,1.13,above,True,0.5759,bracketed,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,345.6,34.69,5.0,2.0,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,345.6,34.69,5.0,2.0,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,345.6,52.04,5.0,3.0,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,345.6,52.04,5.0,3.0,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,345.6,86.73,5.0,5.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,345.6,86.73,5.0,5.0,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,345.6,173.5,5.0,10.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,345.6,173.5,5.0,10.0,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,691.1,26.02,10.0,1.5,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,691.1,26.02,10.0,1.5,0.508 1.02 1.13,1.13,above,True,0.5759,bracketed,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,691.1,34.69,10.0,2.0,0.508 1.02 1.52 2.03,2.03,above,True,0.508,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,691.1,34.69,10.0,2.0,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,691.1,52.04,10.0,3.0,0.508 1.02 1.52 2.03,2.03,above,True,1.935,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,691.1,52.04,10.0,3.0,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,691.1,86.73,10.0,5.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,691.1,86.73,10.0,5.0,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,decode_heavy,scaled,691.1,173.5,10.0,10.0,0.508 1.02 1.52 2.03,2.03,above,True,2.03,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,691.1,173.5,10.0,10.0,0.508 1.02 1.13,1.13,above,True,1.13,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,250.0,25.0,,,0.796 1.59 2.39 3.18,0.796,below,True,0.796,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,250.0,25.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,250.0,25.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,250.0,50.0,,,0.796 1.59 2.39 3.18,0.796,below,True,0.796,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,250.0,50.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,250.0,50.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,250.0,100.0,,,0.796 1.59 2.39 3.18,0.796,below,True,0.796,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,250.0,100.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,250.0,100.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,250.0,200.0,,,0.796 1.59 2.39 3.18,0.796,below,True,0.796,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,250.0,200.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,250.0,200.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,500.0,25.0,,,0.796 1.59 2.39 3.18,0.8666,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,500.0,25.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,500.0,25.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,500.0,50.0,,,0.796 1.59 2.39 3.18,0.937,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,500.0,50.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,500.0,50.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,500.0,100.0,,,0.796 1.59 2.39 3.18,0.9444,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,500.0,100.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,500.0,100.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,500.0,200.0,,,0.796 1.59 2.39 3.18,0.9444,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,500.0,200.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,500.0,200.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,1000.0,25.0,,,0.796 1.59 2.39 3.18,1.012,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,1000.0,25.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,1000.0,25.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,1000.0,50.0,,,0.796 1.59 2.39 3.18,1.863,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,1000.0,50.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,1000.0,50.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,1000.0,100.0,,,0.796 1.59 2.39 3.18,1.971,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,1000.0,100.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,1000.0,100.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,1000.0,200.0,,,0.796 1.59 2.39 3.18,1.971,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,1000.0,200.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,1000.0,200.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,2000.0,25.0,,,0.796 1.59 2.39 3.18,1.012,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,2000.0,25.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,2000.0,25.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,2000.0,50.0,,,0.796 1.59 2.39 3.18,2.349,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,2000.0,50.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,2000.0,50.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,2000.0,100.0,,,0.796 1.59 2.39 3.18,2.52,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,2000.0,100.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,2000.0,100.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,2000.0,200.0,,,0.796 1.59 2.39 3.18,2.52,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,2000.0,200.0,,,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,2000.0,200.0,,,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,5000.0,25.0,,,0.796 1.59 2.39 3.18,1.012,bracketed,True,0.796,below,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,5000.0,25.0,,,0.469 0.796 0.938,0.7829,bracketed,True,0.469,below,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,5000.0,25.0,,,0.349 0.697 0.796,0.349,bracketed,True,0.349,bracketed,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,5000.0,50.0,,,0.796 1.59 2.39 3.18,2.443,bracketed,True,0.796,below,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,5000.0,50.0,,,0.469 0.796 0.938,0.8656,bracketed,True,0.469,below,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,5000.0,50.0,,,0.349 0.697 0.796,0.349,bracketed,True,0.349,bracketed,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,5000.0,100.0,,,0.796 1.59 2.39 3.18,3.18,above,True,0.796,below,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,5000.0,100.0,,,0.469 0.796 0.938,0.8656,bracketed,True,0.469,below,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,5000.0,100.0,,,0.349 0.697 0.796,0.349,bracketed,True,0.349,bracketed,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,absolute,5000.0,200.0,,,0.796 1.59 2.39 3.18,3.18,above,True,0.796,below,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,5000.0,200.0,,,0.469 0.796 0.938,0.8656,bracketed,True,0.5844,bracketed,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,5000.0,200.0,,,0.349 0.697 0.796,0.349,bracketed,True,0.349,bracketed,True,agg,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,639.8,26.02,1.5,1.5,0.796 1.59 2.39 3.18,0.8723,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,639.8,26.02,1.5,1.5,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,639.8,26.02,1.5,1.5,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,639.8,34.7,1.5,2.0,0.796 1.59 2.39 3.18,0.9136,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,639.8,34.7,1.5,2.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,639.8,34.7,1.5,2.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,639.8,52.05,1.5,3.0,0.796 1.59 2.39 3.18,1.013,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,639.8,52.05,1.5,3.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,639.8,52.05,1.5,3.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,639.8,86.74,1.5,5.0,0.796 1.59 2.39 3.18,1.013,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,639.8,86.74,1.5,5.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,639.8,86.74,1.5,5.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,639.8,173.5,1.5,10.0,0.796 1.59 2.39 3.18,1.013,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,639.8,173.5,1.5,10.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,639.8,173.5,1.5,10.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,853.0,26.02,2.0,1.5,0.796 1.59 2.39 3.18,0.9945,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,853.0,26.02,2.0,1.5,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,853.0,26.02,2.0,1.5,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,853.0,34.7,2.0,2.0,0.796 1.59 2.39 3.18,1.11,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,853.0,34.7,2.0,2.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,853.0,34.7,2.0,2.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,853.0,52.05,2.0,3.0,0.796 1.59 2.39 3.18,1.731,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,853.0,52.05,2.0,3.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,853.0,52.05,2.0,3.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,853.0,86.74,2.0,5.0,0.796 1.59 2.39 3.18,1.731,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,853.0,86.74,2.0,5.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,853.0,86.74,2.0,5.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,853.0,173.5,2.0,10.0,0.796 1.59 2.39 3.18,1.731,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,853.0,173.5,2.0,10.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,853.0,173.5,2.0,10.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,1280.0,26.02,3.0,1.5,0.796 1.59 2.39 3.18,1.018,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,1280.0,26.02,3.0,1.5,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,1280.0,26.02,3.0,1.5,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,1280.0,34.7,3.0,2.0,0.796 1.59 2.39 3.18,1.173,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,1280.0,34.7,3.0,2.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,1280.0,34.7,3.0,2.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,1280.0,52.05,3.0,3.0,0.796 1.59 2.39 3.18,2.263,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,1280.0,52.05,3.0,3.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,1280.0,52.05,3.0,3.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,1280.0,86.74,3.0,5.0,0.796 1.59 2.39 3.18,2.263,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,1280.0,86.74,3.0,5.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,1280.0,86.74,3.0,5.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,1280.0,173.5,3.0,10.0,0.796 1.59 2.39 3.18,2.263,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,1280.0,173.5,3.0,10.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,1280.0,173.5,3.0,10.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,2133.0,26.02,5.0,1.5,0.796 1.59 2.39 3.18,1.018,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,2133.0,26.02,5.0,1.5,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,2133.0,26.02,5.0,1.5,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,2133.0,34.7,5.0,2.0,0.796 1.59 2.39 3.18,1.173,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,2133.0,34.7,5.0,2.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,2133.0,34.7,5.0,2.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,2133.0,52.05,5.0,3.0,0.796 1.59 2.39 3.18,2.546,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,2133.0,52.05,5.0,3.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,2133.0,52.05,5.0,3.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,2133.0,86.74,5.0,5.0,0.796 1.59 2.39 3.18,2.546,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,2133.0,86.74,5.0,5.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,2133.0,86.74,5.0,5.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,2133.0,173.5,5.0,10.0,0.796 1.59 2.39 3.18,2.546,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,2133.0,173.5,5.0,10.0,0.469 0.796 0.938,0.469,below,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,2133.0,173.5,5.0,10.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,4265.0,26.02,10.0,1.5,0.796 1.59 2.39 3.18,1.018,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,4265.0,26.02,10.0,1.5,0.469 0.796 0.938,0.8059,bracketed,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,4265.0,26.02,10.0,1.5,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,4265.0,34.7,10.0,2.0,0.796 1.59 2.39 3.18,1.173,bracketed,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,4265.0,34.7,10.0,2.0,0.469 0.796 0.938,0.8181,bracketed,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,4265.0,34.7,10.0,2.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,4265.0,52.05,10.0,3.0,0.796 1.59 2.39 3.18,3.18,above,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,4265.0,52.05,10.0,3.0,0.469 0.796 0.938,0.8181,bracketed,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,4265.0,52.05,10.0,3.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,4265.0,86.74,10.0,5.0,0.796 1.59 2.39 3.18,3.18,above,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,4265.0,86.74,10.0,5.0,0.469 0.796 0.938,0.8181,bracketed,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,4265.0,86.74,10.0,5.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,prefill_heavy,scaled,4265.0,173.5,10.0,10.0,0.796 1.59 2.39 3.18,3.18,above,True,0.796,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,4265.0,173.5,10.0,10.0,0.469 0.796 0.938,0.8181,bracketed,True,0.469,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,4265.0,173.5,10.0,10.0,0.349 0.697 0.796,0.349,below,True,0.349,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,250.0,25.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,250.0,25.0,,,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,250.0,50.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,250.0,50.0,,,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,250.0,100.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,250.0,100.0,,,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,250.0,200.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,250.0,200.0,,,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,500.0,25.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,500.0,25.0,,,1.11 2.21 3.19 3.32,1.841,bracketed,True,1.841,bracketed,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,500.0,50.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,500.0,50.0,,,1.11 2.21 3.19 3.32,1.841,bracketed,True,1.841,bracketed,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,500.0,100.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,500.0,100.0,,,1.11 2.21 3.19 3.32,1.841,bracketed,True,1.841,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,500.0,200.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,500.0,200.0,,,1.11 2.21 3.19 3.32,1.841,bracketed,True,1.841,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,1000.0,25.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,1000.0,25.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,1000.0,50.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,1000.0,50.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,1000.0,100.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,1000.0,100.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,1000.0,200.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,1000.0,200.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,2000.0,25.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,2000.0,25.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,2000.0,50.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,2000.0,50.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,2000.0,100.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,2000.0,100.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,2000.0,200.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,2000.0,200.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,5000.0,25.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,5000.0,25.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,5000.0,50.0,,,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,5000.0,50.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,5000.0,100.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,5000.0,100.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,absolute,5000.0,200.0,,,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,5000.0,200.0,,,1.11 2.21 3.19 3.32,3.32,above,True,3.32,above,True,undetermined,undetermined
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,78.58,25.29,1.5,1.5,1.11 2.21 3.32 4.42,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,78.58,25.29,1.5,1.5,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,78.58,33.72,1.5,2.0,1.11 2.21 3.32 4.42,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,78.58,33.72,1.5,2.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,78.58,50.59,1.5,3.0,1.11 2.21 3.32 4.42,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,78.58,50.59,1.5,3.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,78.58,84.31,1.5,5.0,1.11 2.21 3.32 4.42,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,78.58,84.31,1.5,5.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,78.58,168.6,1.5,10.0,1.11 2.21 3.32 4.42,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,78.58,168.6,1.5,10.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,none,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,104.8,25.29,2.0,1.5,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,104.8,25.29,2.0,1.5,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,104.8,33.72,2.0,2.0,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,104.8,33.72,2.0,2.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,104.8,50.59,2.0,3.0,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,104.8,50.59,2.0,3.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,104.8,84.31,2.0,5.0,1.11 2.21 3.32 4.42,4.42,above,True,1.841,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,104.8,84.31,2.0,5.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,104.8,168.6,2.0,10.0,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,104.8,168.6,2.0,10.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,157.2,25.29,3.0,1.5,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,157.2,25.29,3.0,1.5,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,157.2,33.72,3.0,2.0,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,157.2,33.72,3.0,2.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,157.2,50.59,3.0,3.0,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,157.2,50.59,3.0,3.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,157.2,84.31,3.0,5.0,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,157.2,84.31,3.0,5.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,157.2,168.6,3.0,10.0,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,157.2,168.6,3.0,10.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,261.9,25.29,5.0,1.5,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,261.9,25.29,5.0,1.5,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,261.9,33.72,5.0,2.0,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,261.9,33.72,5.0,2.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,261.9,50.59,5.0,3.0,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,261.9,50.59,5.0,3.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,none
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,261.9,84.31,5.0,5.0,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,261.9,84.31,5.0,5.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,261.9,168.6,5.0,10.0,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,261.9,168.6,5.0,10.0,1.11 2.21 3.19 3.32,1.11,below,True,1.11,below,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,523.9,25.29,10.0,1.5,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,523.9,25.29,10.0,1.5,1.11 2.21 3.19 3.32,2.818,bracketed,True,2.507,bracketed,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,523.9,33.72,10.0,2.0,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,523.9,33.72,10.0,2.0,1.11 2.21 3.19 3.32,2.818,bracketed,True,2.818,bracketed,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,523.9,50.59,10.0,3.0,1.11 2.21 3.32 4.42,4.42,above,True,1.11,below,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,523.9,50.59,10.0,3.0,1.11 2.21 3.19 3.32,2.818,bracketed,True,2.818,bracketed,True,agg,pd_cuda
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,523.9,84.31,10.0,5.0,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,523.9,84.31,10.0,5.0,1.11 2.21 3.19 3.32,2.818,bracketed,True,2.818,bracketed,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,agg,aggregated,sharegpt,scaled,523.9,168.6,10.0,10.0,1.11 2.21 3.32 4.42,4.42,above,True,4.42,above,True,agg,agg
+meta-llama/Llama-3.1-8B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,523.9,168.6,10.0,10.0,1.11 2.21 3.19 3.32,2.818,bracketed,True,2.818,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,250.0,25.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,250.0,25.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.03,bracketed,True,undetermined,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,250.0,50.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,250.0,50.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,250.0,100.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,250.0,100.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,250.0,200.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,250.0,200.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,500.0,25.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,500.0,25.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,500.0,50.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,500.0,50.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,500.0,100.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,500.0,100.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,500.0,200.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,500.0,200.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,1000.0,25.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,1000.0,25.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,1000.0,50.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,1000.0,50.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,1000.0,100.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,1000.0,100.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,1000.0,200.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,1000.0,200.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,2000.0,25.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,2000.0,25.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,2000.0,50.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,2000.0,50.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,2000.0,100.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,2000.0,100.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,2000.0,200.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,2000.0,200.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,5000.0,25.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,5000.0,25.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,5000.0,50.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,5000.0,50.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,5000.0,100.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,5000.0,100.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,absolute,5000.0,200.0,,,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,absolute,5000.0,200.0,,,3.55 7.1 9.19 10.6,10.6,above,True,10.6,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,26.69,5.267,1.5,1.5,3.55 7.1 10.6 14.2,9.696,bracketed,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,26.69,5.267,1.5,1.5,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,26.69,7.022,1.5,2.0,3.55 7.1 10.6 14.2,9.696,bracketed,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,26.69,7.022,1.5,2.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,26.69,10.53,1.5,3.0,3.55 7.1 10.6 14.2,9.696,bracketed,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,26.69,10.53,1.5,3.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,26.69,17.56,1.5,5.0,3.55 7.1 10.6 14.2,9.696,bracketed,True,9.245,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,26.69,17.56,1.5,5.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,26.69,35.11,1.5,10.0,3.55 7.1 10.6 14.2,9.696,bracketed,True,9.696,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,26.69,35.11,1.5,10.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,35.58,5.267,2.0,1.5,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,35.58,5.267,2.0,1.5,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,35.58,7.022,2.0,2.0,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,35.58,7.022,2.0,2.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,35.58,10.53,2.0,3.0,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,35.58,10.53,2.0,3.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,35.58,17.56,2.0,5.0,3.55 7.1 10.6 14.2,14.2,above,True,12.34,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,35.58,17.56,2.0,5.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,35.58,35.11,2.0,10.0,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,35.58,35.11,2.0,10.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,53.37,5.267,3.0,1.5,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,53.37,5.267,3.0,1.5,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,53.37,7.022,3.0,2.0,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,53.37,7.022,3.0,2.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,53.37,10.53,3.0,3.0,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,53.37,10.53,3.0,3.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,53.37,17.56,3.0,5.0,3.55 7.1 10.6 14.2,14.2,above,True,12.93,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,53.37,17.56,3.0,5.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,53.37,35.11,3.0,10.0,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,53.37,35.11,3.0,10.0,3.55 7.1 9.19 10.6,3.55,below,True,3.55,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,88.95,5.267,5.0,1.5,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,88.95,5.267,5.0,1.5,3.55 7.1 9.19 10.6,4.3,bracketed,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,88.95,7.022,5.0,2.0,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,88.95,7.022,5.0,2.0,3.55 7.1 9.19 10.6,4.3,bracketed,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,88.95,10.53,5.0,3.0,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,88.95,10.53,5.0,3.0,3.55 7.1 9.19 10.6,4.3,bracketed,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,88.95,17.56,5.0,5.0,3.55 7.1 10.6 14.2,14.2,above,True,13.04,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,88.95,17.56,5.0,5.0,3.55 7.1 9.19 10.6,4.3,bracketed,True,4.3,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,88.95,35.11,5.0,10.0,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,88.95,35.11,5.0,10.0,3.55 7.1 9.19 10.6,4.3,bracketed,True,4.3,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,177.9,5.267,10.0,1.5,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,177.9,5.267,10.0,1.5,3.55 7.1 9.19 10.6,9.386,bracketed,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,177.9,7.022,10.0,2.0,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,177.9,7.022,10.0,2.0,3.55 7.1 9.19 10.6,9.598,bracketed,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,177.9,10.53,10.0,3.0,3.55 7.1 10.6 14.2,14.2,above,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,177.9,10.53,10.0,3.0,3.55 7.1 9.19 10.6,9.598,bracketed,True,3.55,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,177.9,17.56,10.0,5.0,3.55 7.1 10.6 14.2,14.2,above,True,13.04,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,177.9,17.56,10.0,5.0,3.55 7.1 9.19 10.6,9.598,bracketed,True,8.093,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,decode_heavy,scaled,177.9,35.11,10.0,10.0,3.55 7.1 10.6 14.2,14.2,above,True,14.2,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,decode_heavy,scaled,177.9,35.11,10.0,10.0,3.55 7.1 9.19 10.6,9.598,bracketed,True,9.598,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,250.0,25.0,,,5.6 11.2 16.8 22.4,15.3,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,250.0,25.0,,,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,250.0,25.0,,,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,250.0,50.0,,,5.6 11.2 16.8 22.4,16.8,bracketed,True,16.8,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,250.0,50.0,,,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,250.0,50.0,,,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,250.0,100.0,,,5.6 11.2 16.8 22.4,16.8,bracketed,True,16.8,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,250.0,100.0,,,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,250.0,100.0,,,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,250.0,200.0,,,5.6 11.2 16.8 22.4,16.8,bracketed,True,16.8,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,250.0,200.0,,,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,250.0,200.0,,,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,500.0,25.0,,,5.6 11.2 16.8 22.4,17.46,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,500.0,25.0,,,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,500.0,25.0,,,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,500.0,50.0,,,5.6 11.2 16.8 22.4,20.66,bracketed,True,19.6,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,500.0,50.0,,,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,500.0,50.0,,,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,500.0,100.0,,,5.6 11.2 16.8 22.4,20.66,bracketed,True,20.66,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,500.0,100.0,,,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,500.0,100.0,,,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,500.0,200.0,,,5.6 11.2 16.8 22.4,20.66,bracketed,True,20.66,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,500.0,200.0,,,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,500.0,200.0,,,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,1000.0,25.0,,,5.6 11.2 16.8 22.4,17.55,bracketed,True,5.6,below,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,1000.0,25.0,,,1.02 2.04 4.08,1.485,bracketed,True,1.02,below,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,1000.0,25.0,,,0.673 1.35 2.69,0.673,bracketed,True,0.673,bracketed,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,1000.0,50.0,,,5.6 11.2 16.8 22.4,22.4,above,True,22.4,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,1000.0,50.0,,,1.02 2.04 4.08,1.485,bracketed,True,1.206,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,1000.0,50.0,,,0.673 1.35 2.69,0.673,bracketed,True,0.673,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,1000.0,100.0,,,5.6 11.2 16.8 22.4,22.4,above,True,22.4,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,1000.0,100.0,,,1.02 2.04 4.08,1.485,bracketed,True,1.46,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,1000.0,100.0,,,0.673 1.35 2.69,0.673,bracketed,True,0.673,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,1000.0,200.0,,,5.6 11.2 16.8 22.4,22.4,above,True,22.4,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,1000.0,200.0,,,1.02 2.04 4.08,1.485,bracketed,True,1.485,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,1000.0,200.0,,,0.673 1.35 2.69,0.673,bracketed,True,0.673,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,2000.0,25.0,,,5.6 11.2 16.8 22.4,17.55,bracketed,True,5.6,below,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,2000.0,25.0,,,1.02 2.04 4.08,2.902,bracketed,True,1.03,bracketed,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,2000.0,25.0,,,0.673 1.35 2.69,1.397,bracketed,True,1.397,bracketed,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,2000.0,50.0,,,5.6 11.2 16.8 22.4,22.4,above,True,22.4,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,2000.0,50.0,,,1.02 2.04 4.08,2.902,bracketed,True,1.578,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,2000.0,50.0,,,0.673 1.35 2.69,1.397,bracketed,True,1.397,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,2000.0,100.0,,,5.6 11.2 16.8 22.4,22.4,above,True,22.4,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,2000.0,100.0,,,1.02 2.04 4.08,2.902,bracketed,True,2.63,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,2000.0,100.0,,,0.673 1.35 2.69,1.397,bracketed,True,1.397,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,2000.0,200.0,,,5.6 11.2 16.8 22.4,22.4,above,True,22.4,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,2000.0,200.0,,,1.02 2.04 4.08,2.902,bracketed,True,2.902,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,2000.0,200.0,,,0.673 1.35 2.69,1.397,bracketed,True,1.397,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,5000.0,25.0,,,5.6 11.2 16.8 22.4,17.55,bracketed,True,5.6,below,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,5000.0,25.0,,,1.02 2.04 4.08,4.08,above,True,1.03,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,5000.0,25.0,,,0.673 1.35 2.69,1.566,bracketed,True,1.564,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,5000.0,50.0,,,5.6 11.2 16.8 22.4,22.4,above,True,22.4,above,True,undetermined,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,5000.0,50.0,,,1.02 2.04 4.08,4.08,above,True,1.578,bracketed,True,undetermined,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,5000.0,50.0,,,0.673 1.35 2.69,1.566,bracketed,True,1.566,bracketed,True,undetermined,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,5000.0,100.0,,,5.6 11.2 16.8 22.4,22.4,above,True,22.4,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,5000.0,100.0,,,1.02 2.04 4.08,4.08,above,True,4.08,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,5000.0,100.0,,,0.673 1.35 2.69,1.566,bracketed,True,1.566,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,absolute,5000.0,200.0,,,5.6 11.2 16.8 22.4,22.4,above,True,22.4,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,absolute,5000.0,200.0,,,1.02 2.04 4.08,4.08,above,True,4.08,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,absolute,5000.0,200.0,,,0.673 1.35 2.69,1.566,bracketed,True,1.566,bracketed,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,134.5,5.284,1.5,1.5,5.6 11.2 16.8 22.4,5.6,below,True,5.6,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,134.5,5.284,1.5,1.5,1.02 2.04 4.08,1.02,below,True,1.02,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,134.5,5.284,1.5,1.5,0.673 1.35 2.69,0.673,below,True,0.673,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,134.5,7.045,1.5,2.0,5.6 11.2 16.8 22.4,6.164,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,134.5,7.045,1.5,2.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,134.5,7.045,1.5,2.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,134.5,10.57,1.5,3.0,5.6 11.2 16.8 22.4,6.654,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,134.5,10.57,1.5,3.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,134.5,10.57,1.5,3.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,134.5,17.61,1.5,5.0,5.6 11.2 16.8 22.4,6.751,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,134.5,17.61,1.5,5.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,134.5,17.61,1.5,5.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,134.5,35.23,1.5,10.0,5.6 11.2 16.8 22.4,6.751,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,134.5,35.23,1.5,10.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,134.5,35.23,1.5,10.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,179.4,5.284,2.0,1.5,5.6 11.2 16.8 22.4,5.6,below,True,5.6,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,179.4,5.284,2.0,1.5,1.02 2.04 4.08,1.02,below,True,1.02,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,179.4,5.284,2.0,1.5,0.673 1.35 2.69,0.673,below,True,0.673,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,179.4,7.045,2.0,2.0,5.6 11.2 16.8 22.4,7.487,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,179.4,7.045,2.0,2.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,179.4,7.045,2.0,2.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,179.4,10.57,2.0,3.0,5.6 11.2 16.8 22.4,11.27,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,179.4,10.57,2.0,3.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,179.4,10.57,2.0,3.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,179.4,17.61,2.0,5.0,5.6 11.2 16.8 22.4,11.75,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,179.4,17.61,2.0,5.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,179.4,17.61,2.0,5.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,179.4,35.23,2.0,10.0,5.6 11.2 16.8 22.4,11.84,bracketed,True,5.806,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,179.4,35.23,2.0,10.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,179.4,35.23,2.0,10.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,269.1,5.284,3.0,1.5,5.6 11.2 16.8 22.4,5.6,below,True,5.6,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,269.1,5.284,3.0,1.5,1.02 2.04 4.08,1.02,below,True,1.02,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,269.1,5.284,3.0,1.5,0.673 1.35 2.69,0.673,below,True,0.673,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,269.1,7.045,3.0,2.0,5.6 11.2 16.8 22.4,7.892,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,269.1,7.045,3.0,2.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,269.1,7.045,3.0,2.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,269.1,10.57,3.0,3.0,5.6 11.2 16.8 22.4,12.37,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,269.1,10.57,3.0,3.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,269.1,10.57,3.0,3.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,269.1,17.61,3.0,5.0,5.6 11.2 16.8 22.4,14.96,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,269.1,17.61,3.0,5.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,269.1,17.61,3.0,5.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,269.1,35.23,3.0,10.0,5.6 11.2 16.8 22.4,17.06,bracketed,True,5.813,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,269.1,35.23,3.0,10.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,269.1,35.23,3.0,10.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,448.4,5.284,5.0,1.5,5.6 11.2 16.8 22.4,5.6,below,True,5.6,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,448.4,5.284,5.0,1.5,1.02 2.04 4.08,1.02,below,True,1.02,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,448.4,5.284,5.0,1.5,0.673 1.35 2.69,0.673,below,True,0.673,below,True,none,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,448.4,7.045,5.0,2.0,5.6 11.2 16.8 22.4,7.942,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,448.4,7.045,5.0,2.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,448.4,7.045,5.0,2.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,448.4,10.57,5.0,3.0,5.6 11.2 16.8 22.4,12.58,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,448.4,10.57,5.0,3.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,448.4,10.57,5.0,3.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,448.4,17.61,5.0,5.0,5.6 11.2 16.8 22.4,16.97,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,448.4,17.61,5.0,5.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,448.4,17.61,5.0,5.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,448.4,35.23,5.0,10.0,5.6 11.2 16.8 22.4,18.45,bracketed,True,5.814,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,448.4,35.23,5.0,10.0,1.02 2.04 4.08,1.02,below,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,448.4,35.23,5.0,10.0,0.673 1.35 2.69,0.673,below,True,0.673,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,896.9,5.284,10.0,1.5,5.6 11.2 16.8 22.4,5.6,below,True,5.6,below,True,undetermined,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,896.9,5.284,10.0,1.5,1.02 2.04 4.08,1.342,bracketed,True,1.02,below,True,undetermined,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,896.9,5.284,10.0,1.5,0.673 1.35 2.69,0.673,bracketed,True,0.673,below,True,undetermined,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,896.9,7.045,10.0,2.0,5.6 11.2 16.8 22.4,7.942,bracketed,True,5.6,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,896.9,7.045,10.0,2.0,1.02 2.04 4.08,1.342,bracketed,True,1.02,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,896.9,7.045,10.0,2.0,0.673 1.35 2.69,0.673,bracketed,True,0.673,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,896.9,10.57,10.0,3.0,5.6 11.2 16.8 22.4,12.6,bracketed,True,5.6,below,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,896.9,10.57,10.0,3.0,1.02 2.04 4.08,1.342,bracketed,True,1.02,below,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,896.9,10.57,10.0,3.0,0.673 1.35 2.69,0.673,bracketed,True,0.673,bracketed,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,896.9,17.61,10.0,5.0,5.6 11.2 16.8 22.4,17.02,bracketed,True,5.6,below,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,896.9,17.61,10.0,5.0,1.02 2.04 4.08,1.342,bracketed,True,1.02,below,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,896.9,17.61,10.0,5.0,0.673 1.35 2.69,0.673,bracketed,True,0.673,bracketed,True,agg,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,prefill_heavy,scaled,896.9,35.23,10.0,10.0,5.6 11.2 16.8 22.4,19.8,bracketed,True,5.814,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cpu,disaggregated,prefill_heavy,scaled,896.9,35.23,10.0,10.0,1.02 2.04 4.08,1.342,bracketed,True,1.02,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,prefill_heavy,scaled,896.9,35.23,10.0,10.0,0.673 1.35 2.69,0.673,bracketed,True,0.673,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,250.0,25.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,250.0,25.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,250.0,50.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,250.0,50.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,250.0,100.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,250.0,100.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,250.0,200.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,250.0,200.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,500.0,25.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,500.0,25.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,500.0,50.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,500.0,50.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,500.0,100.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,500.0,100.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,500.0,200.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,500.0,200.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,1000.0,25.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,1000.0,25.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,1000.0,50.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,1000.0,50.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,1000.0,100.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,1000.0,100.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,1000.0,200.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,1000.0,200.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,2000.0,25.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,2000.0,25.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,2000.0,50.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,2000.0,50.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,2000.0,100.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,2000.0,100.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,2000.0,200.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,2000.0,200.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,5000.0,25.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,5000.0,25.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,5000.0,50.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,5000.0,50.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,5000.0,100.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,5000.0,100.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,absolute,5000.0,200.0,,,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,absolute,5000.0,200.0,,,5.75 11.5 14.4 17.3,17.3,above,True,17.3,above,True,undetermined,undetermined
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,21.61,4.977,1.5,1.5,5.75 11.5 17.3 23,8.713,bracketed,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,21.61,4.977,1.5,1.5,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,21.61,6.636,1.5,2.0,5.75 11.5 17.3 23,8.713,bracketed,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,21.61,6.636,1.5,2.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,21.61,9.954,1.5,3.0,5.75 11.5 17.3 23,8.713,bracketed,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,21.61,9.954,1.5,3.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,21.61,16.59,1.5,5.0,5.75 11.5 17.3 23,8.713,bracketed,True,7.989,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,21.61,16.59,1.5,5.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,21.61,33.18,1.5,10.0,5.75 11.5 17.3 23,8.713,bracketed,True,8.713,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,21.61,33.18,1.5,10.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,28.81,4.977,2.0,1.5,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,28.81,4.977,2.0,1.5,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,28.81,6.636,2.0,2.0,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,28.81,6.636,2.0,2.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,28.81,9.954,2.0,3.0,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,28.81,9.954,2.0,3.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,28.81,16.59,2.0,5.0,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,28.81,16.59,2.0,5.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,28.81,33.18,2.0,10.0,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,28.81,33.18,2.0,10.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,43.21,4.977,3.0,1.5,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,43.21,4.977,3.0,1.5,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,43.21,6.636,3.0,2.0,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,43.21,6.636,3.0,2.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,43.21,9.954,3.0,3.0,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,43.21,9.954,3.0,3.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,43.21,16.59,3.0,5.0,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,43.21,16.59,3.0,5.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,43.21,33.18,3.0,10.0,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,43.21,33.18,3.0,10.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,72.02,4.977,5.0,1.5,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,72.02,4.977,5.0,1.5,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,72.02,6.636,5.0,2.0,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,72.02,6.636,5.0,2.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,72.02,9.954,5.0,3.0,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,72.02,9.954,5.0,3.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,72.02,16.59,5.0,5.0,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,72.02,16.59,5.0,5.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,72.02,33.18,5.0,10.0,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,72.02,33.18,5.0,10.0,5.75 11.5 14.4 17.3,5.75,below,True,5.75,below,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,144.0,4.977,10.0,1.5,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,144.0,4.977,10.0,1.5,5.75 11.5 14.4 17.3,13.09,bracketed,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,144.0,6.636,10.0,2.0,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,144.0,6.636,10.0,2.0,5.75 11.5 14.4 17.3,13.09,bracketed,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,144.0,9.954,10.0,3.0,5.75 11.5 17.3 23,23.0,above,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,144.0,9.954,10.0,3.0,5.75 11.5 14.4 17.3,13.09,bracketed,True,5.75,below,True,agg,none
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,144.0,16.59,10.0,5.0,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,144.0,16.59,10.0,5.0,5.75 11.5 14.4 17.3,13.09,bracketed,True,13.09,bracketed,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,agg,aggregated,sharegpt,scaled,144.0,33.18,10.0,10.0,5.75 11.5 17.3 23,23.0,above,True,23.0,above,True,agg,agg
+meta-llama/Llama-3.2-1B-Instruct,pd_cuda,disaggregated,sharegpt,scaled,144.0,33.18,10.0,10.0,5.75 11.5 14.4 17.3,13.09,bracketed,True,13.09,bracketed,True,agg,agg

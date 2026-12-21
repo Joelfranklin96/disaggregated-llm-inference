@@ -20,6 +20,12 @@ can be swept at the faster one's rates without hour-long points.
     pdcluster-bench run TOPO --out runs/x/probe --rates inf --num-prompts 64
     pdcluster-bench plan runs/x/probe --out runs/x/plan.json
     pdcluster-bench run TOPO --out runs/x/sweep --plan runs/x/plan.json
+
+`goodput` scores finished sweeps against latency SLOs (TTFT and per-token timing) from the
+per-request lists in each bench.json, and `goodput-plot` draws the result (needs matplotlib):
+
+    pdcluster-bench goodput runs/phase3-SESSION --out results/phase4
+    VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.bench goodput-plot results/phase4
 """
 
 from __future__ import annotations
@@ -31,9 +37,11 @@ import json
 import math
 import shlex
 import shutil
+import statistics
 import subprocess
 import sys
 import time
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -489,6 +497,361 @@ def cmd_plan(args: argparse.Namespace) -> int:
     return 0
 
 
+# --- goodput under latency SLOs ---------------------------------------------------------
+
+TTFT_SLOS_S = [0.25, 0.5, 1.0, 2.0, 5.0]
+GAP_SLOS_MS = [25.0, 50.0, 100.0, 200.0]
+SLO_SCALES = [1.5, 2.0, 3.0, 5.0, 10.0]
+CRITERIA = ("tpot", "worst_gap")
+TARGET = 0.9
+
+
+@dataclass
+class Point:
+    """One sweep point's per-request latencies in seconds (inf for failed requests)."""
+
+    model: str
+    config: str
+    mode: str
+    workload: str
+    rate: float
+    duration: float
+    throughput: float
+    ttft: list[float]
+    tpot: list[float]
+    worst_gap: list[float]
+    median_gap: float | None
+
+
+def load_point(path: Path) -> Point:
+    """A bench.json at <config>/<sweep dir>/<workload>/rate=<r>/, scored as <config>."""
+    d = json.loads(path.read_text())
+    errors = d.get("errors") or [""] * len(d["ttfts"])
+    ttft, tpot, worst, gaps = [], [], [], []
+    for t, e2e, n, itl, err in zip(d["ttfts"], d["latencies"], d["output_lens"], d["itls"],
+                                   errors, strict=True):
+        if err:
+            ttft.append(math.inf)
+            tpot.append(math.inf)
+            worst.append(math.inf)
+            continue
+        ttft.append(t)
+        # vLLM's TPOT, as in `vllm bench serve --goodput` (0 for a single token). A streamed
+        # chunk can carry several tokens, so the mean of itls is not always the TPOT.
+        tpot.append((e2e - t) / (n - 1) if n > 1 else 0.0)
+        worst.append(max(itl, default=0.0))
+        gaps += itl
+    return Point(model=d["model_id"], config=path.parents[3].name, mode=d.get("mode", ""),
+                 workload=d.get("workload") or d["label"], rate=float(d["request_rate"]),
+                 duration=float(d["duration"]), throughput=float(d["request_throughput"]),
+                 ttft=ttft, tpot=tpot, worst_gap=worst,
+                 median_gap=statistics.median(gaps) if gaps else None)
+
+
+def find_points(dirs: list[str]) -> tuple[list[Point], int]:
+    """Sweep points under ``dirs``, and how many rate=inf capacity probes were left out."""
+    points, probes = [], 0
+    for f in sorted({f.resolve() for d in dirs for f in Path(d).rglob("bench.json")}):
+        p = load_point(f)
+        if math.isinf(p.rate):
+            probes += 1
+        else:
+            points.append(p)
+    dups = [k for k, n in Counter((p.model, p.config, p.workload, p.rate)
+                                  for p in points).items() if n > 1]
+    if dups:
+        raise SystemExit(f"several points for {dups[0]}: repeats need their own <config> directory")
+    return points, probes
+
+
+def slo_grids(points: list[Point]) -> dict[tuple[str, str], list[dict[str, Any]]]:
+    """Per (model, workload): the absolute grid, plus multiples of the unloaded TTFT and
+    inter-token gap (medians at the lowest-rate aggregated point) if there is one."""
+    grids = {}
+    for key in sorted({(p.model, p.workload) for p in points}):
+        slos: list[dict[str, Any]] = [
+            {"grid": "absolute", "ttft_s": t, "gap_s": g / 1000, "ttft_x": None, "gap_x": None}
+            for t in TTFT_SLOS_S for g in GAP_SLOS_MS]
+        agg = [p for p in points if (p.model, p.workload) == key and p.mode == "aggregated"]
+        if agg:
+            base = min(agg, key=lambda p: p.rate)
+            ttft0 = statistics.median(t for t in base.ttft if math.isfinite(t))
+            if base.median_gap:
+                slos += [{"grid": "scaled", "ttft_s": a * ttft0, "gap_s": b * base.median_gap,
+                          "ttft_x": a, "gap_x": b} for a in SLO_SCALES for b in SLO_SCALES]
+        grids[key] = slos
+    return grids
+
+
+def attainment(p: Point, ttft_s: float, gap_s: float) -> dict[str, float]:
+    """Share of requests with TTFT <= ttft_s alone, and together with each token criterion."""
+    n = len(p.ttft)
+    fast = [t <= ttft_s for t in p.ttft]
+    out = {"ttft": sum(fast) / n}
+    for c in CRITERIA:
+        out[c] = sum(f and v <= gap_s for f, v in zip(fast, getattr(p, c), strict=True)) / n
+    return out
+
+
+def max_rate(rates: list[float], attained: list[float],
+             target: float = TARGET) -> tuple[float, str, bool]:
+    """Highest offered rate with attainment >= target, interpolated at the first crossing.
+
+    ``rates`` ascending. Status "bracketed": measured rates on both sides of the crossing;
+    "above": every rate meets the target (the maximum is at least the returned highest rate);
+    "below": even the lowest misses it (the maximum is under the returned lowest rate). The
+    flag is False if a rate above the first miss meets the target again.
+    """
+    miss = next((i for i, a in enumerate(attained) if a < target), None)
+    if miss is None:
+        return rates[-1], "above", True
+    monotonic = all(a < target for a in attained[miss:])
+    if miss == 0:
+        return rates[0], "below", monotonic
+    r0, r1 = rates[miss - 1], rates[miss]
+    a0, a1 = attained[miss - 1], attained[miss]
+    return r0 + (a0 - target) / (a0 - a1) * (r1 - r0), "bracketed", monotonic
+
+
+def rate_bounds(rate: float, status: str) -> tuple[float, float]:
+    """Interval holding the true maximum rate, from the measured rates only. A rate=inf probe
+    does not cap it: a 64-request burst's throughput is not a sustained capacity."""
+    if status == "bracketed":
+        return rate, rate
+    if status == "below":
+        return 0.0, rate
+    return rate, math.inf
+
+
+def winner(bounds: dict[str, tuple[float, float]]) -> str:
+    """The configuration whose maximum rate is certainly the highest; "none" if none meets the
+    target even at its lowest rate, "undetermined" if the intervals overlap."""
+    if len(bounds) < 2:
+        return "n/a"
+    for name, (lo, _) in bounds.items():
+        if all(lo > hi for other, (_, hi) in bounds.items() if other != name):
+            return name
+    return "none" if all(lo == 0 for lo, _ in bounds.values()) else "undetermined"
+
+
+def _g(x: float | None) -> float | None:
+    return None if x is None else float(f"{x:.4g}")
+
+
+def rate_label(rate: float, status: str) -> str:
+    return {"bracketed": "", "above": ">=", "below": "<"}[status] + f"{rate:.3g}"
+
+
+def score(points: list[Point]) -> tuple[list[dict], list[dict]]:
+    """goodput.csv rows (point x SLO) and max_rate.csv rows (configuration x workload x SLO)."""
+    groups: dict[tuple[str, str, str], list[Point]] = defaultdict(list)
+    for p in points:
+        groups[(p.model, p.workload, p.config)].append(p)
+    point_rows, rate_rows = [], []
+    for (model, workload), slos in slo_grids(points).items():
+        configs = sorted(c for m, w, c in groups if (m, w) == (model, workload))
+        for slo in slos:
+            cols = {"grid": slo["grid"], "ttft_slo_ms": _g(1000 * slo["ttft_s"]),
+                    "gap_slo_ms": _g(1000 * slo["gap_s"]), "ttft_x": slo["ttft_x"],
+                    "gap_x": slo["gap_x"]}
+            bounds: dict[str, dict[str, tuple[float, float]]] = defaultdict(dict)
+            group_rows = []
+            for config in configs:
+                pts = sorted(groups[(model, workload, config)], key=lambda p: p.rate)
+                att = [attainment(p, slo["ttft_s"], slo["gap_s"]) for p in pts]
+                for p, a in zip(pts, att, strict=True):
+                    point_rows.append({
+                        "model": model, "config": config, "mode": p.mode, "workload": workload,
+                        "request_rate": p.rate, "requests": len(p.ttft),
+                        "failed": sum(math.isinf(t) for t in p.ttft),
+                        "duration_s": _g(p.duration), **cols,
+                        "attainment_ttft": _g(a["ttft"]),
+                        **{f"attainment_{c}": _g(a[c]) for c in CRITERIA},
+                        **{f"goodput_{c}": _g(a[c] * len(p.ttft) / p.duration)
+                           for c in CRITERIA}})
+                row = {"model": model, "config": config, "mode": pts[0].mode,
+                       "workload": workload, **cols,
+                       "rates": " ".join(fmt_rate(p.rate) for p in pts)}
+                for c in CRITERIA:
+                    rate, status, monotonic = max_rate([p.rate for p in pts], [a[c] for a in att])
+                    row |= {f"max_rate_{c}": _g(rate), f"status_{c}": status,
+                            f"monotonic_{c}": monotonic}
+                    bounds[c][config] = rate_bounds(rate, status)
+                group_rows.append(row)
+            for c in CRITERIA:
+                best = winner(bounds[c])
+                for row in group_rows:
+                    row[f"winner_{c}"] = best
+            rate_rows += group_rows
+    return point_rows, rate_rows
+
+
+def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def print_goodput(rate_rows: list[dict[str, Any]]) -> None:
+    """Per model, workload, grid and criterion: how many SLOs each configuration wins, and
+    every SLO that a disaggregated configuration wins."""
+    cells: dict[tuple, list[dict[str, Any]]] = defaultdict(list)
+    for r in rate_rows:
+        cells[(r["model"], r["workload"], r["grid"], r["ttft_slo_ms"], r["gap_slo_ms"])].append(r)
+    for model in dict.fromkeys(r["model"] for r in rate_rows):
+        print(f"\n## {model}: highest rate with >= {TARGET:.0%} of requests meeting the SLO")
+        keys = [k for k in cells if k[0] == model]
+        for workload, grid, c in dict.fromkeys((k[1], k[2], c) for k in keys for c in CRITERIA):
+            group = [cells[k] for k in keys if k[1:3] == (workload, grid)]
+            wins = Counter(rows[0][f"winner_{c}"] for rows in group)
+            print(f"{workload:14} {grid:8} {c:9}  " + ", ".join(
+                f"{w} {n}" for w, n in wins.most_common()) + f"  (of {len(group)} SLOs)")
+            for rows in group:
+                best = rows[0][f"winner_{c}"]
+                if any(r["config"] == best and r["mode"] == "disaggregated" for r in rows):
+                    print(f"    {best} wins at TTFT <= {rows[0]['ttft_slo_ms']:g} ms, "
+                          f"{c} <= {rows[0]['gap_slo_ms']:g} ms: " + ", ".join(
+                              f"{r['config']} {rate_label(r[f'max_rate_{c}'], r[f'status_{c}'])}"
+                              for r in rows))
+
+
+def cmd_goodput(args: argparse.Namespace) -> int:
+    points, probes = find_points(args.dirs)
+    if not points:
+        raise SystemExit(f"no sweep points (bench.json with a finite rate) under {args.dirs}")
+    point_rows, rate_rows = score(points)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    write_csv(out / "goodput.csv", point_rows)
+    write_csv(out / "max_rate.csv", rate_rows)
+    print(f"scored {len(points)} points (skipped {probes} rate=inf capacity probes)")
+    print_goodput(rate_rows)
+    print(f"\nwrote {out / 'goodput.csv'} ({len(point_rows)} rows) and "
+          f"{out / 'max_rate.csv'} ({len(rate_rows)} rows)")
+    return 0
+
+
+CONFIG_COLORS = ["#4c72b0", "#dd8452", "#55a868", "#c44e52", "#8172b3", "#937860"]
+VERDICT_COLORS = {"undetermined": "#d9d9d9", "none": "#ffffff", "n/a": "#ffffff"}
+CURVE_STYLES = ["-", "--", ":", "-."]
+DEFAULT_CURVE_SLOS = [(0.5, 25.0), (1.0, 50.0), (5.0, 200.0)]
+
+
+def _slo(text: str) -> tuple[float, float]:
+    ttft_s, gap_ms = (float(x) for x in text.split(","))
+    return ttft_s, gap_ms
+
+
+def cmd_goodput_plot(args: argparse.Namespace) -> int:
+    import matplotlib  # only in the plotting environment (e.g. vLLM's CPU image)
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import to_rgb
+    from matplotlib.patches import Patch
+    from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+
+    src = Path(args.dir)
+    out = Path(args.out or src)
+    out.mkdir(parents=True, exist_ok=True)
+    with (src / "max_rate.csv").open() as f:
+        rates = list(csv.DictReader(f))
+    with (src / "goodput.csv").open() as f:
+        points = list(csv.DictReader(f))
+    configs = list(dict.fromkeys(r["config"] for r in rates))
+    color = {c: CONFIG_COLORS[i % len(CONFIG_COLORS)] for i, c in enumerate(configs)}
+    color |= VERDICT_COLORS
+    legend = [Patch(facecolor=color[k], edgecolor="grey", label=k)
+              for k in [*configs, "undetermined", "none"]]
+    written = []
+
+    for model in dict.fromkeys(r["model"] for r in rates):
+        short = model.split("/")[-1]
+        for grid, xkey, ykey in (("absolute", "ttft_slo_ms", "gap_slo_ms"),
+                                 ("scaled", "ttft_x", "gap_x")):
+            sel = [r for r in rates if r["model"] == model and r["grid"] == grid]
+            if not sel:
+                continue
+            workloads = list(dict.fromkeys(r["workload"] for r in sel))
+            fig, axes = plt.subplots(len(CRITERIA), len(workloads), squeeze=False,
+                                     figsize=(5.4 * len(workloads), 4.4 * len(CRITERIA)))
+            for j, workload in enumerate(workloads):
+                cells = [r for r in sel if r["workload"] == workload]
+                xs = sorted({float(r[xkey]) for r in cells})
+                ys = sorted({float(r[ykey]) for r in cells})
+                if grid == "absolute":
+                    xlabel, ylabel = "TTFT SLO (ms)", "{} SLO (ms)"
+                else:
+                    r0 = cells[0]
+                    base_t = float(r0["ttft_slo_ms"]) / float(r0["ttft_x"])
+                    base_g = float(r0["gap_slo_ms"]) / float(r0["gap_x"])
+                    xlabel = f"TTFT SLO (x {base_t:.0f} ms unloaded)"
+                    ylabel = "{} SLO" + f" (x {base_g:.1f} ms unloaded ITL)"
+                for i, c in enumerate(CRITERIA):
+                    ax = axes[i][j]
+                    image = [[to_rgb("white")] * len(xs) for _ in ys]
+                    text: dict[tuple[int, int], list[str]] = defaultdict(list)
+                    for r in cells:
+                        x, y = xs.index(float(r[xkey])), ys.index(float(r[ykey]))
+                        image[y][x] = to_rgb(color[r[f"winner_{c}"]])
+                        label = rate_label(float(r[f"max_rate_{c}"]), r[f"status_{c}"])
+                        text[(x, y)].append(f"{r['config']} {label}")
+                    ax.imshow(image, origin="lower", aspect="auto")
+                    for (x, y), lines in text.items():
+                        ax.text(x, y, "\n".join(lines), ha="center", va="center", fontsize=6)
+                    ax.set_xticks(range(len(xs)), [f"{v:g}" for v in xs])
+                    ax.set_yticks(range(len(ys)), [f"{v:g}" for v in ys])
+                    ax.set(xlabel=xlabel, ylabel=ylabel.format(c.replace("_", " ")),
+                           title=f"{workload}, {c.replace('_', ' ')}")
+            fig.legend(handles=legend, loc="lower center", ncol=len(legend), fontsize=8)
+            fig.suptitle(f"{short}: highest request rate (req/s) with >= {TARGET:.0%} of "
+                         f"requests meeting the SLO; colour = certainly highest ({grid} SLOs)")
+            fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+            path = out / f"slo_map_{short}_{grid}.png"
+            fig.savefig(path, dpi=110)
+            plt.close(fig)
+            written.append(path)
+
+        sel = [p for p in points if p["model"] == model and p["grid"] == "absolute"]
+        workloads = list(dict.fromkeys(p["workload"] for p in sel))
+        fig, axes = plt.subplots(len(workloads), len(CRITERIA), squeeze=False,
+                                 figsize=(6 * len(CRITERIA), 3.6 * len(workloads)))
+        for i, workload in enumerate(workloads):
+            for j, c in enumerate(CRITERIA):
+                ax = axes[i][j]
+                for config in configs:
+                    for (ttft_s, gap_ms), style in zip(args.curve_slo or DEFAULT_CURVE_SLOS,
+                                                       CURVE_STYLES, strict=False):
+                        curve = sorted(
+                            (float(p["request_rate"]), float(p[f"attainment_{c}"])) for p in sel
+                            if p["workload"] == workload and p["config"] == config
+                            and math.isclose(float(p["ttft_slo_ms"]), 1000 * ttft_s)
+                            and math.isclose(float(p["gap_slo_ms"]), gap_ms))
+                        if curve:
+                            ax.plot(*zip(*curve, strict=True), style, marker="o", ms=3,
+                                    color=color[config],
+                                    label=f"{config}, TTFT <= {ttft_s:g} s, <= {gap_ms:g} ms")
+                ax.axhline(TARGET, color="grey", lw=0.8)
+                ax.set_xscale("log")
+                ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
+                ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+                ax.xaxis.set_minor_formatter(NullFormatter())
+                ax.set(xlabel="offered request rate (req/s)", ylabel="attainment",
+                       ylim=(-0.03, 1.03), title=f"{workload}, {c.replace('_', ' ')}")
+                ax.grid(alpha=0.3)
+                ax.legend(fontsize=6)
+        fig.suptitle(f"{short}: share of requests meeting the SLO")
+        fig.tight_layout()
+        path = out / f"attainment_{short}.png"
+        fig.savefig(path, dpi=110)
+        plt.close(fig)
+        written.append(path)
+    for path in written:
+        print(f"wrote {path}")
+    return 0
+
+
 def cmd_fetch(args: argparse.Namespace) -> int:
     _, workloads = load_workloads(args.workloads)
     for w in workloads.values():
@@ -540,6 +903,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit-factor", type=float, default=1.25,
                    help="keep rates up to this multiple of the --limit capacity")
     p.set_defaults(func=cmd_plan)
+
+    p = sub.add_parser("goodput", help="score sweeps against TTFT and inter-token SLOs")
+    p.add_argument("dirs", nargs="+",
+                   help="directories searched for <config>/<sweep>/<workload>/rate=<r>/bench.json")
+    p.add_argument("--out", required=True, help="directory for goodput.csv and max_rate.csv")
+    p.set_defaults(func=cmd_goodput)
+
+    p = sub.add_parser("goodput-plot", help="SLO maps and attainment curves (needs matplotlib)")
+    p.add_argument("dir", help="directory with goodput.csv and max_rate.csv")
+    p.add_argument("--out", help="directory for the PNGs (default: the input directory)")
+    p.add_argument("--curve-slo", type=_slo, action="append",
+                   help="TTFT seconds,gap ms from the absolute grid, repeatable "
+                        "(default: 0.5,25 1,50 5,200)")
+    p.set_defaults(func=cmd_goodput_plot)
 
     p = sub.add_parser("fetch", help="download and verify the workloads' datasets")
     p.add_argument("--workloads", default=str(DEFAULT_WORKLOADS))

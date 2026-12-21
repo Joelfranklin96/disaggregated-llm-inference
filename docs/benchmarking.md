@@ -105,6 +105,25 @@ the same offered load, plan the slower one from the faster one's probe with
 `--limit SLOWER_PROBE`: rates far above the slower topology's capacity are replaced by its
 capacity, so no point runs for many minutes.
 
+## Goodput under latency SLOs
+
+`pdcluster-bench goodput DIRS... --out OUT` scores finished sweeps offline. It reads every
+`<config>/<sweep>/<workload>/rate=<r>/bench.json` below `DIRS`; the `<config>` directory names
+the configuration, and rate=inf probes are skipped. A request meets an SLO (TTFT ≤ T, token
+timing ≤ G) under two token criteria: TPOT, computed as in `vllm bench serve --goodput`, and
+the worst inter-token gap of the request, which captures stalls. It writes:
+
+- `goodput.csv`: per point and SLO, attainment (share of requests meeting it) and goodput
+  (meeting requests per second);
+- `max_rate.csv`: per configuration, workload and SLO, the highest offered rate with ≥ 90%
+  attainment, interpolated between measured rates or reported as a bound when not bracketed,
+  and which configuration certainly sustains the highest rate.
+
+SLOs are an absolute grid and multiples of the lowest-rate aggregated point's median TTFT and
+gap. `goodput-plot OUT` draws SLO maps and attainment curves (matplotlib, so through
+`VLLM_CPU_ENTRYPOINT=python3 scripts/vllm_cpu.sh -m pdcluster.bench goodput-plot OUT`).
+Method details and the Phase 3 results: [phase4_goodput.md](phase4_goodput.md).
+
 ## Local use (mock engines)
 
 ```bash

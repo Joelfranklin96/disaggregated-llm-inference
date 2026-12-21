@@ -2,14 +2,13 @@
 
 This is the authoritative plan for the project. It is self-contained: a new contributor (or
 agent) should be able to continue from here without any earlier conversation. It records the
-goal, the rules, what has been done and measured, what was decided and why, and exactly what
-each remaining phase does.
+goal, the rules, what was done and measured, and what was decided and why.
 
 **Last updated:** 2026-12-21. The revised seven-phase plan was approved by the project owner on
-2026-12-19. Phases 1-6 are complete. The Phase 6 GPU session ran on 2026-12-21 ($5.52), and
-its results, analysed locally, are in `docs/phase6_results.md`. **Next action: the owner
-reviews and commits the Phase 6 results, reconciles the ledger, and decides whether to start
-Phase 7 (final report, local, $0).**
+2026-12-19. **Phases 1-7 are complete.** The final synthesis is in
+[docs/report.md](report.md) and required no additional rental. **Next action:** the owner
+reviews and commits the final report and reconciles the ledger. No further experiment is
+planned.
 
 ## 1. Goal
 
@@ -21,8 +20,8 @@ prefill is pulled by the decode instance.
 The project's value is in measured, explained findings about inference engineering trade-offs,
 not in building a large system. Phase 3 showed that, with KV forced over UCX TCP (about
 400 MB/s), disaggregation loses to aggregated serving on TTFT and throughput but removes
-decode stalls. The remaining phases test *why* (transport vs GPU allocation), quantify the
-trade-off under latency SLOs, and close the open output-equivalence question.
+decode stalls caused by long prefills. Phases 4-6 tested *why* (transport vs GPU allocation),
+quantified the trade-off under latency SLOs, and investigated output equivalence.
 
 ## 2. Rules and constraints (apply to every phase)
 
@@ -108,18 +107,17 @@ the 8B leaves only 3.5-4.4 GiB of KV cache per 24 GB GPU (27-31k tokens).
 | 4. Goodput under SLOs (local) | complete (2026-12-19) | $0 | `docs/phase4_goodput.md`, `results/phase4/` |
 | 5. Intra-node transport, equivalence, repeatability | complete (2026-12-21) | $5.09 | `docs/phase5_results.md`, `results/phase5/`, `docs/phase5_runbook.md` |
 | 6. 1P3D vs aggregated DP4, decode-heavy | complete (2026-12-21) | $5.52 | `docs/phase6_results.md`, `results/phase6/`, `docs/phase6_runbook.md` |
-| 7. Final report | planned | $0 | - |
+| 7. Final report | complete (2026-12-21) | $0 | `docs/report.md`, `README.md`, `results/phase7/` |
 
-**Repository state at the time of writing:** Phases 1-5 and the Phase 6 preparation are
-committed (`641b0a1`). The Phase 6 results (`results/phase6/`, `docs/phase6_results.md`, the
-ledger row and the doc updates) are not yet committed; the owner has been given the commit
-commands. Check `git status` before starting new work.
+**Repository state at the time of writing:** Phases 1-6 are committed (`43e7918`).
+Phase 7 adds the report and figures and updates the README and this plan for the owner's
+review and commit. Check `git status` before starting new work.
 
 **Owner actions outstanding:** reconcile the Phase 3 ($3.19, pod `hmf6giwn7m5aqn`), Phase 5
 ($5.09, pod `8nwu7gr9eunyzg`) and Phase 6 ($5.52, pod `74qalexp9a55q2`) ledger rows with the
 RunPod billing page. The AWS GPU quota request from the old plan is no longer needed.
 
-### Phase 3 findings that shape the remaining plan
+### Phase 3 findings that shaped the later phases
 
 Full details and caveats: `docs/phase3_results.md`. Setup: one pod, 2x RTX 4090, 1P1D (one
 prefill GPU, one decode GPU) vs one aggregated vLLM server with 2 data-parallel engines (DP2)
@@ -222,7 +220,7 @@ engine's KV cache pinned at 27,136 tokens; host AMD EPYC 7452 (2.35 GHz).
 **RTX 4090 only:** if no 4x RTX 4090 Secure Cloud pod is available for Phase 6, wait and retry
 later; do not substitute another GPU type. The **1B gets full benchmark sweeps** in Phase 5.
 
-## 6. Remaining phases
+## 6. Experiment and report plan (completed)
 
 Order and gates: **4 -> 5 -> 6 -> 7.** Phase 4 fixes the SLO grid and writes down predictions
 before any new measurement. Phase 5 selects the transport and probe settings used in Phase 6.
@@ -428,8 +426,9 @@ the Phase 4 SLOs?
 
 **Session parameters:** `pdcluster-runpod create --phase 6 --gpu "NVIDIA GeForce RTX 4090"
 --count 4 --cloud SECURE --hours 2.5 --max-rate <confirmed price, about 3.9> --disk 60`. The
-4x RTX 4090 price is unknown; about $3.56/hr is estimated from Phase 1's per-GPU rate and must
-be confirmed by the dry run. Session about 75-90 min. Expected about 1.75-2 billed hours =
+4x RTX 4090 price was estimated at $3.56/hr from Phase 1's per-GPU rate. The dry run reviews
+the cap and estimated budget; RunPod returns the actual price on create. Session about
+75-90 min. Expected about 1.75-2 billed hours =
 **about $6-7.50**; maximum at the hard stop **about $9.75**. If no 4x RTX 4090 pod is
 available, wait and retry later (no substitute GPU type).
 
@@ -460,6 +459,11 @@ the scored predictions P6.1-P6.5: `docs/phase6_results.md`.
   repeatability bounds, limitations, and what would change with a faster cross-host link.
 - README status and summary updated; this plan marked complete.
 
+**Outcome (2026-12-21, $0):** [the technical report](report.md) consolidates the completed
+experiments, including unsuccessful transport variants and limits of the hardware and
+workload coverage. `results/phase7/` contains the comparative plots and their generator,
+which reads the committed Phase 3, 5 and 6 data. No new GPU experiment was run.
+
 ## 7. Budget
 
 | Item | Expected | Maximum |
@@ -481,7 +485,7 @@ Follows `docs/phase3_runbook.md`; each new phase gets its own runbook with the e
 cd /mnt/d/36_portfolio/disaggregated-llm-inference
 read -rs RUNPOD_API_KEY && export RUNPOD_API_KEY      # owner only; never written to a file
 pdcluster-runpod create --phase N --gpu "NVIDIA GeForce RTX 4090" --count K --cloud SECURE \
-    --hours H --max-rate R --disk 60                  # dry run: review price, disk, stopAt
+    --hours H --max-rate R --disk 60                  # dry run: review cap, disk, estimated hard stop
 # owner approves, then the same command with --yes; prints "created <POD_ID>" and "ready: ssh ..."
 POD=<POD_ID>
 SSH="ssh root@<IP> -p <PORT> -i $HOME/.ssh/runpod_ed25519"
@@ -507,6 +511,7 @@ scan it for secrets, write `docs/phaseN_results.md`, and give the owner commit c
 | Path | Content |
 | --- | --- |
 | `README.md` | Overview, component table, local setup, everyday commands |
+| `docs/report.md`, `results/phase7/` | Final technical report, comparative plots and regeneration script |
 | `docs/project_plan.md` | This plan |
 | `docs/phase1_runbook.md`, `docs/phase1_results.md` | Phase 1 session and results |
 | `docs/benchmarking.md` | Benchmark methodology and output files (Phase 2) |

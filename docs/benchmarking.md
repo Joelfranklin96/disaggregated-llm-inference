@@ -1,7 +1,7 @@
 # Benchmark harness
 
-How the project measures a deployment. Built in Phase 2 and verified locally against the mock
-engines; the GPU phases (3 to 6) run it unchanged on real vLLM.
+How the project measures a deployment. The harness was built in Phase 2 and verified against
+mock engines, then used with real vLLM in the Phase 3, 5 and 6 GPU sessions.
 
 ## What runs
 
@@ -24,9 +24,10 @@ flowchart LR
   per output token (TPOT), inter-token latency (ITL), end-to-end latency (E2EL) and
   throughput on the client side. GPU hosts use the `vllm` in the pinned image. Locally,
   `scripts/vllm_cpu.sh` runs it from vLLM's CPU image of the same release.
-- **Target:** the topology's router for disaggregated runs, or the single engine for
-  aggregated runs. The router is vLLM's reference proxy (`third_party/vllm/toy_proxy_server.py`,
-  unmodified, round-robin). It is the baseline the Phase 4 router is compared against.
+- **Target:** vLLM's unmodified round-robin reference proxy
+  (`third_party/vllm/toy_proxy_server.py`) for disaggregated runs, or the vLLM server with
+  its internal data-parallel balancer for aggregated runs. Phase 4 scored existing sweeps;
+  it did not introduce a custom router.
 - **`pdcluster-bench run`** sweeps workloads × request rates. It does not measure latency
   itself; it records what the engines saw during each benchmark point.
 

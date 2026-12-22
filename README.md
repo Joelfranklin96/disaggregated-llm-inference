@@ -6,9 +6,8 @@ separate prefill and decode workers with aggregated vLLM replicas on the same GP
 Each comparison ran on one host; the verified KV transfer path was UCX TCP.
 **Project complete; $14.79 in GPU rental** ([ledger](costs/ledger.csv)).
 
-[Read the technical report](docs/report.md) · [Benchmark methodology](docs/benchmarking.md) ·
-[Experimental evidence](docs/report.md#evidence-and-reproduction) ·
-[Preview or publish the portfolio site](docs/publishing_pages.md)
+[Benchmark methodology](docs/benchmarking.md) · [Experimental evidence](results/) ·
+[Portfolio site](https://joelfranklin96.github.io/disaggregated-llm-inference/)
 
 ![Four-GPU results: DP4 leads burst throughput and median TTFT; 1P3D lowers p99 inter-token latency](results/phase7/four_gpu_tradeoff.png)
 
@@ -34,8 +33,6 @@ right: latency at the same decode-heavy offered load of 3.39 req/s.*
   supports batch-dependent numerics, not KV corruption, as the explanation.
 
 These are single-host RTX 4090 results, not a verdict on RDMA, NVLink or cross-host P/D.
-See the [report](docs/report.md#limits-and-what-a-faster-link-would-change) for what faster
-transport might change and which results are estimates.
 
 ## Architecture
 
@@ -78,7 +75,7 @@ replicas that each handle both prefill and decode.
 | [`third_party/vllm/`](third_party/vllm/) | vLLM's upstream P/D proxy; the project does not replace the proxy, engine or connector. |
 | [`scripts/`](scripts/) | Scripted hardware sessions, SSH transfer, dashboards and the pinned CPU wrapper. |
 | [`results/`](results/) | Per-phase CSVs, logs and plots; the final comparison figures are reproducible from these files. |
-| [`docs/`](docs/) | Technical report, methods, phase write-ups and [approved project plan](docs/project_plan.md). |
+| [`docs/`](docs/) | Benchmark methods, phase write-ups and [approved project plan](docs/project_plan.md). |
 
 ## Run locally without a GPU
 
@@ -104,8 +101,9 @@ pdcluster-launch down --run-dir runs/mock
 ```
 
 Mock timings validate wiring, not performance. See [the benchmark walkthrough](docs/benchmarking.md)
-to run a sweep with Docker, or [rebuild the report plots](docs/report.md#evidence-and-reproduction)
-without renting hardware. On WSL2, enable Docker Desktop's integration for the distro first.
+to run a sweep with Docker, or use the [plotting script](results/phase7/plot_report.py) to
+rebuild the summary plots without renting hardware. On WSL2, enable Docker Desktop's
+integration for the distro first.
 
 ## GPU sessions
 

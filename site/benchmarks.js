@@ -1,4 +1,4 @@
-// Without JS the three figures remain visible and linkable.
+// Without JS the seven figures remain visible and linkable.
 const explorer = document.querySelector("[data-explorer]");
 const tablist = explorer?.querySelector("[data-tabs]");
 const tabs = tablist ? [...tablist.querySelectorAll("a[href^='#']")] : [];
@@ -48,3 +48,4 @@ if (tabs.length && panels.every(Boolean)) {
     if (index >= 0) select(index);
   });
 }
+

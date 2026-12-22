@@ -3,265 +3,214 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A measured comparison of aggregated and disaggregated LLM inference with vLLM and NIXL on 2 and 4 RTX 4090s.">
-  <meta name="theme-color" content="#101829">
-  <title>Disaggregated LLM Inference · Joel Franklin</title>
+  <meta name="description" content="An empirical study of disaggregated LLM inference: 35,023 requests, 112 load-sweep points and 1,260 SLO comparisons on RTX 4090s.">
+  <meta name="theme-color" content="#102d32">
+  <title>When Does Prefill/Decode Disaggregation Pay Off? · Joel Franklin</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script src="./benchmarks.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="#top">
-        <img src="./mark.svg" width="32" height="32" alt="">
-        <span>Inference study</span>
-      </a>
-      <nav aria-label="Sections">
-        <a href="#architecture">Architecture</a>
-        <a href="#method">Method</a>
-        <a href="#results">Results</a>
-        <a href="#decisions">Trade-offs</a>
-      </nav>
-      <a class="repo-link" href="https://github.com/Joelfranklin96/disaggregated-llm-inference">GitHub <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
-
-  <main id="main">
-    <section class="hero" id="top" aria-labelledby="headline">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Systems engineering case study</p>
-          <h1 id="headline">Smoother streaming. <em>At what cost?</em></h1>
-          <p class="lede">Separating prompt processing from token generation can smooth the stream.
-            It also means transferring the KV cache and dedicating GPUs to one job. This study measures
-            that trade-off on equal GPU budgets with vLLM and NIXL.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#results">Explore the benchmarks <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/report.md">Technical report <span aria-hidden="true">↗</span></a>
-          </div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap navrow">
+    <a class="brand" href="#top"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span> Joel Franklin <span class="brandsep">/</span> <span class="brand-project">Inference study</span></a>
+    <nav aria-label="Main navigation"><a href="#architecture">Architecture</a><a href="#method">Experiments</a><a href="#results">Results</a><a href="#findings">Findings</a></nav>
+    <a class="repo-link" href="https://github.com/Joelfranklin96/disaggregated-llm-inference">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="project-context">vLLM <span>·</span> NIXL <span>·</span> UCX TCP</div>
+        <h1>When does prefill/decode disaggregation <em>actually pay off?</em></h1>
+        <p class="lede">An empirical study of the trade-off between smoother streaming, KV cache transfer overhead, and GPU allocation. Built and benchmarked on equal two- and four-GPU RTX 4090 deployments.</p>
+        <div class="hero-actions">
+          <a class="button" href="#results">Explore the results <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="https://github.com/Joelfranklin96/disaggregated-llm-inference">Source &amp; reproducibility ↗</a>
         </div>
-        <aside class="scorecard" aria-labelledby="score-title">
-          <div class="score-head">
-            <span class="mono">PHASE 06 / MATCHED LOAD</span>
-            <span class="score-led" aria-hidden="true"><i></i><i></i><i></i></span>
-          </div>
-          <h2 id="score-title">Same demand, different latency</h2>
-          <p>4× RTX 4090 · Llama 3.1 8B<br>Decode-heavy traffic at 3.39 offered req/s</p>
-          <table>
-            <thead>
-              <tr><th scope="col">Client metric</th><th scope="col"><span class="dot dp"></span>DP4</th><th scope="col"><span class="dot pd"></span>1P3D</th></tr>
-            </thead>
-            <tbody>
-              <tr><th scope="row">First token <small>median</small></th><td>77 <small>ms</small></td><td>241 <small>ms</small></td></tr>
-              <tr><th scope="row">Inter-token gap <small>p99</small></th><td>38.7 <small>ms</small></td><td>25.2 <small>ms</small></td></tr>
-            </tbody>
-          </table>
-          <p class="score-note">With one prefill and three decode GPUs, tail gaps were about 35% shorter
-            than with four aggregated replicas, but the first token took about 3× as long.</p>
-        </aside>
       </div>
-      <div class="wrap hero-meta">
-        <span><strong>2 &amp; 4</strong> RTX 4090 GPUs</span>
-        <span><strong>2</strong> Llama Instruct models</span>
-        <span><strong>$14.79</strong> recorded GPU rental</span>
-        <span>Built by <strong>Joel Franklin</strong></span>
-      </div>
-    </section>
-
-    <section class="section wrap" id="architecture" aria-labelledby="architecture-title">
-      <div class="section-head">
-        <p class="eyebrow"><span>01</span> Request path</p>
-        <h2 id="architecture-title">Move the cache, not the model.</h2>
-        <p>The key/value (KV) cache holds the attention state built from the prompt.
-          A decoder uses it to continue generation without processing the whole prompt again.</p>
-      </div>
-      <figure class="architecture">
-        <div class="arch-top">
-          <div class="arch-endpoint"><span class="mono">CLIENT</span><strong>Streaming request</strong></div>
-          <span class="arch-arrow" aria-hidden="true"></span>
-          <div class="arch-endpoint"><span class="mono">HTTP CONTROL PATH</span><strong>vLLM reference proxy</strong></div>
-        </div>
-        <div class="kv-flow">
-          <strong>Prefill GPU</strong>
-          <div class="kv-link"><span class="mono">KV DATA PATH</span>
-            <span class="arch-arrow" aria-hidden="true"></span><span>NIXL / UCX TCP</span></div>
-          <strong>Decode GPU</strong>
-        </div>
-        <ol class="arch-steps">
-          <li><span class="step-index">01</span><h3>Build the cache</h3>
-            <p>The proxy sends the prompt to the <strong>prefill engine</strong> with a one-token output limit and gets back the KV block metadata.</p></li>
-          <li><span class="step-index">02</span><h3>Pull the KV blocks</h3>
-            <p>The proxy forwards the original request and metadata. The <strong>decode engine</strong> pulls KV blocks from the prefill engine via NIXL over UCX TCP.</p></li>
-          <li><span class="step-index">03</span><h3>Stream the answer</h3>
-            <p>Decode continues with the imported cache and streams tokens back through the proxy. The proxy never carries the KV payload.</p></li>
-        </ol>
-        <figcaption class="arch-caption"><strong>Baseline:</strong> In DP2 or DP4, vLLM balances requests
-          across full-model replicas. Each replica handles both phases and keeps its KV cache local.</figcaption>
+      <figure class="hero-art">
+        <img src="./media/prefill-decode.webp" width="1774" height="887" alt="Illustration: a prompt enters the prefill GPU, KV cache travels to a separate decode GPU, and a stream of output tokens emerges." fetchpriority="high">
+        <figcaption>Separate the two computational phases; move the KV cache between them.</figcaption>
       </figure>
-    </section>
+    </div>
+    <div class="wrap stats" aria-label="Project scale">
+      <div><strong>35,023</strong><span>Benchmark requests</span></div>
+      <div><strong>14.87M</strong><span>Generated tokens</span></div>
+      <div><strong>152</strong><span>Benchmark runs</span></div>
+      <div><strong>112</strong><span>Load-sweep points</span></div>
+      <div><strong>1,260</strong><span>SLO comparisons</span></div>
+      <div><strong>16.62</strong><span>GPU-hours</span></div>
+    </div>
+  </section>
 
-    <section class="section method" id="method" aria-labelledby="method-title">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow"><span>02</span> Experimental design</p>
-          <h2 id="method-title">Compare equal GPU budgets.</h2>
-          <p>Each hardware comparison ran on one host. The project uses vLLM 0.35.0, NIXL 1.5.2
-            and UCX, with a harness for orchestration, metrics collection, transfer probes and SLO scoring.</p>
-        </div>
-        <div class="method-grid">
-          <article>
-            <p class="mono">CONTROL</p><h3>Match the resources</h3>
-            <p>Compare DP2 to 1P1D on two GPUs, then DP4 to 1P3D on four. Pin all Phase 6
-              engines to <strong>27,136 cache tokens</strong> (8B model) so a larger cache cannot decide the result.</p>
-          </article>
-          <article>
-            <p class="mono">LOAD</p><h3>Change the workload</h3>
-            <p>Use long prompts (<strong>4,096 in / 64 out</strong>), long generations
-              (<strong>256 in / 1,024 out</strong>), and variable-length ShareGPT. Compare client latency at common offered rates.</p>
-          </article>
-          <article>
-            <p class="mono">MEASURE</p><h3>Verify independently</h3>
-            <p>Collect client and per-engine metrics. Verify the READ path in UCX logs. Compare the
-              highest tested or estimated load where <strong>90% of requests meet both latency limits</strong>.</p>
-          </article>
-        </div>
-        <p class="method-note"><strong>Three different measurements:</strong> isolated KV transfers
-          measure the cost of moving data; finite bursts compare achieved throughput; matched-load
-          sweeps compare what users see at the same demand. A burst is not steady-state capacity.</p>
-      </div>
-    </section>
+  <section class="wrap first-result" aria-labelledby="tradeoff-heading">
+    <div class="first-copy">
+      <p class="context">Llama 3.1 8B · Decode-heavy · 3.39 offered req/s</p>
+      <h2 id="tradeoff-heading">A smoother stream, but a slower first token.</h2>
+      <p>With the same four-GPU budget, disaggregation cut p99 inter-token latency by approximately 35%. Median time to first token rose to more than three times the baseline. Whether that is a win depends on the latency requirement.</p>
+    </div>
+    <div class="metric-compare">
+      <div class="metric-head"><span>Metric</span><span><i class="dot agg"></i> DP4</span><span><i class="dot pd"></i> 1P3D</span></div>
+      <div class="metric-row"><span>Median TTFT</span><strong>77 <small>ms</small></strong><strong>241 <small>ms</small></strong></div>
+      <div class="metric-row"><span>P99 ITL</span><strong>38.7 <small>ms</small></strong><strong class="good">25.2 <small>ms</small></strong></div>
+      <p class="small">Matched offered load; lower latency is better. Separate burst tests measured throughput.</p>
+    </div>
+  </section>
 
-    <section class="section wrap" id="results" aria-labelledby="results-title">
+  <section id="architecture" class="section architecture">
+    <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow"><span>03</span> Benchmark explorer</p>
-        <h2 id="results-title">Throughput and smoothness diverged.</h2>
-        <p>Explore the measured four-GPU trade-off, the KV cache transfer path, and the latency targets
-          where decode isolation was useful.</p>
+        <h2>Two architectures. One shared question.</h2>
+        <p>Prefill processes a prompt and builds its attention KV cache. Decode generates output autoregressively, reading model weights and cached attention state while extending the cache token by token.</p>
       </div>
+      <div class="arch-grid">
+        <article class="arch-card">
+          <div class="arch-title"><h3>Aggregated inference</h3><span>DP2 / DP4</span></div>
+          <div class="diagram aggregate" aria-label="One replica handles prefill and decode using local KV memory">
+            <span class="diagram-label">Full-model replica</span>
+            <div class="replica"><span>Prefill</span><span class="local-cache">Local KV</span><span>Decode</span></div>
+            <div class="diag-caption">Shared GPU compute and memory</div>
+          </div>
+          <p>Incoming long prompts can lengthen GPU scheduling steps for active generators. Prioritizing prefill can delay decode; prioritizing decode can delay a new request's first token. Chunked prefill mitigates, but does not remove, this competition.</p>
+        </article>
+        <article class="arch-card">
+          <div class="arch-title"><h3>Disaggregated inference</h3><span>1P1D / 1P3D</span></div>
+          <div class="diagram separate" aria-label="Dedicated prefill and decode GPUs connected by KV cache data transfer">
+            <span class="diagram-label">Dedicated GPU workers</span>
+            <div class="transfer-flow"><span class="prefill-gpu">Prefill</span><span class="kv-arrow"><b>KV data</b><i aria-hidden="true"></i><small>NIXL / UCX</small></span><span class="decode-gpu">Decode</span></div>
+            <div class="diag-caption">Independent prefill and decode batches</div>
+          </div>
+          <p>Decode pulls KV blocks over the configured transport, then joins active generations. The vLLM reference proxy routes prompts, KV metadata and streamed responses—not the KV payload itself.</p>
+        </article>
+      </div>
+      <div class="takeaway"><strong>The trade-off</strong><p>Isolating prompt work can remove direct prefill-decode computational interference. It introduces a KV handoff before decoding and fixes GPU roles, making it possible for prefill to be idle while decoding is saturated.</p></div>
+    </div>
+  </section>
+
+  <section id="method" class="section wrap">
+    <div class="section-head"><h2>How the experiments were run</h2><p>Two models, three traffic patterns, and equivalent GPU budgets within each comparison. GPU performance experiments used single-host RTX 4090 deployments. The verified P/D transfer path was UCX TCP.</p></div>
+    <div class="method-grid">
+      <article class="method-card"><h3>Models &amp; topology</h3><p>Llama 3.2 1B and Llama 3.1 8B Instruct on two GPUs; 8B on four GPUs.</p><dl><div><dt>DP2 / DP4</dt><dd>2 / 4 aggregated replicas</dd></div><div><dt>1P1D</dt><dd>1 prefill + 1 decode</dd></div><div><dt>1P3D</dt><dd>1 prefill + 3 decode</dd></div></dl><p class="small">Phase 6 pins each engine to 27,136 cache tokens.</p></article>
+      <article class="method-card"><h3>Workload design</h3><dl><div><dt>Prefill-heavy</dt><dd>4,096 input / 64 output</dd></div><div><dt>Decode-heavy</dt><dd>256 input / 1,024 output</dd></div><div><dt>ShareGPT</dt><dd>Variable input / output</dd></div></dl><p class="small">Long prompts stress compute and transfer; long outputs stress resident cache and generation.</p></article>
+      <article class="method-card"><h3>Load &amp; measurement</h3><p>A finite burst estimates capacity. Load sweeps initially target 25%, 50%, 75% and 100% of the reference capacity, adjusted to avoid severe overload.</p><p><code>vllm bench serve</code> captures per-request timing; Prometheus and NIXL metrics record cache utilization, queueing, preemption and transfer behavior.</p><p class="small">A burst is not a guaranteed sustained capacity ceiling.</p></article>
+    </div>
+    <div class="glossary"><h3>What counts as a better response?</h3><dl>
+      <div><dt>TTFT</dt><dd>Time from submission to the first token.</dd></div>
+      <div><dt>TPOT</dt><dd>Average time per generated token after the first.</dd></div>
+      <div><dt>ITL / worst gap</dt><dd>Time between streamed chunks; the largest gap within a request.</dd></div>
+      <div><dt>Throughput</dt><dd>All requests completed per second.</dd></div>
+      <div><dt>SLO attainment</dt><dd>Share of requests meeting both latency limits.</dd></div>
+      <div><dt>Goodput</dt><dd>SLO-compliant requests completed per second.</dd></div>
+    </dl></div>
+    <div class="phase-heading"><h3>Seven phases, from validation to synthesis</h3><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/project_plan.md">Project plan ↗</a></div>
+    <div class="timeline">
+      <article><span>01</span><div><h4>Hardware validation</h4><p>Validated real NIXL/UCX TCP transfer and vLLM 1B smoke tests on two RTX 4090s with both buffer types.</p><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/phase1_results.md">Results ↗</a></div></article>
+      <article><span>02</span><div><h4>Benchmark harness</h4><p>Tested request load generation, routing, mock engines, telemetry and artifact capture locally before GPU benchmarking.</p><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/benchmarking.md">Methodology ↗</a></div></article>
+      <article><span>03</span><div><h4>Two-GPU baseline</h4><p>DP2 vs 1P1D: transfer cost, capacity, TTFT and streaming latency across two models and three workloads.</p><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/phase3_results.md">Results ↗</a></div></article>
+      <article><span>04</span><div><h4>SLO-based goodput</h4><p>Offline scoring of existing per-request data against 540 comparisons. Worst-gap limits exposed 20 disaggregated wins.</p><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/phase4_goodput.md">Results ↗</a></div></article>
+      <article><span>05</span><div><h4>Transport &amp; performance</h4><p>Tested five transport variants and measured end-to-end performance on a host with higher observed TCP bandwidth. Ran repeatability and output controls.</p><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/phase5_results.md">Results ↗</a></div></article>
+      <article><span>06</span><div><h4>Four-GPU comparison</h4><p>DP4 vs 1P3D on a common GPU and cache budget, with matching load points and a fixed prefill-to-decode ratio.</p><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/phase6_results.md">Results ↗</a></div></article>
+      <article><span>07</span><div><h4>Synthesis</h4><p>Consolidated evidence, comparative figures, trade-offs and limitations into a final project narrative. No new GPU runs.</p><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/tree/main/results/phase7">Comparison figures ↗</a></div></article>
+    </div>
+  </section>
+
+  <section class="section results-section" id="results">
+    <div class="wrap">
+      <div class="section-head"><h2>The results, in context</h2><p>Explore the original plots from the repository. Each figure retains the measured data, axes and legend; open it at full resolution to inspect the values.</p></div>
       <div class="explorer" data-explorer>
         <div class="tablist" data-tabs hidden>
-          <a id="tab-gpu" href="#bench-gpu">Four-GPU comparison</a>
-          <a id="tab-kv" href="#bench-kv">KV cache transfer</a>
-          <a id="tab-slo" href="#bench-slo">Latency targets</a>
+          <a id="tab-tail" href="#bench-tail">Streaming stalls</a>
+          <a id="tab-attainment" href="#bench-attainment">SLO attainment</a>
+          <a id="tab-slo4" href="#bench-slo4">Phase 4 heatmap</a>
+          <a id="tab-kv" href="#bench-kv">KV transfer</a>
+          <a id="tab-slo5" href="#bench-slo5">Phase 5 heatmap</a>
+          <a id="tab-gpu" href="#bench-gpu">Four-GPU trade-off</a>
+          <a id="tab-slo6" href="#bench-slo6">Phase 6 heatmap</a>
         </div>
-        <article class="plot-panel" id="bench-gpu">
-          <div class="plot-text">
-            <span class="tag">Phase 6 · Equal cache</span>
-            <h3>Three decoders did not match four replicas.</h3>
-            <p>On decode-heavy traffic, 1P3D reached <strong>3.03 req/s</strong> in the
-              256-request burst versus <strong>4.52</strong> for DP4. On ShareGPT it reached
-              <strong>6.30</strong> versus <strong>15.83</strong>.</p>
-            <p>The split had only three decoding GPUs. At matching load per decoding GPU,
-              both modes reached similar KV usage. The 1P3D prefill GPU averaged 10% utilization
-              across the measured topology window, including bring-up.</p>
-            <a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/results/phase6/Llama-3.1-8B-Instruct/points.csv">Phase 6 point summaries <span aria-hidden="true">↗</span></a>
-          </div>
-          <figure class="plot">
-            <a href="./assets/four_gpu_tradeoff.png" aria-label="Open the full-resolution four-GPU comparison">
-              <img src="./assets/four_gpu_tradeoff.png" alt="DP4 leads burst throughput and median first-token latency. 1P3D lowers p99 inter-token latency at the matched decode-heavy rate.">
-            </a>
-            <figcaption>Left: burst throughput. Middle and right: separate sweeps at 3.39
-              offered req/s. <a href="./assets/four_gpu_tradeoff.png">Full-size plot</a>.</figcaption>
-          </figure>
+        <article class="plot-panel" id="bench-tail">
+          <div class="plot-head"><div><p class="context">Phase 3 · Llama 3.1 8B</p><h3>Prefill isolation reduces streaming stalls.</h3></div><a class="figure-link" href="./assets/phase3-p99-itl.png">Open full-size image ↗</a></div>
+          <p>At 3.32 offered req/s on ShareGPT, p99 ITL fell from 25.9 ms to 19.9 ms while median TTFT rose from 56 ms to 203 ms. No gap exceeded 50 ms across approximately 2.55 million measured gaps in the Phase 3 GPU-buffer P/D sweeps across both models; the load ranges differed.</p>
+          <figure><a href="./assets/phase3-p99-itl.png"><img src="./assets/phase3-p99-itl.png" alt="Three workload panels displaying p99 inter-token latency by offered request rate for aggregated and disaggregated configurations."></a><figcaption>Phase 3 p99 ITL vs offered load. Host-buffer P/D was tested on the prefill-heavy workload only.</figcaption></figure>
+        </article>
+        <article class="plot-panel" id="bench-attainment">
+          <div class="plot-head"><div><p class="context">Phase 4 · 90% attainment target</p><h3>The metric changes the winner.</h3></div><a class="figure-link" href="./assets/phase4-attainment.png">Open full-size image ↗</a></div>
+          <p>At 3.32 offered req/s on 8B ShareGPT, with TTFT ≤ 1 s and worst gap ≤ 50 ms, DP2 qualified on 115/199 requests (57.8%); 1P1D qualified on 199/199 (100%). Goodput was 1.67 vs 2.88 req/s. With the same TPOT threshold, both pass 100%.</p>
+          <figure><a href="./assets/phase4-attainment.png"><img src="./assets/phase4-attainment.png" loading="lazy" alt="Six panels of SLO attainment versus offered request rate, comparing TPOT and worst gap for prefill-heavy, decode-heavy and ShareGPT."></a><figcaption>Line color denotes the topology; line style denotes the latency target. The horizontal dotted line marks 90% attainment.</figcaption></figure>
+        </article>
+        <article class="plot-panel" id="bench-slo4">
+          <div class="plot-head"><div><p class="context">Phase 4 · 20 absolute + 25 scaled targets</p><h3>Strict worst-gap constraints favor isolation.</h3></div><a class="figure-link" href="./assets/phase4-slo.png">Open full-size image ↗</a></div>
+          <p>Of 540 SLO comparison outcomes, aggregated wins 236, disaggregated wins 20, 159 are undetermined and 125 have no qualifying configuration in the measured range. Every P/D win is based on worst gap.</p>
+          <figure><a href="./assets/phase4-slo.png"><img src="./assets/phase4-slo.png" loading="lazy" alt="Absolute SLO heatmap for the 8B model with orange wins on strict worst gap for decode-heavy and ShareGPT."></a><figcaption>8B absolute grid (120 of the 540 outcomes). Blue: aggregated; orange: GPU-buffer P/D; gray: ranges overlap; white: no tested configuration qualifies. A bound ≥x or &lt;x is not an exact capacity.</figcaption></figure>
         </article>
         <article class="plot-panel" id="bench-kv">
-          <div class="plot-text">
-            <span class="tag">Phases 3, 5 &amp; 6 · One request</span>
-            <h3>Moving KV was expensive for long prompts.</h3>
-            <p>The same UCX TCP path fit <strong>396, 689, and 335 MB/s</strong> for the
-              8B model across the three sessions. At 4,096 tokens, moving <strong>512 MiB</strong>
-              took <strong>780 ms</strong> on the fastest pod; prefill compute itself took about 402 ms.</p>
-            <p>No tested prompt length broke even under the probe's criterion: the
-              additional time to first token exceeded the prefill compute moved to the other GPU.</p>
-            <a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/report.md#kv-cost-and-the-throughput-trade-off">Transfer model and inputs <span aria-hidden="true">↗</span></a>
-          </div>
-          <figure class="plot">
-            <a href="./assets/kv_transfer_comparison.png" aria-label="Open the full-resolution KV cache transfer plot">
-              <img src="./assets/kv_transfer_comparison.png" loading="lazy" alt="Median 8B KV cache transfer times for three pods. At long prompts all three transfer curves exceed local prefill compute.">
-            </a>
-            <figcaption>Solid lines: KV cache transfer time. Dashed line: local prefill
-              compute. Neither is total time to first token. <a href="./assets/kv_transfer_comparison.png">Full-size plot</a>.</figcaption>
-          </figure>
+          <div class="plot-head"><div><p class="context">Phases 3, 5 and 6 · Isolated probes</p><h3>Long prompts make the KV handoff expensive.</h3></div><a class="figure-link" href="./assets/kv_transfer_comparison.png">Open full-size image ↗</a></div>
+          <p>At 128 KiB per token, a 4,096-token 8B prompt produces 512 MiB of KV. The same TCP configuration measured 396, 689 and 335 MB/s across the three hosts. The fastest host moved that cache in 780 ms; local prefill compute was about 402 ms.</p>
+          <figure><a href="./assets/kv_transfer_comparison.png"><img src="./assets/kv_transfer_comparison.png" loading="lazy" alt="Median 8B KV transfer time across three experimental sessions against local prefill computation time."></a><figcaption>Isolated transfer costs, not total TTFT. The across-host bandwidth change was observed, not a verified transport optimization.</figcaption></figure>
         </article>
-        <article class="plot-panel" id="bench-slo">
-          <div class="plot-text">
-            <span class="tag">Phase 6 · 90% attainment</span>
-            <h3>Average token time can hide a stall.</h3>
-            <p>DP4 won <strong>77 of 180</strong> measured-grid comparisons; 1P3D won
-              <strong>5</strong>, all based on the single longest gap in each request.
-              Another <strong>58</strong> were undetermined and <strong>40</strong> were unmet in the tested range.</p>
-            <p>At a 1 s first-token target and 50 ms worst-gap target on ShareGPT,
-              1P3D qualified at its highest tested load (6.30 req/s); DP4 missed at its lowest (3.96 req/s).</p>
-            <a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/results/phase6/goodput/max_rate.csv">Absolute and scaled SLO data <span aria-hidden="true">↗</span></a>
-          </div>
-          <figure class="plot">
-            <a href="./assets/slo_map_Llama-3.1-8B-Instruct_absolute.png" aria-label="Open the full-resolution absolute SLO map">
-              <img src="./assets/slo_map_Llama-3.1-8B-Instruct_absolute.png" loading="lazy" alt="Phase 6 absolute goodput map. DP4 wins many tight first-token cells. 1P3D wins three ShareGPT cells with a 50 ms worst-gap target and looser first-token limits.">
-            </a>
-            <figcaption>Phase 6 absolute grid. Blue: DP4. Orange: 1P3D. Grey: undetermined.
-              White: neither qualifies in the tested range. The 180-cell count also includes
-              the scaled grid. <a href="./assets/slo_map_Llama-3.1-8B-Instruct_absolute.png">Full-size plot</a>.</figcaption>
-          </figure>
+        <article class="plot-panel" id="bench-slo5">
+          <div class="plot-head"><div><p class="context">Phase 5 · Higher observed bandwidth</p><h3>Faster transfer widened some goodput wins.</h3></div><a class="figure-link" href="./assets/phase5-slo.png">Open full-size image ↗</a></div>
+          <p>Disaggregated wins grew from 20 to 37 across the two-model grid, all on worst gap. At 1 s TTFT / 25 ms worst gap, 8B decode-heavy P/D's estimated qualifying offered rate increased from 0.56 to 1.39 req/s. Cache capacity and the physical host changed, so bandwidth alone cannot explain every gain.</p>
+          <figure><a href="./assets/phase5-slo.png"><img src="./assets/phase5-slo.png" loading="lazy" alt="Phase 5 8B absolute heatmap, showing new orange prefill-heavy worst-gap cells with a 5 second TTFT budget."></a><figcaption>8B absolute SLO grid. New prefill-heavy wins occur with a much looser first-token target.</figcaption></figure>
+        </article>
+        <article class="plot-panel" id="bench-gpu">
+          <div class="plot-head"><div><p class="context">Phase 6 · Equal GPU and cache budget</p><h3>Three dedicated decoders still trailed four replicas.</h3></div><a class="figure-link" href="./assets/four_gpu_tradeoff.png">Open full-size image ↗</a></div>
+          <p>Decode-heavy burst throughput: 3.03 vs 4.52 req/s (1P3D vs DP4). ShareGPT: 6.30 vs 15.83 req/s. At matching decode-heavy load, 1P3D shortened p99 gaps by 35% but first-token latency tripled.</p>
+          <figure><a href="./assets/four_gpu_tradeoff.png"><img src="./assets/four_gpu_tradeoff.png" loading="lazy" alt="Three panels comparing DP4 and 1P3D burst throughput, median TTFT and p99 inter-token latency."></a><figcaption>Left: separate 256-request burst probes. Middle and right: matched-load sweeps at 3.39 offered req/s.</figcaption></figure>
+        </article>
+        <article class="plot-panel" id="bench-slo6">
+          <div class="plot-head"><div><p class="context">Phase 6 · Four GPUs</p><h3>ShareGPT can still win on streaming requirements.</h3></div><a class="figure-link" href="./assets/phase6-slo.png">Open full-size image ↗</a></div>
+          <p>At TTFT ≤ 1 s and worst gap ≤ 50 ms, 1P3D reached 97.9% attainment at 3.96 offered req/s versus 71.0% for DP4. It retained 90.5% at 6.30 req/s, its highest tested rate. Three absolute-grid and two scaled-grid cells favor the split.</p>
+          <figure><a href="./assets/phase6-slo.png"><img src="./assets/phase6-slo.png" loading="lazy" alt="Phase 6 absolute goodput heatmap with three orange ShareGPT cells at a 50 ms worst-gap target."></a><figcaption>80 absolute cells; Phase 6 includes 180 absolute and scaled comparison outcomes, 5 of which favor 1P3D.</figcaption></figure>
         </article>
       </div>
-    </section>
-
-    <section class="section decisions" id="decisions" aria-labelledby="decisions-title">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow"><span>04</span> Engineering decisions</p>
-          <h2 id="decisions-title">Follow the bottleneck.</h2>
-          <p>Verify the data path, keep unsuccessful experiments in the record, and separate
-            measured outcomes from likely explanations.</p>
-        </div>
-        <div class="decision-list">
-          <article><span class="tag">Observed</span><h3>Staging changed the streaming trade-off.</h3>
-            <p>In Phase 3, none of roughly <strong>2.5 million</strong> measured gaps across GPU-staged
-              1P1D sweeps exceeded 50 ms. Host staging moved KV faster over TCP but added
-              device/host copies; the longest gap reached <strong>675 ms</strong> on the 8B
-              prefill-heavy workload. These sweeps did not cover identical load ranges.</p></article>
-          <article><span class="tag">Verified path</span><h3>Enabling a transport was not the same as using it.</h3>
-            <p>Allowing all UCX transports still selected TCP in the verified 8B run.
-              The configured shared-memory variant failed to start, so it has no bandwidth result.</p></article>
-          <article><span class="tag">Control experiment</span><h3>Greedy mismatches also happened without transfers.</h3>
-            <p>Aggregated-only controls diverged near ties. Batch-invariant kernels restored
-              <strong>32/32 exact matches</strong> in those controls on both models, supporting batch-dependent numerics.</p></article>
-          <article><span class="tag tag-inference">Inference</span><h3>The limiter changed with the workload.</h3>
-            <p>Long prompts moved hundreds of MiB per request; long generations spent more time
-              on the fewer decode GPUs. In four-GPU ShareGPT, queueing and growing transfer times
-              point to a shared handoff bottleneck, not a directly measured link ceiling.</p></article>
-        </div>
+      <div class="result-links"><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/tree/main/results">All experimental artifacts ↗</a><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/phase4_goodput.md">Goodput scoring methodology ↗</a></div>
+    </div>
+  </section>
+  <section class="section wrap" id="findings">
+    <div class="section-head"><h2>1,260 latency-target comparisons</h2><p>Across Phase 4 (540), Phase 5 (540), and Phase 6 (180), each cell compares the highest measured or estimated offered rate at which at least 90% of requests satisfy the joint SLO. Phase 4 reuses Phase 3 requests.</p></div>
+    <div class="outcome-card">
+      <div class="outcome-bar" role="img" aria-label="538 aggregation wins, 62 disaggregation wins, 371 undetermined, 289 with neither configuration qualifying">
+        <span class="oc-agg" style="flex:538"></span><span class="oc-pd" style="flex:62"></span><span class="oc-uncertain" style="flex:371"></span><span class="oc-none" style="flex:289"></span>
       </div>
-    </section>
-
-    <section class="conclusion" aria-labelledby="conclusion-title">
-      <div class="wrap conclusion-grid">
-        <div>
-          <p class="eyebrow"><span>05</span> Conclusion</p>
-          <h2 id="conclusion-title">Start with aggregation. Split for a specific latency target.</h2>
-        </div>
-        <div>
-          <p>On this setup, aggregation was the stronger default for throughput and fast first tokens.
-            Consider a split when the longest pauses matter and you can tolerate extra first-token latency.</p>
-          <p class="scope"><strong>Scope:</strong> single-host RTX 4090s, UCX TCP, two Llama models
-            (only 8B on four GPUs), mostly short sweeps. No cross-host, RDMA or NVLink benchmark.
-            Faster-link results are projections, not measurements.</p>
-          <a class="button button-primary" href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/report.md">Read the full technical report <span aria-hidden="true">↗</span></a>
-        </div>
+      <div class="outcome-grid">
+        <div><span><i class="dot agg"></i> Aggregated wins</span><strong>538</strong></div>
+        <div><span><i class="dot pd"></i> Disaggregated wins</span><strong>62</strong></div>
+        <div><span><i class="dot uncertain"></i> Undetermined</span><strong>371</strong></div>
+        <div><span><i class="dot none"></i> Neither qualifies</span><strong>289</strong></div>
       </div>
-    </section>
-  </main>
-  <footer>
-    <div class="wrap footer-inner">
-      <span>Joel Franklin <span aria-hidden="true">·</span> Disaggregated LLM inference</span>
-      <div>
-        <a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/tree/main/results">Experimental artifacts</a>
-        <a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/benchmarking.md">Benchmark methods</a>
-        <a href="https://github.com/Joelfranklin96/disaggregated-llm-inference">Repository</a>
+      <p class="important">Every conclusive disaggregation win occurs under a worst-gap SLO; none occurs under a TPOT-based SLO.</p>
+      <p class="small">The two-model phases each score 2 models × 3 workloads × 2 criteria × 45 settings = 540 outcomes. Phase 6 scores 1 model × 2 workloads × 2 criteria × 45 settings = 180. In total, 30,648 sweep requests were scored. Counts describe the chosen grid, not the probability that a production deployment will favor either topology.</p>
+    </div>
+    <div class="findings-grid">
+      <article><h3>Higher throughput is not smoother streaming.</h3><p>Aggregated inference typically produces the first token faster and completes more requests, but frequent prefill work can stall ongoing decode.</p></article>
+      <article><h3>Average token latency hides pauses.</h3><p>A long individual gap can be diluted by many fast tokens. All 62 P/D wins require the longest pause to be an explicit constraint.</p></article>
+      <article><h3>Faster KV transfer shifts bottlenecks.</h3><p>Host-buffer staging achieved 595 vs 396 MB/s in Phase 3, but p99 ITL grew from 21.0 to 141.7 ms at 0.796 req/s. Faster isolated transfer did not mean smoother generation.</p></article>
+      <article><h3>GPU allocation depends on workload.</h3><p>Long prompts press on the handoff; long outputs occupy decode capacity. On four GPUs, a fixed prefill GPU may be underutilized even as the decode pool becomes saturated.</p></article>
+      <article><h3>Decode stalls still happen.</h3><p>At 1.52 offered req/s in Phase 5, the 8B decode cache reached 100%, with 27 preemptions and a maximum gap of about 1.9 s. Isolation does not guarantee enough KV capacity.</p></article>
+      <article><h3>Verify the actual transport.</h3><p>Five settings were tested. Verified TCP variants clustered near 690 MB/s; allowing CUDA IPC still selected TCP, and shared-memory initialization failed. The observed higher bandwidth reflected a different host, not a proven new path.</p></article>
+    </div>
+  </section>
+  <section class="section next" id="next">
+    <div class="wrap">
+      <div class="section-head"><h2>What I would test next</h2><p>These are future experiments, not validated results. The project used single-host RTX 4090 deployments with TCP; no RDMA or heterogeneous deployment was measured.</p></div>
+      <div class="next-grid">
+        <article><h3>Faster, verified handoff</h3><p>Evaluate RDMA-capable hardware at matched cost and load. Measure concurrent transfer and serving behavior, not just a byte-copy microbenchmark.</p></article>
+        <article><h3>Workload-aware routing</h3><p>Compare 1P3D, 2P2D and 3P1D configurations. Route requests based on prompt size, expected generation length, latency objectives and current utilization, holding the overall GPU budget fixed.</p></article>
+        <article><h3>Production-oriented scheduling</h3><p>Explore heterogeneous GPU pools, adaptive allocation, admission control and repeated longer sweeps near SLO crossings. Account for prefix reuse and realistic traffic.</p></article>
       </div>
     </div>
-  </footer>
+  </section>
+  <section class="conclusion">
+    <div class="wrap">
+      <h2>Choose the topology that serves the most traffic within your latency objectives.</h2>
+      <p>Aggregation is a strong default when throughput and fast first tokens dominate. Consider disaggregation when the longest streaming pause matters, the first-token budget can absorb the handoff, and the KV path and decode pool can handle the load.</p>
+      <a class="button" href="https://github.com/Joelfranklin96/disaggregated-llm-inference">Explore the repository ↗</a>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap footer-row"><div><strong>Joel Franklin</strong><p>Disaggregated LLM inference · Performance engineering case study</p></div><div><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/blob/main/docs/benchmarking.md">Benchmark methodology ↗</a><a href="https://github.com/Joelfranklin96/disaggregated-llm-inference/tree/main/results">Experimental data ↗</a><a href="#top">Back to top ↑</a></div></div></footer>
 </body>
 </html>

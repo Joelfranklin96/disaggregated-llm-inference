@@ -8,6 +8,10 @@ on:
       - .github/workflows/pages.yml
       - scripts/build_pages.py
       - site/**
+      - results/phase3/Llama-3.1-8B-Instruct/p99_itl_ms.png
+      - results/phase4/attainment_Llama-3.1-8B-Instruct.png
+      - results/phase4/slo_map_Llama-3.1-8B-Instruct_absolute.png
+      - results/phase5/goodput/slo_map_Llama-3.1-8B-Instruct_absolute.png
       - results/phase7/four_gpu_tradeoff.png
       - results/phase7/kv_transfer_comparison.png
       - results/phase6/goodput/slo_map_Llama-3.1-8B-Instruct_absolute.png
@@ -43,3 +47,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
